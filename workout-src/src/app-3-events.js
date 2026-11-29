@@ -189,6 +189,11 @@
       Object.keys(src).forEach(function (id) { var a = src[id], b = dst[id]; if (!a || typeof a !== 'object') return; if (!b || (a.updatedAt || 0) >= (b.updatedAt || 0)) { dst[id] = a; mark(c[2] + id); if (c[0] === 'sessions' && !b) n++; } });
     });
     if (wasEmpty) { state.settings = Object.assign({}, DEF_SET, state.settings, data.settings || {}, { unit: bu, setupDone: true }); setup = null; saveSettings(); }
+    else if (data.settings && data.settings.suppLog && typeof data.settings.suppLog === 'object') {
+      var lg = Object.assign({}, state.settings.suppLog || {});
+      Object.keys(data.settings.suppLog).forEach(function (sk) { var seen = {}; lg[sk] = (lg[sk] || []).concat(data.settings.suppLog[sk] || []).filter(function (dd) { if (typeof dd !== 'string' || seen[dd]) return false; seen[dd] = 1; return true; }).sort(); });
+      state.settings.suppLog = lg; saveSettings();
+    }
     CAT = null; saveLocal(); applyTheme(); closeSheet(); render();
     toast('Backup restored. ' + plural(n, 'workout') + ' added.');
   }
@@ -255,7 +260,14 @@
     var act = a.dataset.act, d = state.draft, u = a.dataset.u, i = +a.dataset.i, it, e;
     if (['discard', 'delete-session', 'finish', 'ed-reset', 'plan-del', 'custom-del', 'unit', 'copy-restore'].indexOf(act) < 0) armed = null;
     switch (act) {
-      case 'start': if (!state.draft) startDraft(a.dataset.key); else toast('Finish or discard the workout in progress first.'); break;
+      case 'start': if (!state.draft) { preKey = null; planOpen = false; startDraft(a.dataset.key); } else toast('Finish or discard the workout in progress first.'); break;
+      case 'pre': if (state.draft) toast('Finish or discard the workout in progress first.'); else { preKey = a.dataset.key; render(); window.scrollTo(0, 0); } break;
+      case 'pre-close': preKey = null; render(); window.scrollTo(0, 0); break;
+      case 'plan-open': planOpen = true; planEdit = false; render(); window.scrollTo(0, 0); break;
+      case 'plan-close': planOpen = false; planEdit = false; render(); window.scrollTo(0, 0); break;
+      case 'supp-tick': { var sk = a.dataset.k, sn = SUPPS.filter(function (x) { return x[0] === sk; })[0]; if (!sn) break; suppTick(sk); render(); undoToast(sn[1] + ' ticked', function () { suppTick(sk, true); render(); }); break; }
+      case 'supp-on': suppSet(a.dataset.k, { on: !suppOf(a.dataset.k).on }); render(); settingsSheet(); break;
+      case 'supp-ev': suppSet(a.dataset.k, { every: Math.max(1, Math.min(7, suppOf(a.dataset.k).every + (+a.dataset.d))) }); render(); settingsSheet(); break;
       case 'go-workout': state.ui.wmin = false; if (state.ui.tab !== 'log') go('log', true); else { saveLocal(); render(); window.scrollTo(0, 0); } break;
       case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); window.scrollTo(0, 0); } break;
       case 'palette': state.settings.palette = a.dataset.v; saveSettings(); applyTheme(); render(); settingsSheet(); break;
@@ -429,7 +441,7 @@
       case 'ed-sets': editor.items[i].sets = Math.max(1, Math.min(10, editor.items[i].sets + (+a.dataset.d))); render(); break;
       case 'ed-save': saveEditor(); break;
       case 'ed-reset': if (arm('ed-reset', render)) { delete state.routines[editor.id]; mark('routines/' + editor.id); editor = null; render(); toast('Back to the original plan'); } break;
-      case 'ed-remove': planRemove(editor.id); editor = null; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
+      case 'ed-remove': planRemove(editor.id); editor = null; planOpen = true; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
       case 'lift-mode': state.ui.liftMode = a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
       case 'lift-menu': liftMenu = !liftMenu; render(); break;
       case 'rec-all': recAll = !recAll; render(); break;

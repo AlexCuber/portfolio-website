@@ -41,7 +41,7 @@ async def main(only=None):
                     await pg.reload(); await pg.wait_for_timeout(600)
                     ok(await pg.locator('.recap').count() == 0, 'recap stays closed after a reload')
                 # ---- targets
-                await pg.click('[data-act="start"][data-key="upperA"]'); await pg.wait_for_timeout(400)
+                await pg.click('[data-act="pre"][data-key="upperA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
                 ok(await pg.locator('#draft-date').count() == 0, 'the date field is not on the workout screen')
                 ok(await pg.locator('.note:has-text("grey numbers")').count() == 1, 'a line explains the grey targets before the first set')
                 items = await pg.evaluate(LS + ".draft.items.map(i=>({u:i.u,ex:i.ex,lo:i.lo,hi:i.hi,sets:i.sets}))")
@@ -185,7 +185,7 @@ async def main(only=None):
                 await pg.wait_for_timeout(1200)
                 w = await pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"); ok(w[0] <= w[1], '320 px wide, %s: nothing sticks out sideways (%s)' % (name, w))
                 await pg.screenshot(path=os.path.join(SH, 'N-320-' + name + '.png'), full_page=True)
-            await pg.click('[data-tab="log"]'); await pg.click('[data-act="start"][data-key="lowerA"]'); await pg.wait_for_timeout(400)
+            await pg.click('[data-tab="log"]'); await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
             w = await pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"); ok(w[0] <= w[1], '320 px wide, workout with targets: nothing sticks out sideways (%s)' % w)
             await pg.screenshot(path=os.path.join(SH, 'N-320-target.png'))
             await c.close(); await b.close()

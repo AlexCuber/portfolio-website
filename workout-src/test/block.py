@@ -27,7 +27,7 @@ try:
             if block is not None: s['settings']['block'] = block
             s['ui'] = {'recapSeen': MON.isoformat(), 'tips': {'t': 1, 's': 1, 'b': 1}}; return s
         chip = lambda pg: pg.locator('.pill.blk').first.inner_text() if pg.locator('.pill.blk').count() else ''
-        start = lambda pg, key='upperA': (pg.evaluate("document.querySelector('[data-act=\"start\"][data-key=\"%s\"]').click()" % key), pg.wait_for_timeout(500))
+        start = lambda pg, key='upperA': (pg.evaluate("document.querySelector('[data-act=\"pre\"][data-key=\"%s\"]').click(); document.querySelector('#wbar-fin').click()" % key), pg.wait_for_timeout(500))
         rows = lambda pg: pg.evaluate(LS + ".draft.items.map(function (x) { return [x.ex, x.rows.length]; })")
 
         # ---- which week it is

@@ -44,11 +44,13 @@ try:
         hgt = pg.evaluate("document.documentElement.scrollHeight"); ok(hgt < 1300, 'Train is %d px tall (it was about 1,500)' % hgt)
         ok(pg.locator('.train-more .act').all_inner_texts() == ['New session', 'Empty workout'], 'New session and Empty workout are two pills')
         pg.screenshot(path=os.path.join(SH, 'TR-train.png'), full_page=True)
-        pg.locator('.sess').nth(1).tap(); pg.wait_for_timeout(500)
-        ok(pg.evaluate(LS + '.draft.key') == keys[1], 'tapping a tile starts that session')
+        pg.locator('.sess').nth(1).tap(); pg.wait_for_timeout(400)
+        ok(pg.evaluate(LS + '.draft') is None and pg.locator('#wbar-fin').get_attribute('data-key') == keys[1], 'tapping a tile opens that session without starting it')
+        pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(500)
+        ok(pg.evaluate(LS + '.draft.key') == keys[1], 'Start on the bar starts it')
         pg.locator('.wbar-min').tap(); pg.wait_for_timeout(400)
         ok(pg.locator('.sess').count() == 5 and pg.locator('.plan-head h3').first.inner_text().lower() == 'your plan', 'while a workout is in progress the row shows all five sessions as "Your plan"')
-        pg.locator('[data-act="plan-edit"]').tap(); pg.wait_for_timeout(300); ok(pg.locator('.plan-row').count() == 5 and pg.locator('.weigh').count() == 0, 'Edit still opens the full list')
+        pg.locator('[data-act="plan-open"]').tap(); pg.locator('[data-act="plan-edit"]').tap(); pg.wait_for_timeout(300); ok(pg.locator('.plan-row').count() == 5 and pg.locator('.weigh').count() == 0, 'Plan, then Reorder, still opens the full list')
         c.close()
 
         # ---- the weigh-in strip

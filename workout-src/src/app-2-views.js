@@ -2,6 +2,7 @@
   /* ================= small pieces ================= */
   var view = document.getElementById('view');
   var IC = {
+    ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3 1 2-3.4z"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
     edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -68,7 +69,15 @@
   }
   function chrome() {
     var d = state.draft, live = wLive() && !state.ui.wmin && state.ui.tab === 'log' && !editor, bar = document.getElementById('bar'), wbar = document.getElementById('wbar'), tab = state.ui.tab, now = new Date();
-    bar.hidden = !!live; wbar.hidden = !live;
+    var pre = !live && preOn() && !document.body.classList.contains('setup'), fin = document.getElementById('wbar-fin'), mn = wbar.querySelector('.wbar-min');
+    bar.hidden = !!(live || pre); wbar.hidden = !(live || pre); wbar.classList.toggle('pre', pre);
+    fin.dataset.act = pre ? 'start' : 'finish'; fin.dataset.key = pre ? preKey : ''; mn.dataset.act = pre ? 'pre-close' : 'wmin';
+    mn.setAttribute('aria-label', pre ? 'Back without starting' : 'Minimise the workout and go to the rest of the app');
+    if (pre) {
+      var pr = getRoutine(preKey), ps = rStats(pr);
+      document.getElementById('wbar-name').textContent = shortName(pr.name); document.getElementById('wbar-sub').textContent = plural(ps.n, 'exercise') + ' · about ' + ps.minutes + ' min';
+      fin.disabled = false; fin.textContent = 'Start'; return;
+    }
     if (document.body.classList.contains('setup')) { document.getElementById('bar-title').textContent = 'Hitit'; document.getElementById('bar-date').textContent = loadFail != null && syncSettled ? '' : 'Welcome'; return; }
     document.getElementById('bar-title').textContent = tab === 'progress' ? 'Progress' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? 'Exercises' : 'History') : DAYS_FULL[now.getDay()];
     document.getElementById('bar-date').textContent = tab === 'progress' ? plural(Object.keys(state.sessions).length, 'workout') + ' logged' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? allEx().length + ' exercises' : plural(Object.keys(state.sessions).length, 'workout')) : now.getDate() + ' ' + MONTHS_FULL[now.getMonth()];
@@ -77,7 +86,7 @@
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
     document.getElementById('wbar-sub').textContent = p.done + ' of ' + p.all + ' sets done';
     drawProg(d, p);
-    var fin = document.getElementById('wbar-fin'); fin.disabled = !draftCount(); fin.textContent = armed === 'finish' ? 'Sure?' : 'Finish';
+    fin.disabled = !draftCount(); fin.textContent = armed === 'finish' ? 'Sure?' : 'Finish';
     tickClock();
   }
   function tickClock() { var d = state.draft, el = document.getElementById('wbar-clock'); if (d && !d.editing && el) el.textContent = fmtClock((Date.now() - d.startedAt) / 1000); }
@@ -125,32 +134,71 @@
         '<button class="act" type="button" data-act="weigh-open">Log weight</button></div>';
     }
     if (wDue) h += '<div class="weigh-row"><span class="weigh-t"><b>Waist</b><small class="late">measured ' + wAge + ' days ago</small></span><button class="act" type="button" data-act="weigh-body">Measure</button></div>';
-    return '<section class="card weigh">' + h + '</section>';
+    return h;
   }
-  var planEdit = false;
+  /* creatine and protein, each only when its tick is due */
+  function suppRow() {
+    var due = SUPPS.filter(function (s) { return suppDue(s[0]); });
+    return due.length ? '<div class="supp-row">' + due.map(function (s) { return '<button class="act" type="button" data-act="supp-tick" data-k="' + s[0] + '" aria-label="' + s[1] + ' taken">' + IC.ring + s[1] + '</button>'; }).join('') + '</div>' : '';
+  }
+  function todayStrip() { var h = weighStrip() + suppRow(); return h ? '<section class="card weigh">' + h + '</section>' : ''; }
+  var planEdit = false, planOpen = false, preKey = null;
+  /* a session opened to look at before it is started: the same list a workout shows, nothing saved, Start where Finish will be */
+  function preOn() { return !!(preKey && !state.draft && !editor && state.ui.tab === 'log' && getRoutine(preKey)); }
+  function previewView() {
+    var d = makeDraft(preKey), h = '', keep = state.draft;
+    state.draft = d; /* targets read the easy week from the draft; nothing is saved while it sits here */
+    try {
+      if (d.easy) h += '<div class="wtop"><span class="pill blk easy">Easy week · half the sets</span></div>';
+      d.items.forEach(function (it, idx) {
+        var e = exi(it.ex), last = lastEntry(d.key, it.ex, d.id), tg = targetFor(it, e, last, exHist(it.ex)), ph = tg && tg.sets ? tg.sets : (last ? last.sets : null), linked = isLinked(d.items, idx), grouped = it.group || linked;
+        var first = it.group ? (idx === 0 || d.items[idx - 1].group !== it.group) : (linked && !(idx > 0 && d.items[idx - 1].link));
+        var plan = e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-');
+        if (grouped && first) h += '<div class="group-tag">' + esc(it.group || 'Superset') + '</div>';
+        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo) + '</span><span class="fold-t"><b>' + esc(e.name) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
+      });
+    } finally { state.draft = keep; histMemo = null; }
+    return h || '<p class="empty">This session has no exercises yet.</p>';
+  }
+  /* the whole plan on one page: every session with its exercises, in order */
+  function planView() {
+    var list = routineList(), ini = sessInitials(), off = offList(), h = '';
+    h += '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="plan-close">' + IC.left + '<span>Train</span></button>' +
+      (list.length > 1 || off.length || planEdit ? '<button class="btn quiet" type="button" data-act="' + (planEdit ? 'plan-done' : 'plan-edit') + '">' + (planEdit ? 'Done' : 'Reorder') + '</button>' : '') + '</div><div class="lv-head"><h2>Your plan</h2></div></div>';
+    if (planEdit) return h + planCard();
+    list.forEach(function (x, i) {
+      var st = rStats(x), k = esc(x.id), nm = esc(shortName(x.name));
+      h += '<section class="card pl"><div class="pl-head"><span class="avatar av' + (i % 5) + '" aria-hidden="true">' + esc(ini[x.id] || initials(x.name)) + '</span><span class="txt"><b>' + nm + '</b><small>' + plural(st.n, 'exercise') + (st.sets ? '<i> · ' + st.sets + ' sets</i>' : '') + (x.core === false ? ' · extra' : '') + '</small></span>' +
+        '<button class="act" type="button" data-act="pre" data-key="' + k + '">Start</button><button class="icon-btn" type="button" data-act="ed-open" data-key="' + k + '" aria-label="Edit ' + nm + '">' + IC.edit + '</button></div>';
+      if (x.items.length) h += '<ul class="pl-list">' + x.items.map(function (it, j) { var e = exi(it.ex); return '<li><span>' + esc(it.n || String(j + 1)) + '</span><b>' + esc(e.name) + '</b><em>' + esc(e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-')) + '</em></li>'; }).join('') + '</ul>';
+      else h += '<p class="empty">No exercises yet.</p>';
+      h += '</section>';
+    });
+    if (!list.length) h += '<p class="empty">Your plan is empty.' + (off.length ? ' Reorder brings a session back.' : '') + '</p>';
+    return h + '<div class="train-more"><button class="act" type="button" data-act="ed-new">' + IC.plus + 'New session</button><button class="act" type="button" data-act="tpl-open">Start from a template</button></div>';
+  }
   function planCard() {
     var list = routineList(), h = '', ini = sessInitials();
     if (!planEdit) {
       var nk = wLive() ? null : nextKey(), rest = list.filter(function (x) { return x.id !== nk; });
-      h += '<section class="card"><div class="plan-head"><div><h3>' + (nk && list.length > rest.length ? 'Other sessions' : 'Your plan') + '</h3></div><button class="btn quiet" type="button" data-act="plan-edit">Edit</button></div>';
-      if (!list.length) return h + '<p class="empty">Your plan is empty. Tap Edit to bring a session back or build a new one.</p></section>';
+      h += '<section class="card"><div class="plan-head"><div><h3>' + (nk && list.length > rest.length ? 'Other sessions' : 'Your plan') + '</h3></div><button class="btn quiet" type="button" data-act="plan-open">Plan</button></div>';
+      if (!list.length) return h + '<p class="empty">Your plan is empty. Open Plan to bring a session back or build a new one.</p></section>';
       if (!rest.length) return h + '</section>';
       h += '<div class="sess-row">';
       list.forEach(function (x, i) {
         if (x.id === nk) return;
         var l = lastDone(x.id);
-        h += '<button class="sess" type="button" data-act="start" data-key="' + esc(x.id) + '"><span class="avatar av' + (i % 5) + '" aria-hidden="true">' + esc(ini[x.id] || initials(x.name)) + '</span><b>' + esc(shortName(x.name)) + '</b><small>' + (l ? fmtDate(l.date, true) : '&nbsp;') + '</small></button>';
+        h += '<button class="sess" type="button" data-act="pre" data-key="' + esc(x.id) + '"><span class="avatar av' + (i % 5) + '" aria-hidden="true">' + esc(ini[x.id] || initials(x.name)) + '</span><b>' + esc(shortName(x.name)) + '</b><small>' + (l ? fmtDate(l.date, true) : '&nbsp;') + '</small></button>';
       });
       return h + '</div></section>';
     }
     var off = offList();
-    h += '<section class="card"><div class="plan-head"><div><h3>Your plan</h3><p class="sub">Next up follows this order.</p></div><button class="btn quiet" type="button" data-act="plan-done">Done</button></div>';
+    h += '<section class="card"><div class="plan-head"><div><h3>Order</h3><p class="sub">Next up follows this order.</p></div></div>';
     if (list.length) {
       h += '<ul class="list">';
       list.forEach(function (x, i) {
         var k = esc(x.id), nm = esc(x.name);
         h += '<li class="plan-row"><span class="plan-n" aria-hidden="true">' + (i + 1) + '</span><span class="txt"><b>' + nm + '</b><small>' + plural(rStats(x).n, 'exercise') + (x.core === false ? ' · extra' : '') + '</small></span><span class="mini">' +
-          '<button class="icon-btn" type="button" data-act="ed-open" data-key="' + k + '" aria-label="Edit ' + nm + '">' + IC.edit + '</button>' +
           '<button class="icon-btn" type="button" data-act="plan-up" data-key="' + k + '" aria-label="Move ' + nm + ' up"' + (i ? '' : ' disabled') + '>' + IC.up + '</button>' +
           '<button class="icon-btn" type="button" data-act="plan-down" data-key="' + k + '" aria-label="Move ' + nm + ' down"' + (i < list.length - 1 ? '' : ' disabled') + '>' + IC.down + '</button>' +
           '<button class="icon-btn" type="button" data-act="plan-off" data-key="' + k + '" aria-label="Remove ' + nm + ' from the plan">' + IC.x + '</button></span></li>';
@@ -171,7 +219,7 @@
     return h + '</section>';
   }
   function homeView() {
-    var key = nextKey(), r = key ? getRoutine(key) : null, f = finished(), h = weekCard(f) + (planEdit ? '' : recapCard(f));
+    var key = nextKey(), r = key ? getRoutine(key) : null, f = finished(), h = weekCard(f) + recapCard(f) + todayStrip();
     if (wLive()) {
       var dp = draftProgress();
       h += '<section class="card next"><div class="spread"><span class="label">In progress</span><span class="next-last">' + dp.done + ' of ' + dp.all + ' sets done</span></div>' +
@@ -184,14 +232,12 @@
         '<div><div class="next-title">' + esc(shortName(r.name)) + '</div>' + (r.focus ? '<p class="sub">' + esc(r.focus) + '</p>' : '') + '</div>' +
         (strip ? '<div class="strip">' + strip + '</div>' : '') +
         '<p class="next-meta">' + plural(st.n, 'exercise') + (st.sets ? ' · ' + st.sets + ' sets' : '') + ' · about ' + st.minutes + ' min</p>' +
-        '<button class="btn start block" type="button" data-act="start" data-key="' + esc(key) + '">' + IC.play + 'Start ' + esc(shortName(r.name)) + '</button></section>';
+        '<button class="btn start block" type="button" data-act="pre" data-key="' + esc(key) + '">' + IC.play + 'Start ' + esc(shortName(r.name)) + '</button></section>';
     }
-    var bk = STANDALONE && !planEdit ? backupState() : null;
+    var bk = STANDALONE ? backupState() : null;
     if (bk && bk.due) h += '<section class="card backup-card"><div><h3>Back up your log</h3><p class="sub">' + (bk.at ? plural(bk.fresh, 'workout') + ' since your last backup on ' + fmtDate(iso(new Date(bk.at))) + '.' : 'Your ' + plural(bk.n, 'workout') + ' are stored on this phone only.') + '</p></div>' +
       '<div class="row"><button class="btn sm primary-sm" type="button" data-act="backup-save">Save backup file</button><button class="btn sm quiet" type="button" data-act="backup-later">Later</button></div></section>';
-    if (!planEdit) h += weighStrip();
-    h += planCard();
-    if (!planEdit) h += outCard(f);
+    h += planCard() + outCard(f);
     h += '<div class="train-more"><button class="act" type="button" data-act="ed-new">' + IC.plus + 'New session</button><button class="act" type="button" data-act="start" data-key="free">' + IC.bolt + 'Empty workout</button></div>';
     return h;
   }
@@ -1090,6 +1136,12 @@
     h += sw('outCore', 'Count runs, rides and swims', 'Toward the weekly goal. Off, they still show in the week and in History.');
     h += '<div class="setting"><div><b>Count body weight in pull-ups and dips</b></div><button class="switch" type="button" role="switch" data-act="bwvol" aria-checked="' + (s.bwVol === false ? 'false' : 'true') + '" aria-label="Count body weight in pull-ups, chin-ups and dips"></button></div>';
     h += '<div class="setting"><div><b>Training block</b></div><button class="switch" type="button" role="switch" data-act="block-toggle" aria-checked="' + (s.blockOff ? 'false' : 'true') + '" aria-label="Training block"></button></div>';
+    h += grp('Reminders');
+    SUPPS.forEach(function (sp) {
+      var o = suppOf(sp[0]);
+      h += '<div class="setting"><div><b>' + sp[1] + '</b></div><button class="switch" type="button" role="switch" data-act="supp-on" data-k="' + sp[0] + '" aria-checked="' + o.on + '" aria-label="' + sp[1] + ' reminder"></button></div>';
+      if (o.on) h += '<div class="setting sub-set"><div><b>' + everyText(o.every) + '</b></div><div class="stepper two"><button type="button" data-act="supp-ev" data-k="' + sp[0] + '" data-d="-1" aria-label="' + sp[1] + ': more often"' + (o.every <= 1 ? ' disabled' : '') + '>−</button><button type="button" data-act="supp-ev" data-k="' + sp[0] + '" data-d="1" aria-label="' + sp[1] + ': less often"' + (o.every >= 7 ? ' disabled' : '') + '>+</button></div></div>';
+    });
     h += grp('During a workout');
     h += sw('autoRest', 'Start the rest timer') + sw('sound', 'Sound when rest ends', 'Your phone must not be on silent.') + sw('awake', 'Keep the screen on') + sw('rir', 'Ask for reps left in the tank');
     /* the state of the backup is in the heading, orange when one is due (S4) */
@@ -1131,14 +1183,14 @@
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var lost = loadFail != null && syncSettled, su = !lost && syncSettled && needSetup(), wait = !syncSettled && (needSetup() || loadFail != null);
     document.body.classList.toggle('setup', !!(su || wait || lost));
-    view.innerHTML = lost ? lostView() : su ? setupView() : wait ? loadingView() : tab === 'progress' ? progressView() : tab === 'exercises' ? thirdView() : (editor ? editorView() : wOpen() ? draftView() : homeView());
-    var full = wLive() && !state.ui.wmin && tab === 'log' && !editor && !su && !wait && !lost, mini = wLive() && !full && !su && !wait && !editor && !lost;
+    view.innerHTML = lost ? lostView() : su ? setupView() : wait ? loadingView() : tab === 'progress' ? progressView() : tab === 'exercises' ? thirdView() : (editor ? editorView() : wOpen() ? draftView() : preOn() ? previewView() : planOpen ? planView() : homeView());
+    var full = (wLive() && !state.ui.wmin || preOn()) && tab === 'log' && !editor && !su && !wait && !lost, mini = wLive() && !full && !su && !wait && !editor && !lost;
     document.body.classList.toggle('in-workout', full); document.body.classList.toggle('has-mini', mini);
     document.getElementById('wmini').hidden = !mini;
     chrome(); observe(); if (mini) drawMini(); calPlace();
   }
   function go(tab, push) {
-    planEdit = false; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter(); window.scrollTo(0, 0);
+    planEdit = false; planOpen = false; preKey = null; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter(); window.scrollTo(0, 0);
     if (push) { try { if (location.hash !== '#' + tab) location.hash = tab; } catch (e) {} }
   }
   function fromHash() { var h = (location.hash || '').replace('#', ''); if (h === 'log' || h === 'progress' || h === 'exercises') { if (h !== state.ui.tab) go(h, false); return true; } return false; }

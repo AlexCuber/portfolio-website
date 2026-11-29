@@ -12,7 +12,7 @@ async def main():
             await pg.goto('http://127.0.0.1:8770/workout'); print('landed on', pg.url)
             await pg.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
             print('cached:', await pg.evaluate("caches.keys().then(async ks => { const c = await caches.open(ks[0]); return ks[0] + ' ' + (await c.keys()).map(r => new URL(r.url).pathname).join(' '); })"))
-            await pg.click('[data-act="setup-go"]'); await pg.wait_for_timeout(300); await pg.click('[data-act="start"][data-key="upperA"]'); await pg.wait_for_timeout(200)
+            await pg.click('[data-act="setup-go"]'); await pg.wait_for_timeout(300); await pg.click('[data-act="pre"][data-key="upperA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(200)
             srv.send_signal(signal.SIGTERM); srv.wait(); await c.set_offline(True)          # server gone and network off
             await pg.reload(); await pg.wait_for_timeout(800)
             print('offline reload: workout bar visible =', await pg.is_visible('#wbar'), '| clock =', await pg.inner_text('#wbar-clock'), '| fonts =', await pg.evaluate("document.fonts.check('700 20px \"Big Shoulders Display\"') + '/' + document.fonts.check('16px Figtree')"))

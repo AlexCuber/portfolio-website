@@ -1197,3 +1197,29 @@ body.in-workout .toast { bottom: calc(92px + var(--safe-b)); }
 .lrec.prs span { width: auto; min-width: 52px; }
 .lrec.prs li { align-items: center; }
 .lrec em.pill { font-style: normal; margin-left: auto; }
+
+/* ---------- A session opened before it is started, the plan page, and the supplement ticks (pull request #41) ---------- */
+.wbar.pre .wbar-clock, .wbar.pre .wbar-prog { display: none; }
+.wbar.pre .wbar-min svg { transform: rotate(90deg); }
+.exc.fold.pre:active { background: var(--surface); }
+.supp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.supp-row .act svg { width: 18px; height: 18px; }
+.pl { gap: 10px; }
+.pl-head { display: flex; align-items: center; gap: 10px; }
+.pl-head .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pl-head .txt b { font-size: var(--t-lead); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-head .txt small { font-size: var(--t-label); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-head .icon-btn { flex: none; margin-right: -8px; }
+.pl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pl-list li { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pl-list li:last-child { padding-bottom: 0; }
+.pl-list span { flex: none; width: 22px; font-size: var(--t-label); font-weight: 600; color: var(--muted); }
+.pl-list b { flex: 1; min-width: 0; font-size: var(--t-body); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-list em { flex: none; font-style: normal; font-size: var(--t-label); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.setting.sub-set { border-top: 0; padding-top: 0; }
+.setting.sub-set b { font-weight: 500; color: var(--ink-2); }
+.stepper.two { grid-template-columns: 44px 44px; }
+.stepper.two button:disabled { opacity: 0.3; }
+@media (max-width: 380px) { .plan-row .mini .icon-btn { width: 40px; } }
+.pl-head small i { font-style: normal; }
+@media (max-width: 360px) { .pl-head small i { display: none; } }

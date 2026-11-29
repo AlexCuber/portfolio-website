@@ -35,7 +35,7 @@ async def op(pg, u):
 async def flow_basic(ctx, shot):
     c, pg = await ctx()
     await shot(pg, 't-home')
-    await pg.click('[data-act="start"][data-key="lowerA"]'); await pg.wait_for_timeout(300)
+    await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(300)
     await shot(pg, 't-draft0', full=False)
     # type a set and tick
     it = await pg.evaluate("JSON.parse(localStorage.getItem('workout-log-v1')).draft.items.map(i=>i.u)")
@@ -74,13 +74,13 @@ async def flow_editor(ctx, shot):
         await pg.click('[data-act="pick"][data-ex="%s"]' % ex); await pg.wait_for_timeout(120)
     await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(300); await shot(pg, 'd-editor')
     await pg.click('[data-act="ed-save"]'); await pg.wait_for_timeout(300); await shot(pg, 'd-home2')
-    await pg.click('[data-act="plan-edit"]'); await pg.click('[data-act="ed-open"][data-key="upperA"]'); await pg.wait_for_timeout(300); await shot(pg, 'd-editor-builtin')
+    await pg.click('[data-act="plan-open"]'); await pg.click('[data-act="ed-open"][data-key="upperA"]'); await pg.wait_for_timeout(300); await shot(pg, 'd-editor-builtin')
     await pg.click('[data-act="ed-cancel"]'); await pg.wait_for_timeout(200)
     await pg.click('[data-act="settings"]'); await pg.wait_for_timeout(300); await shot(pg, 'd-settings', full=False)
     await pg.click('[data-act="theme"][data-v="light"]'); await pg.wait_for_timeout(300); await shot(pg, 'd-settings-light', full=False)
     await pg.click('[data-act="theme"][data-v="auto"]'); await pg.click('[data-act="sheet-x"]')
     # start custom and tick with placeholder + PR
-    await pg.click('[data-act="plan-done"]'); await pg.click('[data-act="start"][data-key="upperA"]'); await pg.wait_for_timeout(300)
+    await pg.click('[data-act="pre"][data-key="upperA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(300)
     it = await pg.evaluate("JSON.parse(localStorage.getItem('workout-log-v1')).draft.items.map(i=>i.u)")
     await pg.fill('#w-%s-0' % it[0], '30'); await pg.fill('#r-%s-0' % it[0], '9'); await pg.click('[data-act="tick"][data-u="%s"][data-i="0"]' % it[0]); await pg.wait_for_timeout(350)
     await pg.click('[data-act="tick"][data-u="%s"][data-i="1"]' % it[0]); await pg.wait_for_timeout(350)
@@ -150,7 +150,7 @@ async def flow_sync(ctx, shot):
     await pg.fill('#set-goalw', '85'); await pg.dispatch_event('#set-goalw', 'change'); await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(300)
     await shot(pg, 's-body')
     # edit a built-in session, then start it; open a saved workout, edit and save it
-    await tab(pg, 'log'); await pg.click('[data-act="plan-edit"]'); await pg.click('[data-act="ed-open"][data-key="upperA"]'); await pg.wait_for_timeout(200)
+    await tab(pg, 'log'); await pg.click('[data-act="plan-open"]'); await pg.click('[data-act="ed-open"][data-key="upperA"]'); await pg.wait_for_timeout(200)
     await pg.click('[data-act="ed-sets"][data-i="0"][data-d="1"]'); await pg.click('[data-act="ed-del"][data-i="4"]'); await pg.click('[data-act="ed-save"]'); await pg.wait_for_timeout(300)
     await tab(pg, 'exercises'); await pg.click('[data-act="lib3"][data-v="history"]'); await pg.wait_for_timeout(200); await pg.click('.hcard .hc-head >> nth=0'); await pg.wait_for_timeout(150); await pg.click('.hcard.open [data-act="open-session"]'); await pg.wait_for_timeout(200); await shot(pg, 's-session', full=False)
     await pg.click('[data-act="edit-session"]'); await pg.wait_for_timeout(300); await shot(pg, 's-edit')

@@ -18,9 +18,10 @@ async def main():
                     print(w, name, 'OK' if o[0] <= o[1] and not o[2] else 'OVERFLOW ' + json.dumps(o))
                 await chk('setup'); await pg.screenshot(path='shots/w%d-setup.png' % w, full_page=True); await pg.click('[data-act="setup-go"]'); await pg.wait_for_timeout(300)
                 await chk('home')
-                await pg.click('[data-act="plan-edit"]'); await pg.click('[data-act="ed-open"][data-key="upperA"]'); await pg.wait_for_timeout(200); await chk('editor'); await pg.screenshot(path='shots/w%d-editor.png' % w)
-                await pg.click('[data-act="ed-cancel"]')
-                await pg.click('[data-act="start"][data-key="upperA"]'); await pg.wait_for_timeout(200); await chk('workout'); await pg.screenshot(path='shots/w%d-workout.png' % w)
+                await pg.click('[data-act="plan-open"]'); await pg.click('[data-act="ed-open"][data-key="upperA"]'); await pg.wait_for_timeout(200); await chk('editor'); await pg.screenshot(path='shots/w%d-editor.png' % w)
+                await pg.click('[data-act="ed-cancel"]'); await pg.wait_for_timeout(150); await chk('plan'); await pg.screenshot(path='shots/w%d-plan.png' % w)
+                await pg.click('[data-act="plan-edit"]'); await pg.wait_for_timeout(150); await chk('reorder'); await pg.click('[data-act="plan-done"]'); await pg.click('[data-act="plan-close"]')
+                await pg.click('[data-act="pre"][data-key="upperA"]'); await pg.wait_for_timeout(150); await chk('preview'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await chk('workout'); await pg.screenshot(path='shots/w%d-workout.png' % w)
                 for t in ('overview', 'lifts', 'body'):
                     await tab(pg, 'progress'); await pg.click('[data-act="prog"][data-v="%s"]' % t); await pg.wait_for_timeout(200); await chk('progress ' + t)
                 await tab(pg, 'exercises'); await pg.click('[data-act="lib3"][data-v="exercises"]'); await pg.wait_for_timeout(200); await chk('exercises'); await pg.click('[data-act="lib3"][data-v="history"]'); await pg.wait_for_timeout(200); await chk('history')

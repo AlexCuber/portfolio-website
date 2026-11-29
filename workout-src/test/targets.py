@@ -26,7 +26,7 @@ try:
             c.add_init_script("if(!localStorage.getItem('workout-log-v1')) localStorage.setItem('workout-log-v1', %s)" % json.dumps(json.dumps(st)))
             pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(600)
-            if start: pg.evaluate("document.querySelector('[data-act=\"start\"][data-key=\"upperA\"]').click()"); pg.wait_for_timeout(500)
+            if start: pg.evaluate("document.querySelector('[data-act=\"pre\"][data-key=\"upperA\"]').click(); document.querySelector('#wbar-fin').click()"); pg.wait_for_timeout(500)
             return c, pg
         def card(pg, ex):
             d = pg.evaluate(LS + '.draft'); u = next(x['u'] for x in d['items'] if x['ex'] == ex)
