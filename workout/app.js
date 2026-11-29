@@ -1676,22 +1676,28 @@ var LIBRARY = (function () {
   }
 
   var NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  /* A lift has stalled when it was trained in the last four weeks and none of its last three workouts beat the one
+     before them (easy weeks aside). Returns how many sessions that has gone on and the latest one, or null.
+     Needs attention (plan exercises) and the Lifts page (every logged exercise) both use it. */
+  function stallOf(e, id, list) {
+    if (e.gone || (e.log !== 'wr' && e.log !== 'bw')) return null;
+    var h = historyOf(id, list).filter(function (x) { return !x.easy; }); if (h.length < 4) return null;
+    var l4 = h.slice(-4); if (l4[3].date < addDays(today(), -28)) return null;
+    var base = progressScore(e, l4[0].sets);
+    if (!l4.slice(1).every(function (x) { return progressScore(e, x.sets) <= base + 1e-9; })) return null;
+    /* how long it has gone on: sessions, counted back from the latest, that did not beat the eight before them */
+    var mets = h.map(function (x) { return progressScore(e, x.sets); }), n = 0, i;
+    for (i = h.length - 1; i > 0; i--) { if (mets[i] <= Math.max.apply(null, mets.slice(Math.max(0, i - 8), i)) + 1e-9) n++; else break; }
+    return { n: Math.max(3, n), last: l4[3] };
+  }
   /* things worth a look: lifts that stopped moving, muscles that stay under their weekly sets, no easier week for a long time */
   function attention(list) {
     var out = [], t = today(), ws = weekStart(t), seen = {}, stalled = [], i;
     routineList().forEach(function (r) {
       r.items.forEach(function (it) {
         if (seen[it.ex]) return; seen[it.ex] = 1;
-        var e = exi(it.ex); if (e.gone || (e.log !== 'wr' && e.log !== 'bw')) return;
-        var h = historyOf(it.ex, list).filter(function (x) { return !x.easy; }); if (h.length < 4) return;
-        var l4 = h.slice(-4); if (l4[3].date < addDays(t, -28)) return;
-        var base = progressScore(e, l4[0].sets);
-        if (!l4.slice(1).every(function (x) { return progressScore(e, x.sets) <= base + 1e-9; })) return;
-        /* how long it has gone on: sessions, counted back from the latest, that did not beat the eight before them */
-        var mets = h.map(function (x) { return progressScore(e, x.sets); }), n = 0;
-        for (i = h.length - 1; i > 0; i--) { if (mets[i] <= Math.max.apply(null, mets.slice(Math.max(0, i - 8), i)) + 1e-9) n++; else break; }
-        n = Math.max(3, n);
-        stalled.push({ it: it, e: e, n: n, last: l4[3] });
+        var e = exi(it.ex), so = stallOf(e, it.ex, list); if (!so) return;
+        stalled.push({ it: it, e: e, n: so.n, last: so.last });
       });
     });
     stalled.sort(function (a, b) { return b.n - a.n; }).slice(0, 2).forEach(function (s) {
@@ -2436,7 +2442,7 @@ var LIBRARY = (function () {
   /* pts: [{x: date, y, tip}]; trend: optional parallel array of smoothed values drawn as the line while pts stay as dots.
      opt.scale [low, high]: the line is orange at or below low and green at or above high. opt.up: blue at the bottom of the chart, green at the top. Neither: one colour. */
   function lineChart(id, pts, trend, opt) {
-    var W = chartW(), H = 190, m = { l: 36, r: 46, t: 14, b: 24 };
+    var W = chartW(), H = opt && opt.h ? opt.h : 190, m = { l: 36, r: 46, t: 14, b: 24 };
     if (!pts.length) return '<p class="sub">No entries yet.</p>';
     var extra = (opt && opt.extra) || [], xs = pts.map(function (p) { return toDate(p.x).getTime(); }), ys = pts.map(function (p) { return p.y; }), all = (trend ? ys.concat(trend) : ys).concat(extra.map(function (p) { return p.y; }));
     var bars = !!(opt && opt.bars), bp = bars ? 12 : 0; if (bars) all.push(0);
@@ -2620,10 +2626,6 @@ var LIBRARY = (function () {
     return h;
   }
   var liftInfo = false, trendInfo = false, musAll = false, attOpen = {};
-  function modeSeg() {
-    var mode = state.ui.liftMode === 'e1rm' ? 'e1rm' : 'max';
-    return '<div class="seg" role="group" aria-label="What to show for weighted lifts"><button type="button" data-act="lift-mode" data-v="max" aria-pressed="' + (mode === 'max') + '">Top weight</button><button type="button" data-act="lift-mode" data-v="e1rm" aria-pressed="' + (mode === 'e1rm') + '">Est. 1-rep max</button></div>';
-  }
   /* The order the arrows and a sideways swipe step through: exercises in plan order, then any others by name.
      Only exercises that have something logged, and none of the endurance ones. */
   function liftOrder(list, recs) {
@@ -2633,38 +2635,6 @@ var LIBRARY = (function () {
     recs.forEach(function (r) { if (!seen[r.id]) rest.push(r); });
     rest.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
     return out.concat(rest.map(function (r) { return r.id; }));
-  }
-  /* By muscle: every exercise of one group as a line on the same graph, four at most. Each exercise keeps the colour
-     it was given while it stays on the graph. Exercises measured in different units can only be compared as a change. */
-  var liftShow = {}, LIFT_MAX = 4;
-  function muscleLifts(list, recs, mode, cur) {
-    var groups = [], by = {}, order = liftOrder(list, recs), rk = {};
-    recs.forEach(function (r) { rk[r.id] = r; });
-    order.forEach(function (id) { var r = rk[id], g = r.e.group || 'Other'; if (r.e.log === 'cardio') return; if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(r); });
-    if (!groups.length) return '<p class="sub">Log a strength exercise and it appears here.</p>';
-    var g = by[state.ui.liftGrp] ? state.ui.liftGrp : (by[cur.group] ? cur.group : groups[0]), rs = by[g], show = liftShow[g];
-    if (!show) { show = liftShow[g] = {}; rs.slice().sort(function (a, b) { return a.lastDate < b.lastDate ? 1 : -1; }).slice(0, LIFT_MAX).sort(function (a, b) { return rs.indexOf(a) - rs.indexOf(b); }).forEach(function (r, i) { show[r.id] = i; }); }
-    Object.keys(show).forEach(function (id) { if (!rk[id]) delete show[id]; });
-    var units = {}; rs.forEach(function (r) { units[metricUnit(r.e)] = 1; });
-    var mixed = Object.keys(units).length > 1, pct = mixed || !!state.ui.liftPct, anyWr = rs.some(function (r) { return r.e.log === 'wr'; }), unit = pct ? '%' : metricUnit(rs[0].e);
-    if (!anyWr && mode === 'e1rm') mode = 'max';
-    var sers = [], firstDate = null;
-    rs.forEach(function (r) {
-      if (show[r.id] == null) return;
-      var full = historyOf(r.id, list); if (full.length && (!firstDate || full[0].date < firstDate)) firstDate = full[0].date;
-      var first = null, pts = inRange(full).map(function (x) { var v = liftVal(r.e, x.sets, mode, x.warm); if (first == null && v > 0) first = v; return { x: x.date, raw: v, y: pct ? (first ? Math.round((v / first - 1) * 1000) / 10 : 0) : v }; });
-      sers.push({ id: r.id, name: r.name, slot: show[r.id], e: r.e, pts: pts });
-    });
-    var h = '<div class="chips" role="group" aria-label="Muscle group">' + groups.map(function (x) { return '<button class="chip" type="button" data-act="lift-grp" data-v="' + esc(x) + '" aria-pressed="' + (x === g) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
-    h += '<div class="lchips" role="group" aria-label="Exercises on the graph">' + rs.map(function (r) {
-      var on = show[r.id] != null;
-      return '<button class="lchip" type="button" data-act="lift-line" data-g="' + esc(g) + '" data-ex="' + esc(r.id) + '" aria-pressed="' + on + '"><i' + (on ? ' style="background:var(--cat-' + (show[r.id] + 1) + ')"' : '') + '></i><span>' + esc(r.name) + '</span></button>';
-    }).join('') + '</div>';
-    if (liftInfo) h += '<p class="note">One line per exercise, up to ' + LIFT_MAX + ' at a time. Tap a name to hide or show its line.' + (pct ? ' The change is measured from each exercise\'s first logged workout, so light and heavy lifts can be compared.' : '') + (mixed ? ' These exercises are measured in different units, so only the change can be shown.' : '') + (mode === 'tot' ? ' Total is weight × reps added up over every set that day.' : '') + ' Tap the graph to see a day.</p>';
-    h += sers.length ? '<div class="chart" data-chart="mus">' + multiChart('mus', sers, { pct: pct, unit: unit }) + '</div>' : '<p class="sub" style="padding:36px 0;text-align:center">Tap a name to show its line.</p>';
-    h += rangePills(firstDate);
-    h += '<div class="opt-row">' + modePills(anyWr) + (mixed ? '<span class="opt-note">Change since the start, %</span>' : pctPill(pct)) + '</div>';
-    return h;
   }
   function multiChart(id, sers, opt) {
     var W = chartW(), H = 200, m = { l: 38, r: 46, t: 14, b: 24 }, all = [], ts = [], dates = {}, ends = [];
@@ -2681,7 +2651,7 @@ var LIBRARY = (function () {
       var P = se.pts.map(function (p) { return [X(p.t), Y(p.y)]; }), c = 'var(--cat-' + (se.slot + 1) + ')', e = P[P.length - 1];
       if (P.length > 1) s += '<path class="ln draw" pathLength="1" style="stroke:' + c + '" d="' + smoothPath(P) + '"/>';
       s += '<circle class="mdot" r="4.5" style="fill:' + c + '" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '"/>';
-      var lp = se.pts[se.pts.length - 1]; ends.push({ x: e[0], y: e[1], t: opt.pct ? (lp.y > 0 ? '+' : lp.y < 0 ? '−' : '') + fmt(Math.abs(Math.round(lp.y))) + '%' : big(lp.y) });
+      var lp = se.pts[se.pts.length - 1]; if (opt.pct && P.length < 2) return; ends.push({ x: e[0], y: e[1], t: opt.pct ? (lp.y > 0 ? '+' : lp.y < 0 ? '−' : '') + fmt(Math.abs(Math.round(lp.y))) + '%' : big(lp.y) });
     });
     /* one number at the end of each line, no unit; numbers that would sit on top of each other are spread apart */
     ends.sort(function (a, b) { return a.y - b.y; });
@@ -2699,21 +2669,15 @@ var LIBRARY = (function () {
     }) };
     return s;
   }
-  /* the small options under the Exercise progress graph: the same place in both views, metric on the left */
-  function modePills(anyWr) {
-    var mode = liftModeNow(), opts = anyWr ? [['max', 'Top weight'], ['e1rm', 'Est. 1RM'], ['tot', 'Total']] : [['max', 'Best set'], ['tot', 'Total']];
-    if (!anyWr && mode === 'e1rm') mode = 'max';
-    return '<div class="mseg" role="group" aria-label="What to measure">' + opts.map(function (o) { return '<button class="opt" type="button" data-act="lift-mode" data-v="' + o[0] + '" aria-pressed="' + (mode === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
-  }
   /* How far back the exercise graphs go. Only the ranges shorter than the data are offered. */
   var RANGES = [['3m', '3M', 92], ['6m', '6M', 183], ['1y', '1Y', 366], ['all', 'All', 0]];
   function rangeCut() { var r = RANGES.filter(function (x) { return x[0] === state.ui.liftRange; })[0]; return r && r[2] ? addDays(today(), -r[2]) : null; }
   function inRange(hist) { var c = rangeCut(); if (!c) return hist; var out = hist.filter(function (x) { return x.date >= c; }); return out.length ? out : hist.slice(-1); }
-  function rangePills(firstDate) {
+  function rangeSeg(firstDate) {
     var span = firstDate ? Math.round((toDate(today()) - toDate(firstDate)) / 864e5) : 0, opts = RANGES.filter(function (r) { return !r[2] || r[2] < span; }), cur = state.ui.liftRange || 'all';
     if (opts.length < 2) return '';
     if (!opts.some(function (r) { return r[0] === cur; })) cur = 'all';
-    return '<div class="opt-row"><div class="mseg" role="group" aria-label="Time range">' + opts.map(function (r) { return '<button class="opt" type="button" data-act="lift-range" data-v="' + r[0] + '" aria-pressed="' + (r[0] === cur) + '">' + r[1] + '</button>'; }).join('') + '</div></div>';
+    return '<div class="mseg rng" role="group" aria-label="Time range">' + opts.map(function (r) { return '<button class="opt" type="button" data-act="lift-range" data-v="' + r[0] + '" aria-pressed="' + (r[0] === cur) + '">' + r[1] + '</button>'; }).join('') + '</div>';
   }
   function pctPill(on) { return '<button class="opt solo end" type="button" data-act="lift-pct" aria-pressed="' + on + '" aria-label="Show the change since the start in percent">%</button>'; }
   /* every time an exercise beat its own best, oldest first; the first time an exercise is logged is not a record */
@@ -2773,49 +2737,130 @@ var LIBRARY = (function () {
     if (total > 6) h += '<button class="opt solo" type="button" data-act="pb-all" style="align-self:flex-start">' + (pbAll ? 'Show fewer' : 'Show all ' + total) + '</button>';
     return h + '</section>';
   }
-  function liftsView(list) {
-    var h = '', mode = liftModeNow(), recs = records(list, mode === 'tot' ? 'max' : mode);
-    var exId = state.ui.ex && historyOf(state.ui.ex, list).length ? state.ui.ex : null;
-    if (!exId && recs.length) { var byDate = recs.slice().sort(function (a, b) { return a.lastDate < b.lastDate ? 1 : -1; }); exId = byDate[0].id; routineList().some(function (r) { return r.items.some(function (it) { if (historyOf(it.ex, list).length) { exId = it.ex; return true; } return false; }); }); }
-    if (!exId) return '<p class="empty">Log a workout and your lifts appear here.</p>';
-    var e = exi(exId), histAll = historyOf(exId, list), hist = inRange(histAll), wr = e.log === 'wr', pct = !!state.ui.liftPct, em = wr ? mode : (mode === 'tot' ? 'tot' : 'max'), unit = metricUnit(e);
+  /* ---- Exercise progress in three levels (pull request #39): every muscle, one muscle, one exercise.
+     ui.liftAt is '' (muscles), 'mus' (ui.liftGrp) or 'one' (ui.ex). The measure and the range are the same on all three. ---- */
+  var LIFT_MAX = 4, liftMenu = false;
+  function liftLevel() { var a = state.ui.liftAt; return a === 'mus' || a === 'one' ? a : ''; }
+  /* strength exercises with something logged, by muscle group in the library's order; inside a group in plan order */
+  function liftGroups(list, recs) {
+    var names = [], by = {}, rk = {};
+    recs.forEach(function (r) { rk[r.id] = r; });
+    liftOrder(list, recs).forEach(function (id) { var r = rk[id], g = r.e.group || 'Other'; if (r.e.log === 'cardio') return; if (!by[g]) { by[g] = []; names.push(g); } by[g].push(r); });
+    names.sort(function (a, b) { var i = GROUPS.indexOf(a), j = GROUPS.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    return { names: names, by: by };
+  }
+  /* a graph holds four lines: the exercises of the group trained most recently, numbered in list order */
+  function liftSlots(rs) {
+    var pick = rs.slice().sort(function (a, b) { return a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : 0; }).slice(0, LIFT_MAX), slot = {}, n = 0;
+    rs.forEach(function (r) { if (pick.indexOf(r) >= 0) slot[r.id] = n++; });
+    return slot;
+  }
+  /* one exercise over the chosen range: the value of each workout, and its change in % since the first of them */
+  function liftSer(r, list, mode) {
+    var full = historyOf(r.id, list), first = null;
+    var pts = inRange(full).map(function (x) { var v = liftVal(r.e, x.sets, mode, x.warm); if (first == null && v > 0) first = v; return { x: x.date, raw: v, y: first ? Math.round((v / first - 1) * 1000) / 10 : 0 }; });
+    return { id: r.id, name: r.name, e: r.e, pts: pts, from: full.length ? full[0].date : null, chg: pts.length > 1 && first ? pts[pts.length - 1].y : null };
+  }
+  function chgText(v) { v = Math.round(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%'; }
+  function chgTag(v) { return v == null ? '' : '<em class="chg' + (Math.round(v) > 0 ? ' up' : '') + '">' + chgText(v) + '</em>'; }
+  /* the small graph on a muscle tile: the same lines as the muscle's own graph, without axes */
+  function sparkLines(sers) {
+    var W = 150, H = 44, p = 5, all = [0], ts = [];
+    sers.forEach(function (se) { se.pts.forEach(function (q) { all.push(q.y); q.t = toDate(q.x).getTime(); ts.push(q.t); }); });
+    if (!ts.length) return '';
+    var x0 = Math.min.apply(null, ts), x1 = Math.max.apply(null, ts), y0 = Math.min.apply(null, all), y1 = Math.max.apply(null, all);
+    function X(v) { return x1 === x0 ? W / 2 : p + (v - x0) / (x1 - x0) * (W - 2 * p); }
+    function Y(v) { return y1 === y0 ? H / 2 : H - p - (v - y0) / (y1 - y0) * (H - 2 * p); }
+    var s = '<svg class="mspark" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="0" x2="' + W + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '"/>';
+    sers.forEach(function (se) {
+      var P = se.pts.map(function (q) { return [X(q.t), Y(q.y)]; }), c = 'var(--cat-' + (se.slot + 1) + ')', e = P[P.length - 1];
+      if (P.length > 1) s += '<path style="stroke:' + c + '" d="' + smoothPath(P) + '"/>';
+      s += '<circle r="2.6" style="fill:' + c + '" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '"/>';
+    });
+    return s + '</svg>';
+  }
+  /* the one row of settings: what to measure (a menu), how far back, and on the first level the search */
+  var LIFT_MODES = [['max', 'Top weight'], ['e1rm', 'Est. 1RM'], ['tot', 'Total']];
+  function liftCtl(firstDate, find) {
+    var mode = liftModeNow(), cur = LIFT_MODES.filter(function (o) { return o[0] === mode; })[0];
+    return '<div class="lv-ctl' + (find ? ' find' : '') + '"><div class="mmenu"><button class="mbtn" type="button" data-act="lift-menu" aria-haspopup="menu" aria-expanded="' + liftMenu + '" aria-label="What to measure: ' + cur[1] + '">' + cur[1] + IC.down + '</button>' +
+      (liftMenu ? '<div class="mlist" role="menu">' + LIFT_MODES.map(function (o) { return '<button type="button" role="menuitemradio" aria-checked="' + (o[0] === mode) + '" data-act="lift-mode" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+      rangeSeg(firstDate) + (find ? '<button class="icon-btn lv-find" type="button" data-act="pick-lift" aria-label="Find an exercise">' + IC.search + '</button>' : '') + '</div>';
+  }
+  function liftHome(list, G, mode) {
+    var firstDate = null, tiles = '';
+    G.names.forEach(function (g) {
+      var rs = G.by[g], slot = liftSlots(rs), sers = [], sum = 0, n = 0, st = 0;
+      rs.forEach(function (r) {
+        var se = liftSer(r, list, mode);
+        if (se.from && (!firstDate || se.from < firstDate)) firstDate = se.from;
+        if (se.chg != null) { sum += se.chg; n++; }
+        if (stallOf(r.e, r.id, list)) st++;
+        if (slot[r.id] != null) { se.slot = slot[r.id]; sers.push(se); }
+      });
+      var avg = n ? sum / n : null, sub = st ? st + ' stalled' : plural(rs.length, 'exercise');
+      tiles += '<button class="mtile" type="button" data-act="lift-grp" data-v="' + esc(g) + '" aria-label="' + esc(g) + (avg != null ? ', ' + chgText(avg) : '') + ', ' + sub + '"><b>' + esc(g) + '</b>' + chgTag(avg) + sparkLines(sers) + '<small' + (st ? ' class="warn"' : '') + '>' + sub + '</small></button>';
+    });
+    return liftCtl(firstDate, true) + '<div class="mgrid">' + tiles + '</div>';
+  }
+  function liftMuscle(list, G, g, mode) {
+    var rs = G.by[g], slot = liftSlots(rs), sers = [], firstDate = null, since = null, rows = '';
+    rs.forEach(function (r) {
+      var se = liftSer(r, list, mode), st = stallOf(r.e, r.id, list), last = se.pts[se.pts.length - 1], on = slot[r.id] != null;
+      if (se.from && (!firstDate || se.from < firstDate)) firstDate = se.from;
+      if (on) { se.slot = slot[r.id]; sers.push(se); if (!since || se.pts[0].x < since) since = se.pts[0].x; }
+      rows += '<button class="lrow" type="button" data-act="lift" data-ex="' + esc(r.id) + '"><i' + (on ? ' style="background:var(--cat-' + (slot[r.id] + 1) + ')"' : ' class="off"') + '></i><span class="txt"><b>' + esc(r.name) + '</b><small' + (st ? ' class="warn"' : '') + '>' +
+        (st ? 'No better set in ' + st.n + ' sessions' : big(last.raw) + ' ' + metricUnit(r.e) + ', ' + fmtDate(last.x, true)) + '</small></span>' + chgTag(se.chg) + '<span class="chev" aria-hidden="true">›</span></button>';
+    });
+    var what = { max: 'top weight', e1rm: 'est. 1RM', tot: 'total' }[mode];
+    var h = '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>Lifts</span></button><button class="icon-btn" type="button" data-act="pick-lift" aria-label="Find an exercise">' + IC.search + '</button></div>' +
+      '<div class="lv-head"><h2>' + esc(g) + '</h2><button class="info-btn" type="button" data-act="lift-info" aria-expanded="' + liftInfo + '" aria-label="What this chart shows">i</button></div></div>' + liftCtl(firstDate, false);
+    if (liftInfo) h += '<p class="note">One line per exercise: the change since its first workout in the range, so light and heavy lifts can be compared.' + (rs.length > LIFT_MAX ? ' The graph holds ' + LIFT_MAX + ' lines, the exercises trained most recently.' : '') + (mode === 'tot' ? ' Total is weight × reps added up over every set that day.' : '') + ' Tap the graph to see a day.</p>';
+    return h + '<section class="card"><p class="lv-cap">Change in ' + what + ' since ' + fmtDate(since, true) + '</p><div class="chart" data-chart="mus">' + multiChart('mus', sers, { pct: true, unit: '%' }) + '</div><div class="lrows">' + rows + '</div></section>';
+  }
+  function liftOne(list, G, exId, mode) {
+    var e = exi(exId), histAll = historyOf(exId, list), hist = inRange(histAll), wr = e.log === 'wr', pct = !!state.ui.liftPct, em = wr ? mode : (mode === 'tot' ? 'tot' : 'max'), unit = metricUnit(e), h = '';
     var onGraph = state.ui.liftSets === 'graph' && em !== 'tot' && !pct, extra = [];
     if (onGraph) hist.forEach(function (x) {
       var by = {};
       x.sets.forEach(function (st) { var v = wr && em === 'e1rm' && hiRep(e) ? st.r : liftVal(e, [st], em), k = String(Math.round(v * 100) / 100); (by[k] = by[k] || { v: v, sets: [] }).sets.push(st); });
       Object.keys(by).forEach(function (k) { extra.push({ x: x.date, y: by[k].v, tip: '<b>' + fmtDate(x.date) + '</b><br>' + esc(setsText(e, by[k].sets)) }); });
     });
-    var order = liftOrder(list, recs), at = order.indexOf(exId), byMus = state.ui.liftView === 'mus';
-    h += '<section class="card"><div class="spread" style="align-items:center"><h3>Exercise progress</h3><button class="info-btn" type="button" data-act="lift-info" aria-expanded="' + liftInfo + '" aria-label="What this chart shows">i</button></div>' +
-      '<div class="seg" role="group" aria-label="What to compare"><button type="button" data-act="lift-view" data-v="one" aria-pressed="' + !byMus + '">One exercise</button><button type="button" data-act="lift-view" data-v="mus" aria-pressed="' + byMus + '">By muscle</button></div>';
-    if (byMus) h += muscleLifts(list, recs, mode, e) + '</section>';
-    else {
-      h += '<div class="lift-nav">' +
-        (order.length > 1 ? '<button class="icon-btn" type="button" data-act="lift" data-ex="' + esc(order[(at - 1 + order.length) % order.length]) + '" data-step="-1" aria-label="Previous exercise">' + IC.left + '</button>' : '') +
-        '<button class="btn lift-name" type="button" data-act="pick-lift" aria-label="' + esc(e.name) + ', choose another exercise"><span>' + esc(e.name) + '</span>' + (order.length > 1 ? '<small>' + (at + 1) + ' of ' + order.length + '</small>' : '') + '</button>' +
-        (order.length > 1 ? '<button class="icon-btn" type="button" data-act="lift" data-ex="' + esc(order[(at + 1) % order.length]) + '" data-step="1" aria-label="Next exercise">' + IC.right + '</button>' : '') + '</div>';
-      /* the latest value and the best for each measure; tapping one puts it on the graph */
-      var hi = hiRep(e), reps = hi && em === 'e1rm';
-      function oneVal(x, q) { return hi && q === 'e1rm' ? topReps(x.sets) : liftVal(e, x.sets, q, x.warm); }
-      var ms = wr ? [['max', 'Top weight'], ['e1rm', hi ? 'Best reps' : 'Est. 1RM'], ['tot', 'Total']] : [['max', e.log === 'bw' ? 'Most reps' : e.log === 'time' ? 'Longest hold' : 'Longest'], ['tot', e.log === 'bw' ? 'Total reps' : 'Total time']];
-      h += '<div class="stats' + (ms.length === 2 ? ' two' : '') + '" role="group" aria-label="What to show on the graph">' + ms.map(function (q) {
-        var vs = hist.map(function (x) { return oneVal(x, q[0]); }), lastV = vs[vs.length - 1], bestV = Math.max.apply(null, vs);
-        return '<button class="stat" type="button" data-act="lift-mode" data-v="' + q[0] + '" aria-pressed="' + (q[0] === em) + '"><small>' + q[1] + '</small><b class="num">' + big(lastV) + '<i>' + (hi && q[0] === 'e1rm' ? 'reps' : unit) + '</i></b><span>best ' + big(bestV) + '</span></button>';
-      }).join('') + '</div>';
-      var vals = hist.map(function (x) { return oneVal(x, em); }), first = null, bi = 0;
-      vals.forEach(function (v, i) { if (first == null && v > 0) first = v; if (v > vals[bi] + 1e-9) bi = i; });
-      function ch(v) { return first ? Math.round((v / first - 1) * 1000) / 10 : 0; }
-      function sg(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(Math.round(v))) + '%'; }
-      if (liftInfo) h += '<p class="note">' + (em === 'tot' ? 'Total is ' + (wr ? 'weight × reps' : 'the ' + unit) + ' added up over every set that day.' : wr ? (em === 'max' ? 'Top weight is the heaviest weight you used in each workout.' : reps ? 'Best reps is the most reps at the heaviest weight of each workout. This exercise is trained past 12 reps, where an estimated 1-rep max stops meaning much.' : 'Estimated 1-rep max, from the best set of each workout: weight × (1 + reps ÷ 30), counting reps up to 12. It lets sets with different weights and reps be compared.') : esc(metricLabel(e)) + ' in each workout.') +
-        ' Each tile shows the latest workout and your best; tap one to graph it. The orange ring and dashed line mark the best.' + (pct ? ' % is the change since your first workout with this exercise.' : '') + ' Tap the graph to see the sets.' + (onGraph ? ' Grey dots are the sets below the top one.' : '') + '</p>';
-      h += '<div class="chart" data-chart="exc">' + lineChart('exc', hist.map(function (x, i) {
-        return { x: x.date, y: pct ? ch(vals[i]) : vals[i], tip: '<b>' + fmtDate(x.date) + '</b><br>' + esc(setsText(e, onGraph ? [bestSet(e, x.sets, em)] : x.sets)) + (em === 'tot' ? '<br>Total ' + big(vals[i]) + ' ' + unit : '') + (pct ? '<br>' + sg(ch(vals[i])) + ' since the start' : '') + (i === bi && vals.length > 1 ? '<br>Your best' : '') };
-      }), null, { up: true, extra: extra, bars: em === 'tot' && !pct, best: bi, fmt: pct ? function (t) { return fmt(t) + '%'; } : function (t) { return t >= 1000 ? (t / 1000) + 'K' : fmt(t); }, end: pct ? sg : big }) + '</div>';
-      h += rangePills(histAll[0].date);
-      h += '<div class="opt-row">' + (em !== 'tot' && !pct ? '<button class="opt solo" type="button" data-act="lift-sets" data-v="' + (onGraph ? 'off' : 'graph') + '" aria-pressed="' + onGraph + '">All sets</button>' : '') + pctPill(pct) + '</div>';
-      h += '</section>';
-    }
-    return h + bestsCard(list);
+    /* the arrows and the swipe stay inside the exercise's muscle */
+    var g = e.group || 'Other', sib = (G.by[g] || []).map(function (r) { return r.id; }), at = sib.indexOf(exId), n = at < 0 ? 0 : sib.length;
+    h += '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>' + esc(G.by[g] ? g : 'Lifts') + '</span></button>' + (n > 1 ? '<div class="lift-nav">' +
+      '<button class="icon-btn" type="button" data-act="lift" data-ex="' + esc(sib[(at - 1 + n) % n]) + '" data-step="-1" aria-label="Previous exercise">' + IC.left + '</button><small>' + (at + 1) + ' of ' + n + '</small>' +
+      '<button class="icon-btn" type="button" data-act="lift" data-ex="' + esc(sib[(at + 1) % n]) + '" data-step="1" aria-label="Next exercise">' + IC.right + '</button></div>' : '') + '</div>';
+    h += '<div class="lv-head"><h2>' + esc(e.name) + '</h2><button class="info-btn" type="button" data-act="lift-info" aria-expanded="' + liftInfo + '" aria-label="What this chart shows">i</button></div></div>';
+    var hi = hiRep(e), reps = hi && em === 'e1rm';
+    function oneVal(x, q) { return hi && q === 'e1rm' ? topReps(x.sets) : liftVal(e, x.sets, q, x.warm); }
+    var ms = wr ? [['max', 'Top weight'], ['e1rm', hi ? 'Best reps' : 'Est. 1RM'], ['tot', 'Total']] : [['max', e.log === 'bw' ? 'Most reps' : e.log === 'time' ? 'Longest hold' : 'Longest'], ['tot', e.log === 'bw' ? 'Total reps' : 'Total time']];
+    var vals = hist.map(function (x) { return oneVal(x, em); }), allVals = histAll.map(function (x) { return oneVal(x, em); }), first = null, bi = 0, ai = 0;
+    vals.forEach(function (v, i) { if (first == null && v > 0) first = v; if (v > vals[bi] + 1e-9) bi = i; });
+    allVals.forEach(function (v, i) { if (v > allVals[ai] + 1e-9) ai = i; });
+    function ch(v) { return first ? Math.round((v / first - 1) * 1000) / 10 : 0; }
+    function sg(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(Math.round(v))) + '%'; }
+    var last = vals[vals.length - 1], u = reps ? 'reps' : unit, isNew = allVals.length > 1 && ai === allVals.length - 1;
+    h += '<section class="card"><div class="seg" role="group" aria-label="What to show on the graph">' + ms.map(function (q) { return '<button type="button" data-act="lift-mode" data-v="' + q[0] + '" aria-pressed="' + (q[0] === em) + '">' + q[1] + '</button>'; }).join('') + '</div>';
+    if (liftInfo) h += '<p class="note">' + (em === 'tot' ? 'Total is ' + (wr ? 'weight × reps' : 'the ' + unit) + ' added up over every set that day.' : wr ? (em === 'max' ? 'Top weight is the heaviest weight you used in each workout.' : reps ? 'Best reps is the most reps at the heaviest weight of each workout. This exercise is trained past 12 reps, where an estimated 1-rep max stops meaning much.' : 'Estimated 1-rep max, from the best set of each workout: weight × (1 + reps ÷ 30), counting reps up to 12. It lets sets with different weights and reps be compared.') : esc(metricLabel(e)) + ' in each workout.') +
+      ' The large number is the latest workout. The orange ring and dashed line mark the best.' + (pct ? ' % is the change since the first workout on the graph.' : '') + ' Tap the graph to see the sets.' + (onGraph ? ' Grey dots are the sets below the top one.' : '') + '</p>';
+    h += '<div class="lnow"><b class="num">' + big(last) + ' <i>' + u + '</i></b><span>' + (isNew ? '<span class="pill hot">' + IC.star + 'Personal best</span>' : allVals.length > 1 ? '<small>Best ' + big(allVals[ai]) + ' ' + u + ', ' + fmtDate(histAll[ai].date, true) + '</small>' : '') +
+      (vals.length > 1 && first ? '<em class="chg' + (Math.round(ch(last)) > 0 ? ' up' : '') + '">' + sg(ch(last)) + ' since ' + fmtDate(hist[0].date, true) + '</em>' : '') + '</span></div>';
+    h += '<div class="chart" data-chart="exc">' + lineChart('exc', hist.map(function (x, i) {
+      return { x: x.date, y: pct ? ch(vals[i]) : vals[i], tip: '<b>' + fmtDate(x.date) + '</b><br>' + esc(setsText(e, onGraph ? [bestSet(e, x.sets, em)] : x.sets)) + (em === 'tot' ? '<br>Total ' + big(vals[i]) + ' ' + unit : '') + (pct ? '<br>' + sg(ch(vals[i])) + ' since the start' : '') + (i === bi && vals.length > 1 ? '<br>Your best' : '') };
+    }), null, { h: 220, up: true, extra: extra, bars: em === 'tot' && !pct, best: bi, fmt: pct ? function (t) { return fmt(t) + '%'; } : function (t) { return t >= 1000 ? (t / 1000) + 'K' : fmt(t); }, end: pct ? sg : big }) + '</div>';
+    h += '<div class="opt-row">' + rangeSeg(histAll[0].date) + '<span class="opt-end">' + (em !== 'tot' && !pct ? '<button class="opt solo" type="button" data-act="lift-sets" data-v="' + (onGraph ? 'off' : 'graph') + '" aria-pressed="' + onGraph + '">All sets</button>' : '') + pctPill(pct) + '</span></div></section>';
+    h += '<section class="card"><h3>Recent workouts</h3><ul class="lrec">' + histAll.slice(-3).reverse().map(function (x) { return '<li><span>' + fmtDate(x.date, true) + '</span><b>' + esc(setsText(e, x.sets)) + '</b></li>'; }).join('') + '</ul></section>';
+    return h;
+  }
+  /* returns the page and whether it is one of the two deeper levels, which carry their own way back in place of the section switch */
+  function liftsView(list) {
+    var mode = liftModeNow(), recs = records(list), at = liftLevel();
+    if (!recs.length) return { deep: false, html: '<p class="empty">Log a workout and your lifts appear here.</p>' };
+    var G = liftGroups(list, recs);
+    if (at === 'one' && state.ui.ex && historyOf(state.ui.ex, list).length && !exi(state.ui.ex).sport) return { deep: true, html: liftOne(list, G, state.ui.ex, mode) };
+    if (at === 'mus' && G.by[state.ui.liftGrp]) return { deep: true, html: liftMuscle(list, G, state.ui.liftGrp, mode) };
+    return { deep: false, html: (G.names.length ? liftHome(list, G, mode) : '<p class="empty">Log a strength exercise and it appears here.</p>') + bestsCard(list) };
   }
   function measures() { var w = UW(), l = UL(); return [['weight', 'Weight', w], ['waist', 'Waist', l], ['chest', 'Chest', l], ['arm', 'Arm', l], ['thigh', 'Thigh', l]]; }
   var bodyAll = false;
@@ -2856,9 +2901,11 @@ var LIBRARY = (function () {
   }
   function progressView() {
     var real = finished(), sub = state.ui.prog, demo = sub === 'endur' ? false : sub === 'body' ? !Object.keys(state.body).length : !real.length, list = real.length ? real : demoSessions(), h = '';
+    var lv = sub === 'lifts' ? liftsView(list) : null;
+    if (lv && lv.deep) return lv.html;
     h += '<div class="seg" role="group" aria-label="Progress section">' + [['overview', 'Overview'], ['lifts', 'Lifts'], ['endur', 'Endurance'], ['body', 'Body']].map(function (s) { return '<button type="button" data-act="prog" data-v="' + s[0] + '" aria-pressed="' + (sub === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
     if (demo) h += '<p class="demo"><b>Example data.</b> ' + (sub === 'body' ? 'These are made-up measurements so you can see how this page works. Your own replace them after your first entry.' : 'This is a made-up eight weeks so you can see how this page works. Your own numbers replace it after your first saved workout.') + '</p>';
-    return h + (sub === 'endur' ? endurView() : sub === 'lifts' ? liftsView(list) : sub === 'body' ? bodyView(demo) : overviewView(list, demo));
+    return h + (sub === 'endur' ? endurView() : lv ? lv.html : sub === 'body' ? bodyView(demo) : overviewView(list, demo));
   }
 
   /* ================= exercises tab and picker ================= */
@@ -3705,16 +3752,6 @@ var LIBRARY = (function () {
     var card = view.querySelector('.chart[data-chart="exc"]'); if (card) { card.classList.remove('from-l', 'from-r'); void card.offsetWidth; card.classList.add(dx < 0 ? 'from-r' : 'from-l'); }
   });
   view.addEventListener('pointercancel', function () { swipe = null; });
-  function liftLine(g, id) {
-    var show = liftShow[g] || (liftShow[g] = {});
-    if (show[id] != null) delete show[id];
-    else {
-      var used = {}, n = 0, k; Object.keys(show).forEach(function (x) { used[show[x]] = 1; n++; });
-      if (n >= LIFT_MAX) { toast('The graph holds ' + LIFT_MAX + ' lines. Hide one first.'); return; }
-      for (k = 0; k < LIFT_MAX; k++) if (!used[k]) { show[id] = k; break; }
-    }
-    render();
-  }
   view.addEventListener('pointermove', chartPointer);
   view.addEventListener('pointerdown', chartPointer);
   view.addEventListener('pointerout', chartLeave);
@@ -3772,7 +3809,7 @@ var LIBRARY = (function () {
     if (p.mode === 'draft' && d) { var it = newItem(exId); d.items.push(it); d.cur = it.u; noteOpen = null; touchDraft(); closeSheet(); render(); scrollToItem(it.u); }
     else if (p.mode === 'replace' && d) { var ni = swapItem(p.u, exId); if (ni) { closeSheet(); render(); scrollToItem(ni.u); } }
     else if (p.mode === 'editor' && editor) { editor.items.push({ ex: exId, sets: e.log === 'cardio' ? 1 : e.sets, lo: e.lo, hi: e.hi, restSec: e.restSec, rir: e.rir, link: false }); render(); toast('Added ' + e.name); }
-    else if (p.mode === 'lift') { state.ui.ex = exId; saveLocal(); closeSheet(); render(); enter(); }
+    else if (p.mode === 'lift') { state.ui.ex = exId; state.ui.liftAt = 'one'; saveLocal(); closeSheet(); render(); enter(); window.scrollTo(0, 0); }
     else if (p.mode === 'tile') { var tl = outList().slice(); if (p.i >= 0 && p.i < tl.length) tl[p.i] = exId; else tl.push(exId); setOutTiles(tl); closeSheet(); render(); }
   }
   function openEditor(key) {
@@ -3803,7 +3840,10 @@ var LIBRARY = (function () {
   function arm(key, redo) { if (armed !== key) { armed = key; redo(); setTimeout(function () { if (armed === key) { armed = null; redo(); } }, 3500); return false; } armed = null; return true; }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-tab]'); if (t) { go(t.dataset.tab, true); return; }
+    /* the measure menu on Lifts closes on a tap anywhere else */
+    if (liftMenu && !ev.target.closest('.mmenu')) { liftMenu = false; var ml = view.querySelector('.mlist'); if (ml) ml.remove(); var mb = view.querySelector('.mbtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+    /* tapping the Progress tab while on it goes back to the first level of Lifts */
+    var t = ev.target.closest('[data-tab]'); if (t) { if (t.dataset.tab === 'progress' && state.ui.tab === 'progress') state.ui.liftAt = ''; go(t.dataset.tab, true); return; }
     if (ev.target === scrim) { closeSheet(); return; }
     var a = ev.target.closest('[data-act]'); if (!a) return;
     var act = a.dataset.act, d = state.draft, u = a.dataset.u, i = +a.dataset.i, it, e;
@@ -3922,13 +3962,13 @@ var LIBRARY = (function () {
       case 'backup-show': { var bx = document.getElementById('backup-box'); bx.hidden = false; document.getElementById('backup-text').value = JSON.stringify(backupData()); break; }
       case 'backup-copy': { var ta = document.getElementById('backup-text'); try { navigator.clipboard.writeText(ta.value).then(function () { backupDone(); toast('Backup copied'); }, function () { ta.select(); toast('Select all and copy the text'); }); } catch (err) { ta.select(); toast('Select all and copy the text'); } break; }
       case 'backup-restore': restore(document.getElementById('backup-text').value); break;
-      case 'prog': state.ui.prog = a.dataset.v; saveLocal(); render(); enter(); break;
+      case 'prog': state.ui.prog = a.dataset.v; if (a.dataset.v === 'lifts') state.ui.liftAt = ''; saveLocal(); render(); enter(); break;
       case 'mus-win': state.ui.musWin = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'measure': state.ui.measure = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'pick-lift': openPicker('lift'); break;
       case 'lift':
         if (a.dataset.step) { state.ui.ex = a.dataset.ex; saveLocal(); render(); enter(); var nb = view.querySelector('.lift-nav [data-step="' + a.dataset.step + '"]'); if (nb) nb.focus({ preventScroll: true }); break; }
-        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftView = 'one'; closeSheet(); go('progress', true); break;
+        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftAt = 'one'; liftInfo = false; closeSheet(); go('progress', true); break;
       case 'step-open': {
         it = findItem(u); if (!it) break; e = exi(it.ex); histMemo = null;
         var sw = num((it.rows.filter(function (r) { return num(r.w) > 0; })[0] || {}).w), sl = lastEntry(d.key, it.ex, d.id); if (sw == null && sl) sw = workSplit(e, it, sl.sets).W;
@@ -3984,13 +4024,15 @@ var LIBRARY = (function () {
       case 'ed-save': saveEditor(); break;
       case 'ed-reset': if (arm('ed-reset', render)) { delete state.routines[editor.id]; mark('routines/' + editor.id); editor = null; render(); toast('Back to the original plan'); } break;
       case 'ed-remove': planRemove(editor.id); editor = null; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
-      case 'lift-mode': state.ui.liftMode = a.dataset.v; saveLocal(); render(); enter(); break;
+      case 'lift-mode': state.ui.liftMode = a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
+      case 'lift-menu': liftMenu = !liftMenu; render(); break;
       case 'lift-sets': state.ui.liftSets = a.dataset.v; saveLocal(); render(); enter(); break;
-      case 'lift-view': state.ui.liftView = a.dataset.v; saveLocal(); render(); enter(); break;
-      case 'lift-grp': state.ui.liftGrp = a.dataset.v; saveLocal(); render(); enter(); break;
+      case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; liftInfo = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+      case 'lift-up':
+        if (liftLevel() === 'one') { state.ui.liftGrp = exi(state.ui.ex).group; state.ui.liftAt = 'mus'; } else state.ui.liftAt = '';
+        liftInfo = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-range': state.ui.liftRange = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'lift-pct': state.ui.liftPct = !state.ui.liftPct; saveLocal(); render(); enter(); break;
-      case 'lift-line': liftLine(a.dataset.g, a.dataset.ex); break;
       case 'pb-week': pbWeek = pbWeek === a.dataset.v ? null : a.dataset.v; render(); break;
       case 'pb-grp': state.ui.pbGrp = a.dataset.v; pbAll = false; saveLocal(); render(); break;
       case 'pb-sort': state.ui.pbSort = a.dataset.v; saveLocal(); render(); break;
@@ -4105,7 +4147,7 @@ var LIBRARY = (function () {
     if (!any) { document.getElementById('bw-weight').focus(); toast('Enter at least one measurement.'); return; }
     state.body[dt] = rec; mark('body/' + dt); render(); toast('Saved');
   });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !scrim.hidden) { closeSheet(); summary = null; } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !scrim.hidden) { closeSheet(); summary = null; } else if (ev.key === 'Escape' && liftMenu) { liftMenu = false; render(); } });
   window.addEventListener('hashchange', fromHash);
   var rz, lastW = window.innerWidth;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (window.innerWidth !== lastW && state.ui.tab === 'progress' && !isTyping()) { lastW = window.innerWidth; render(); } }, 200); });

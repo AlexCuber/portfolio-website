@@ -158,16 +158,6 @@
     var card = view.querySelector('.chart[data-chart="exc"]'); if (card) { card.classList.remove('from-l', 'from-r'); void card.offsetWidth; card.classList.add(dx < 0 ? 'from-r' : 'from-l'); }
   });
   view.addEventListener('pointercancel', function () { swipe = null; });
-  function liftLine(g, id) {
-    var show = liftShow[g] || (liftShow[g] = {});
-    if (show[id] != null) delete show[id];
-    else {
-      var used = {}, n = 0, k; Object.keys(show).forEach(function (x) { used[show[x]] = 1; n++; });
-      if (n >= LIFT_MAX) { toast('The graph holds ' + LIFT_MAX + ' lines. Hide one first.'); return; }
-      for (k = 0; k < LIFT_MAX; k++) if (!used[k]) { show[id] = k; break; }
-    }
-    render();
-  }
   view.addEventListener('pointermove', chartPointer);
   view.addEventListener('pointerdown', chartPointer);
   view.addEventListener('pointerout', chartLeave);
@@ -225,7 +215,7 @@
     if (p.mode === 'draft' && d) { var it = newItem(exId); d.items.push(it); d.cur = it.u; noteOpen = null; touchDraft(); closeSheet(); render(); scrollToItem(it.u); }
     else if (p.mode === 'replace' && d) { var ni = swapItem(p.u, exId); if (ni) { closeSheet(); render(); scrollToItem(ni.u); } }
     else if (p.mode === 'editor' && editor) { editor.items.push({ ex: exId, sets: e.log === 'cardio' ? 1 : e.sets, lo: e.lo, hi: e.hi, restSec: e.restSec, rir: e.rir, link: false }); render(); toast('Added ' + e.name); }
-    else if (p.mode === 'lift') { state.ui.ex = exId; saveLocal(); closeSheet(); render(); enter(); }
+    else if (p.mode === 'lift') { state.ui.ex = exId; state.ui.liftAt = 'one'; saveLocal(); closeSheet(); render(); enter(); window.scrollTo(0, 0); }
     else if (p.mode === 'tile') { var tl = outList().slice(); if (p.i >= 0 && p.i < tl.length) tl[p.i] = exId; else tl.push(exId); setOutTiles(tl); closeSheet(); render(); }
   }
   function openEditor(key) {
@@ -256,7 +246,10 @@
   function arm(key, redo) { if (armed !== key) { armed = key; redo(); setTimeout(function () { if (armed === key) { armed = null; redo(); } }, 3500); return false; } armed = null; return true; }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-tab]'); if (t) { go(t.dataset.tab, true); return; }
+    /* the measure menu on Lifts closes on a tap anywhere else */
+    if (liftMenu && !ev.target.closest('.mmenu')) { liftMenu = false; var ml = view.querySelector('.mlist'); if (ml) ml.remove(); var mb = view.querySelector('.mbtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+    /* tapping the Progress tab while on it goes back to the first level of Lifts */
+    var t = ev.target.closest('[data-tab]'); if (t) { if (t.dataset.tab === 'progress' && state.ui.tab === 'progress') state.ui.liftAt = ''; go(t.dataset.tab, true); return; }
     if (ev.target === scrim) { closeSheet(); return; }
     var a = ev.target.closest('[data-act]'); if (!a) return;
     var act = a.dataset.act, d = state.draft, u = a.dataset.u, i = +a.dataset.i, it, e;
@@ -375,13 +368,13 @@
       case 'backup-show': { var bx = document.getElementById('backup-box'); bx.hidden = false; document.getElementById('backup-text').value = JSON.stringify(backupData()); break; }
       case 'backup-copy': { var ta = document.getElementById('backup-text'); try { navigator.clipboard.writeText(ta.value).then(function () { backupDone(); toast('Backup copied'); }, function () { ta.select(); toast('Select all and copy the text'); }); } catch (err) { ta.select(); toast('Select all and copy the text'); } break; }
       case 'backup-restore': restore(document.getElementById('backup-text').value); break;
-      case 'prog': state.ui.prog = a.dataset.v; saveLocal(); render(); enter(); break;
+      case 'prog': state.ui.prog = a.dataset.v; if (a.dataset.v === 'lifts') state.ui.liftAt = ''; saveLocal(); render(); enter(); break;
       case 'mus-win': state.ui.musWin = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'measure': state.ui.measure = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'pick-lift': openPicker('lift'); break;
       case 'lift':
         if (a.dataset.step) { state.ui.ex = a.dataset.ex; saveLocal(); render(); enter(); var nb = view.querySelector('.lift-nav [data-step="' + a.dataset.step + '"]'); if (nb) nb.focus({ preventScroll: true }); break; }
-        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftView = 'one'; closeSheet(); go('progress', true); break;
+        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftAt = 'one'; liftInfo = false; closeSheet(); go('progress', true); break;
       case 'step-open': {
         it = findItem(u); if (!it) break; e = exi(it.ex); histMemo = null;
         var sw = num((it.rows.filter(function (r) { return num(r.w) > 0; })[0] || {}).w), sl = lastEntry(d.key, it.ex, d.id); if (sw == null && sl) sw = workSplit(e, it, sl.sets).W;
@@ -437,13 +430,15 @@
       case 'ed-save': saveEditor(); break;
       case 'ed-reset': if (arm('ed-reset', render)) { delete state.routines[editor.id]; mark('routines/' + editor.id); editor = null; render(); toast('Back to the original plan'); } break;
       case 'ed-remove': planRemove(editor.id); editor = null; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
-      case 'lift-mode': state.ui.liftMode = a.dataset.v; saveLocal(); render(); enter(); break;
+      case 'lift-mode': state.ui.liftMode = a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
+      case 'lift-menu': liftMenu = !liftMenu; render(); break;
       case 'lift-sets': state.ui.liftSets = a.dataset.v; saveLocal(); render(); enter(); break;
-      case 'lift-view': state.ui.liftView = a.dataset.v; saveLocal(); render(); enter(); break;
-      case 'lift-grp': state.ui.liftGrp = a.dataset.v; saveLocal(); render(); enter(); break;
+      case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; liftInfo = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+      case 'lift-up':
+        if (liftLevel() === 'one') { state.ui.liftGrp = exi(state.ui.ex).group; state.ui.liftAt = 'mus'; } else state.ui.liftAt = '';
+        liftInfo = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-range': state.ui.liftRange = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'lift-pct': state.ui.liftPct = !state.ui.liftPct; saveLocal(); render(); enter(); break;
-      case 'lift-line': liftLine(a.dataset.g, a.dataset.ex); break;
       case 'pb-week': pbWeek = pbWeek === a.dataset.v ? null : a.dataset.v; render(); break;
       case 'pb-grp': state.ui.pbGrp = a.dataset.v; pbAll = false; saveLocal(); render(); break;
       case 'pb-sort': state.ui.pbSort = a.dataset.v; saveLocal(); render(); break;
@@ -558,7 +553,7 @@
     if (!any) { document.getElementById('bw-weight').focus(); toast('Enter at least one measurement.'); return; }
     state.body[dt] = rec; mark('body/' + dt); render(); toast('Saved');
   });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !scrim.hidden) { closeSheet(); summary = null; } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !scrim.hidden) { closeSheet(); summary = null; } else if (ev.key === 'Escape' && liftMenu) { liftMenu = false; render(); } });
   window.addEventListener('hashchange', fromHash);
   var rz, lastW = window.innerWidth;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (window.innerWidth !== lastW && state.ui.tab === 'progress' && !isTyping()) { lastW = window.innerWidth; render(); } }, 200); });

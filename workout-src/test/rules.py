@@ -48,15 +48,15 @@ try:
 
         # ---- C5: the Lifts page says "Best reps" for an exercise trained past 12
         st = log(sess(1, 14, [(LR, [(9, 15), (9, 14), (9, 12)]), (IP, [(20, 8), (20, 7), (20, 6)])]), sess(2, 7, [(LR, [(10, 14), (10, 13), (9, 15)]), (IP, [(20, 9), (20, 8), (20, 7)])]))
-        st['ui'].update({'tab': 'progress', 'prog': 'lifts', 'ex': LR, 'liftView': 'one'})
-        c, pg = page(st); tiles = lambda: [re.sub(r'\s+', ' ', x) for x in pg.locator('#view .stats .stat').all_inner_texts()]
-        tl = tiles(); ok(len(tl) == 3 and tl[1].lower().startswith('best reps 14reps') and 'best 15' in tl[1] and tl[0].lower().startswith('top weight 10'), 'lateral raise (10-15 reps): tiles are Top weight, Best reps, Total: %s' % tl)
-        js(pg, '#view .stat[data-v="e1rm"]'); end = pg.locator('[data-chart="exc"] text.val').all_text_contents()
-        ok(end and end[-1].strip() == '14', 'the graph then plots the reps at the top weight (last point %s)' % end[-1:])
+        st['ui'].update({'tab': 'progress', 'prog': 'lifts', 'ex': LR, 'liftAt': 'one'})
+        c, pg = page(st); tiles = lambda: pg.locator('#view .seg [data-act="lift-mode"]').all_inner_texts(); now = lambda: re.sub(r'\s+', ' ', pg.locator('#view .lnow').inner_text())
+        tl = tiles(); ok(tl == ['Top weight', 'Best reps', 'Total'] and now().startswith('10'), 'lateral raise (10-15 reps): the measures are Top weight, Best reps, Total: %s, %s' % (tl, now()))
+        js(pg, '#view .seg [data-v="e1rm"]'); end = pg.locator('[data-chart="exc"] text.val').all_text_contents()
+        ok(end and end[-1].strip() == '14' and now().lower().startswith('14 reps') and 'best 15 reps' in now().lower(), 'Best reps plots the reps at the top weight: last point %s, "%s"' % (end[-1:], now()))
         js(pg, '[data-act="lift-info"]'); ok('Best reps is the most reps at the heaviest weight' in pg.locator('#view .note').first.inner_text(), 'the info text explains Best reps')
         pg.screenshot(path=os.path.join(SH, 'R9-bestreps.png')); c.close()
-        st['ui']['ex'] = IP; c, pg = page(st); tl = tiles()
-        ok(tl[1].lower().startswith('est. 1rm 26') , 'incline press (6-10 reps) keeps the estimate: %s' % tl[1]); c.close()
+        st['ui']['ex'] = IP; st['ui']['liftMode'] = 'e1rm'; c, pg = page(st); tl = tiles()
+        ok(tl[1] == 'Est. 1RM' and now().startswith('26'), 'incline press (6-10 reps) keeps the estimate: %s, %s' % (tl[1], now())); c.close()
 
         # ---- C8: body weight in pull-ups, chin-ups and dips
         body = {D(30): {'weight': 78}, D(10): {'weight': 80}, D(1): {'weight': 82}}

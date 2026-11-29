@@ -184,22 +184,28 @@
   }
 
   var NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  /* A lift has stalled when it was trained in the last four weeks and none of its last three workouts beat the one
+     before them (easy weeks aside). Returns how many sessions that has gone on and the latest one, or null.
+     Needs attention (plan exercises) and the Lifts page (every logged exercise) both use it. */
+  function stallOf(e, id, list) {
+    if (e.gone || (e.log !== 'wr' && e.log !== 'bw')) return null;
+    var h = historyOf(id, list).filter(function (x) { return !x.easy; }); if (h.length < 4) return null;
+    var l4 = h.slice(-4); if (l4[3].date < addDays(today(), -28)) return null;
+    var base = progressScore(e, l4[0].sets);
+    if (!l4.slice(1).every(function (x) { return progressScore(e, x.sets) <= base + 1e-9; })) return null;
+    /* how long it has gone on: sessions, counted back from the latest, that did not beat the eight before them */
+    var mets = h.map(function (x) { return progressScore(e, x.sets); }), n = 0, i;
+    for (i = h.length - 1; i > 0; i--) { if (mets[i] <= Math.max.apply(null, mets.slice(Math.max(0, i - 8), i)) + 1e-9) n++; else break; }
+    return { n: Math.max(3, n), last: l4[3] };
+  }
   /* things worth a look: lifts that stopped moving, muscles that stay under their weekly sets, no easier week for a long time */
   function attention(list) {
     var out = [], t = today(), ws = weekStart(t), seen = {}, stalled = [], i;
     routineList().forEach(function (r) {
       r.items.forEach(function (it) {
         if (seen[it.ex]) return; seen[it.ex] = 1;
-        var e = exi(it.ex); if (e.gone || (e.log !== 'wr' && e.log !== 'bw')) return;
-        var h = historyOf(it.ex, list).filter(function (x) { return !x.easy; }); if (h.length < 4) return;
-        var l4 = h.slice(-4); if (l4[3].date < addDays(t, -28)) return;
-        var base = progressScore(e, l4[0].sets);
-        if (!l4.slice(1).every(function (x) { return progressScore(e, x.sets) <= base + 1e-9; })) return;
-        /* how long it has gone on: sessions, counted back from the latest, that did not beat the eight before them */
-        var mets = h.map(function (x) { return progressScore(e, x.sets); }), n = 0;
-        for (i = h.length - 1; i > 0; i--) { if (mets[i] <= Math.max.apply(null, mets.slice(Math.max(0, i - 8), i)) + 1e-9) n++; else break; }
-        n = Math.max(3, n);
-        stalled.push({ it: it, e: e, n: n, last: l4[3] });
+        var e = exi(it.ex), so = stallOf(e, it.ex, list); if (!so) return;
+        stalled.push({ it: it, e: e, n: so.n, last: so.last });
       });
     });
     stalled.sort(function (a, b) { return b.n - a.n; }).slice(0, 2).forEach(function (s) {
