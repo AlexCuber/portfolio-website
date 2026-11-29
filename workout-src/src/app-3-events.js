@@ -374,7 +374,7 @@
       case 'pick-lift': openPicker('lift'); break;
       case 'lift':
         if (a.dataset.step) { state.ui.ex = a.dataset.ex; saveLocal(); render(); enter(); var nb = view.querySelector('.lift-nav [data-step="' + a.dataset.step + '"]'); if (nb) nb.focus({ preventScroll: true }); break; }
-        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftAt = 'one'; liftInfo = false; closeSheet(); go('progress', true); break;
+        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftAt = 'one'; liftInfo = false; recAll = false; closeSheet(); go('progress', true); break;
       case 'step-open': {
         it = findItem(u); if (!it) break; e = exi(it.ex); histMemo = null;
         var sw = num((it.rows.filter(function (r) { return num(r.w) > 0; })[0] || {}).w), sl = lastEntry(d.key, it.ex, d.id); if (sw == null && sl) sw = workSplit(e, it, sl.sets).W;
@@ -432,11 +432,12 @@
       case 'ed-remove': planRemove(editor.id); editor = null; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
       case 'lift-mode': state.ui.liftMode = a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
       case 'lift-menu': liftMenu = !liftMenu; render(); break;
+      case 'rec-all': recAll = !recAll; render(); break;
       case 'lift-sets': state.ui.liftSets = a.dataset.v; saveLocal(); render(); enter(); break;
-      case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; liftInfo = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+      case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; liftInfo = false; recAll = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-up':
         if (liftLevel() === 'one') { state.ui.liftGrp = exi(state.ui.ex).group; state.ui.liftAt = 'mus'; } else state.ui.liftAt = '';
-        liftInfo = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+        liftInfo = false; recAll = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-range': state.ui.liftRange = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'lift-pct': state.ui.liftPct = !state.ui.liftPct; saveLocal(); render(); enter(); break;
       case 'pb-week': pbWeek = pbWeek === a.dataset.v ? null : a.dataset.v; render(); break;

@@ -2309,6 +2309,7 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 /* ---------- Lifts: the best on an exercise's graph, and personal bests ---------- */
 .bestline { stroke: var(--hot); stroke-width: 1; stroke-dasharray: 3 4; }
 .bestdot { fill: none; stroke: var(--hot); stroke-width: 2; }
+.recdot { fill: var(--surface); stroke: var(--hot); stroke-width: 2; }
 .bar { opacity: 0.55; }
 .bar.last { opacity: 1; }
 .opt.solo.end { margin-left: auto; min-width: 44px; }
@@ -2332,11 +2333,12 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 .pb-new b { color: var(--hot-ink); }
 .pb-new b small, .pb-tile b small { font-family: var(--font-body); font-size: var(--t-cap); font-weight: 500; margin-left: 4px; }
 .pb-tile b small { color: var(--muted); }
-.pb-new span, .pb-tile span { font-size: var(--t-label); font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pb-new > span, .pb-tile > span:not(.pb-top) { font-size: var(--t-label); font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pb-new em, .pb-tile em { font-style: normal; font-size: var(--t-cap); color: var(--muted); }
 .pb-new em { color: var(--hot-ink); }
 .pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.pb-badge { position: absolute; top: 10px; right: 10px; font-style: normal; font-size: var(--t-cap); font-weight: 700; background: var(--hot-soft); color: var(--hot-ink); border-radius: 999px; padding: 2px 8px; }
+.pb-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 3px 4px; }
+.pb-badge { flex: none; margin-top: 2px; white-space: nowrap; font-style: normal; font-size: var(--t-cap); font-weight: 700; background: var(--hot-soft); color: var(--hot-ink); border-radius: 999px; padding: 2px 7px; }
 
 /* ---- saving failed: stays until a save works again. An unreadable log gets its own screen ---- */
 .savewarn { position: fixed; z-index: 70; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); width: min(616px, calc(100% - 24px)); background: #b3261e; color: #fff; border-radius: var(--r-l); padding: 12px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
@@ -2541,10 +2543,14 @@ body.in-workout .toast { bottom: calc(92px + var(--safe-b)); }
 .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mtile { appearance: none; text-align: left; border: 1px solid var(--card-line); background: var(--surface); color: var(--ink); border-radius: var(--r-l); box-shadow: var(--card-shadow); padding: 14px 14px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n c" "g g" "s s"; gap: 6px; align-items: baseline; min-width: 0; }
 .mtile > b { grid-area: n; } .mtile > .chg { grid-area: c; } .mtile > .mspark { grid-area: g; } .mtile > small { grid-area: s; }
-@media (max-width: 350px) { .mtile { grid-template-areas: "n n" "g g" "s c"; } }
+.mtile.hn { grid-template-areas: "n c" "g g" "s w"; }
+.mtile > .mnew { grid-area: w; justify-self: end; display: inline-flex; align-items: center; gap: 3px; font-size: var(--t-cap); font-weight: 700; color: var(--hot-ink); white-space: nowrap; }
+.mnew svg, .rnew svg { width: 13px; height: 13px; fill: var(--hot); flex: none; }
+.rnew { flex: none; display: inline-flex; }
+@media (max-width: 350px) { .mtile { grid-template-areas: "n n" "g g" "s c"; } .mtile.hn { grid-template-areas: "n n" "g g" "s c" "w w"; } .mtile.hn > .mnew { justify-self: start; } }
 .mtile > b { font-family: var(--font-display); font-weight: 700; font-size: var(--t-title); text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mtile small { font-size: var(--t-cap); color: var(--muted); }
-.mtile small.warn, .lrow small.warn { color: var(--hot-ink); font-weight: 600; }
+.mtile small.warn, .lrow small.warn { color: var(--ink); font-weight: 600; }
 .mspark { display: block; width: 100%; height: auto; overflow: visible; }
 .mspark line { stroke: var(--line); stroke-width: 1; }
 .mspark path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -2587,3 +2593,6 @@ body.in-workout .toast { bottom: calc(92px + var(--safe-b)); }
 .lrec li:last-child { padding-bottom: 0; }
 .lrec span { flex: none; width: 52px; font-size: var(--t-label); font-weight: 600; color: var(--muted); }
 .lrec b { min-width: 0; font-size: var(--t-body); font-weight: 500; font-variant-numeric: tabular-nums; }
+.lrec.prs span { width: auto; min-width: 52px; }
+.lrec.prs li { align-items: center; }
+.lrec em.pill { font-style: normal; margin-left: auto; }
