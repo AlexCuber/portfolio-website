@@ -884,28 +884,16 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 :root[data-tod="evening"][data-theme="dark"]:not([data-app-theme="light"]) svg.out, :root[data-tod="evening"][data-app-theme="dark"] svg.out { --sky-a:#261a48; --sky-b:#81401f; --illo-bg:#532d34; --sun:#f58a36; --sun-x:8px; --sun-y:30px; --sun-k:0.6; --halo:0.22; }
 :root[data-tod="night"][data-theme="dark"]:not([data-app-theme="light"]) svg.out, :root[data-tod="night"][data-app-theme="dark"] svg.out { --sky-a:#0a081c; --sky-b:#1a1640; --illo-bg:#12102e; --hill-o:0.2; }
 
-/* ---------- Lifts: stepping through exercises, and one muscle group on one graph ---------- */
+/* ---------- Lifts: the four line colours, the swipe between exercises, the small options under a graph ---------- */
 /* four line colours, checked for colour-blind separation on the light and dark surfaces; the same in every theme */
 :root { --cat-1: #5a32c8; --cat-2: #2b9ac4; --cat-3: #c77a12; --cat-4: #a82a6e; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-app-theme="light"]) { --cat-1: #7a5ce6; --cat-2: #38a2be; --cat-3: #b8862a; --cat-4: #c44a8a; } }
 :root[data-theme="dark"]:not([data-app-theme="light"]), :root[data-app-theme="dark"] { --cat-1: #7a5ce6; --cat-2: #38a2be; --cat-3: #b8862a; --cat-4: #c44a8a; }
-.lift-nav { display: flex; align-items: center; gap: 8px; }
-.lift-nav .icon-btn { flex: none; width: 44px; height: 44px; background: var(--surface-2); }
-.lift-nav .icon-btn svg { width: 20px; height: 20px; }
-.lift-name { flex: 1; min-width: 0; flex-direction: column; gap: 0; padding: 6px 12px; min-height: 48px; line-height: 1.2; }
-.lift-name span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lift-name small { font-size: var(--t-cap); font-weight: 500; color: var(--muted); }
 .chart[data-chart="exc"] { touch-action: pan-y; }
 .chart.from-r svg { animation: lift-in-r 0.28s ease-out; }
 .chart.from-l svg { animation: lift-in-l 0.28s ease-out; }
 @keyframes lift-in-r { from { transform: translateX(28px); opacity: 0; } }
 @keyframes lift-in-l { from { transform: translateX(-28px); opacity: 0; } }
-.lchips { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.lchip { appearance: none; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; border: 0; background: none; color: var(--ink-2); padding: 6px 0; min-height: 32px; font-size: var(--t-label); font-weight: 500; }
-.lchip i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--muted); }
-.lchip[aria-pressed="true"] i { border: 0; }
-.lchip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lchip[aria-pressed="false"] { color: var(--muted); }
 /* small options under the graph: joined pairs for either-or choices, a single pill for a switch */
 .opt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .mseg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px; }
@@ -914,21 +902,12 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 .opt.solo { border: 1px solid var(--line-strong); min-height: 36px; padding: 4px 13px; }
 .opt.solo[aria-pressed="true"] { border-color: var(--ink); }
 .opt-row .mseg + .mseg, .opt-row .mseg + .opt.solo { margin-left: auto; }
-.opt-note { font-size: var(--t-label); color: var(--muted); margin-left: auto; }
 .mdot { stroke: var(--surface); stroke-width: 2; }
 .grid.zero { stroke: var(--line-strong); }
 .tip .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .tip .trow i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 
-/* ---------- Lifts: the three numbers of one exercise, the best on its graph, and personal bests ---------- */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.stat { appearance: none; text-align: left; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--r-m); padding: 8px 10px 9px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.stat small { font-size: var(--t-cap); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stat b { font-size: var(--t-title); line-height: 1.1; white-space: nowrap; }
-.stat b i { font-style: normal; font-family: var(--font-body); font-size: var(--t-cap); font-weight: 500; color: var(--muted); margin-left: 3px; }
-.stat span { font-size: var(--t-cap); font-weight: 600; color: var(--hot-ink); white-space: nowrap; }
-.stat[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* ---------- Lifts: the best on an exercise's graph, and personal bests ---------- */
 .bestline { stroke: var(--hot); stroke-width: 1; stroke-dasharray: 3 4; }
 .bestdot { fill: none; stroke: var(--hot); stroke-width: 2; }
 .bar { opacity: 0.55; }
@@ -959,7 +938,6 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 .pb-new em { color: var(--hot-ink); }
 .pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pb-badge { position: absolute; top: 10px; right: 10px; font-style: normal; font-size: var(--t-cap); font-weight: 700; background: var(--hot-soft); color: var(--hot-ink); border-radius: 999px; padding: 2px 8px; }
-@media (max-width: 350px) { .stat { padding: 8px 7px 9px; } .stat small { font-size: var(--t-cap); } .stat b { font-size: var(--t-lead); } }
 
 /* ---- saving failed: stays until a save works again. An unreadable log gets its own screen ---- */
 .savewarn { position: fixed; z-index: 70; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); width: min(616px, calc(100% - 24px)); background: #b3261e; color: #fff; border-radius: var(--r-l); padding: 12px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
@@ -1144,3 +1122,69 @@ body.in-workout .toast { bottom: calc(92px + var(--safe-b)); }
 .wbar-clock { min-height: 44px; }
 .card > .act { align-self: flex-start; }
 .btn.quiet { min-width: 44px; }
+
+/* ---------- Lifts in three levels (pull request #39): every muscle, one muscle, one exercise ---------- */
+/* one row of settings: what to measure, how far back, and the search */
+.lv-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lv-ctl .mseg { background: var(--surface); }
+.lv-ctl .opt { min-height: 38px; }
+.lv-ctl .opt::before { inset: -3px 0; }
+.mseg.rng .opt { min-width: 44px; padding-left: 8px; padding-right: 8px; }
+.lv-find { margin-left: auto; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); }
+@media (max-width: 389px) { .lv-ctl.find .mseg { order: 3; flex: 1 1 100%; } .lv-ctl.find .mseg .opt { flex: 1; } }
+.mmenu { position: relative; }
+.mbtn { appearance: none; display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 10px 0 15px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: var(--t-label); font-weight: 600; white-space: nowrap; }
+.mbtn svg { width: 16px; height: 16px; fill: none; stroke: var(--ink-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mlist { position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; min-width: 190px; display: flex; flex-direction: column; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.mlist button { appearance: none; border: 0; background: none; min-height: 44px; padding: 0 14px; border-radius: 999px; text-align: left; font-size: var(--t-body); font-weight: 500; color: var(--ink); }
+.mlist button[aria-checked="true"] { background: var(--surface-2); font-weight: 700; }
+/* level one: a tile for each muscle */
+.mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mtile { appearance: none; text-align: left; border: 1px solid var(--card-line); background: var(--surface); color: var(--ink); border-radius: var(--r-l); box-shadow: var(--card-shadow); padding: 14px 14px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n c" "g g" "s s"; gap: 6px; align-items: baseline; min-width: 0; }
+.mtile > b { grid-area: n; } .mtile > .chg { grid-area: c; } .mtile > .mspark { grid-area: g; } .mtile > small { grid-area: s; }
+@media (max-width: 350px) { .mtile { grid-template-areas: "n n" "g g" "s c"; } }
+.mtile > b { font-family: var(--font-display); font-weight: 700; font-size: var(--t-title); text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtile small { font-size: var(--t-cap); color: var(--muted); }
+.mtile small.warn, .lrow small.warn { color: var(--hot-ink); font-weight: 600; }
+.mspark { display: block; width: 100%; height: auto; overflow: visible; }
+.mspark line { stroke: var(--line); stroke-width: 1; }
+.mspark path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chg { font-style: normal; font-size: var(--t-label); font-weight: 700; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chg.up { color: var(--green-ink); }
+/* levels two and three: the way back and the title in place of the section switch */
+.lv-top { display: flex; flex-direction: column; gap: 2px; }
+.lv-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: -4px 0 0 -8px; }
+.lv-bar > .icon-btn { width: 44px; height: 44px; border-radius: 999px; color: var(--ink); }
+.lv-back { appearance: none; border: 0; background: none; display: inline-flex; align-items: center; gap: 2px; height: 44px; min-width: 0; padding: 0 12px 0 2px; border-radius: 999px; color: var(--accent-ink); font-size: var(--t-lead); font-weight: 600; }
+.lv-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.lv-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lv-head h2 { min-width: 0; }
+.lift-nav { display: flex; align-items: center; gap: 2px; flex: none; }
+.lift-nav .icon-btn { width: 44px; height: 44px; border-radius: 999px; background: var(--surface); color: var(--ink); }
+.lift-nav .icon-btn svg { width: 20px; height: 20px; }
+.lift-nav small { min-width: 48px; text-align: center; font-size: var(--t-label); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.lv-cap { margin: 0; font-size: var(--t-label); font-weight: 600; color: var(--ink-2); }
+/* level two: the exercises of the muscle, which are also the graph's legend */
+.lrows { display: flex; flex-direction: column; margin: 0 -6px -8px; }
+.lrow { appearance: none; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 6px; }
+.lrow > i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.lrow > i.off { border: 1.5px solid var(--muted); }
+.lrow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lrow .txt b { font-size: var(--t-body); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow .txt small { font-size: var(--t-label); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow .chev { padding: 0; }
+/* level three: the latest number, the best and the change; then the last workouts */
+.lnow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.lnow > b { font-size: var(--t-d2); line-height: 0.9; white-space: nowrap; }
+.lnow > b i { font-style: normal; font-family: var(--font-body); font-size: var(--t-lead); font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.lnow > span { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; text-align: right; }
+.lnow small { font-size: var(--t-label); color: var(--muted); }
+.opt-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.opt-end:first-child { flex: 1; }
+.lrec { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lrec li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.lrec li:first-child { border-top: 0; padding-top: 0; }
+.lrec li:last-child { padding-bottom: 0; }
+.lrec span { flex: none; width: 52px; font-size: var(--t-label); font-weight: 600; color: var(--muted); }
+.lrec b { min-width: 0; font-size: var(--t-body); font-weight: 500; font-variant-numeric: tabular-nums; }
