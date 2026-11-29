@@ -29,7 +29,7 @@ async def main():
                 top = await pg.eval_on_selector('.chart[data-chart="exc"] text.val', 'e => e.textContent'); check(scheme + ': default is top weight', top.strip() == str(22 + k - 1), top)
                 check('  info text hidden until asked', await pg.query_selector('.note') is None)
                 await pg.click('[data-act="lift-info"]'); await pg.wait_for_timeout(100); check('  info opens', 'heaviest weight' in await pg.inner_text('.note'))
-                check('  the last three workouts are listed under the chart', len(await pg.query_selector_all('.lrec li')) == 3); await pg.click('[data-act="lift-sets"]'); await pg.wait_for_timeout(1800); await shot('lift-graph')
+                check('  the last three workouts are listed under the chart', len(await pg.query_selector_all('.lrec:not(.prs) li')) == 3); await pg.click('[data-act="lift-sets"]'); await pg.wait_for_timeout(1800); await shot('lift-graph')
                 n3 = await pg.eval_on_selector_all('.dot3', 'e => e.length'); check('  every set drawn as a grey dot', n3 == k * 3, n3)
                 d = await pg.eval_on_selector('.dot3', 'e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }')
                 await pg.touchscreen.tap(d[0], d[1]); await pg.wait_for_timeout(200); tip = await pg.inner_text('#exc-t'); check('  tapping a grey dot shows its reps', '16 kg × 12' in tip, tip.replace('\n', ' | ')); await shot('lift-tip')

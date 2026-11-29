@@ -43,6 +43,13 @@ try:
             subs = pg.locator('.mtile > small').all_inner_texts(); ok(all(re.fullmatch(r'\d+ exercises?|\d+ stalled', s) for s in subs) and pg.locator('.mtile .mspark').count() == len(tiles), 'each tile has a small graph and says how many exercises, or how many have stalled: %s' % subs)
             chg = pg.locator('.mtile > .chg').all_inner_texts(); ok(len(chg) >= 1 and all(re.fullmatch(r'[+−]?\d+%', x) for x in chg), 'and the average change of its exercises: %s' % chg)
             ok(pg.locator('.pbweeks').count() == 1 and pg.evaluate("document.querySelector('.pbweeks').getBoundingClientRect().top > document.querySelector('.mgrid').getBoundingClientRect().bottom"), 'Personal bests is still there, under the tiles')
+            # new bests: a star and a count on the muscle tiles, the gain in Personal bests
+            GAIN = r'\+[\d.,]+ (kg|lb|reps?|s|min)'
+            nws = pg.locator('.mtile > .mnew').all_inner_texts(); fresh = pg.locator('.pb-new').count()
+            ok(len(nws) >= 1 and all(re.fullmatch(r'\d+ new', x.strip()) for x in nws) and pg.locator('.mtile > .mnew svg').count() == len(nws), 'tiles with a new best carry a star and how many: %s' % nws)
+            ok(sum(int(x.split()[0]) for x in nws) == fresh, 'and together they are the exercises under "New in the last two weeks": %d' % fresh)
+            ok(pg.locator('.mtile:not(.hn) > .mnew').count() == 0 and pg.locator('.mtile.hn').count() == len(nws), 'a tile with none has no star')
+            cards = pg.locator('.pb-new em').all_inner_texts(); ok(fresh >= 1 and all(re.fullmatch(GAIN + r' · \d+ \w+', x) for x in cards), 'each new record says what it added: %s' % cards[:4])
             sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways')
             pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(1500); pg.screenshot(path=os.path.join(SH, 'LN-%s-home.png' % tag))
             # the measure is a menu
@@ -61,6 +68,9 @@ try:
                 ok(pg.locator('.pb-h').first.inner_text().startswith('Week of') and 1 <= pg.locator('.pb-new').count() <= n_w, 'tapping a week shows what was beaten that week: %s, %d cards for %d records' % (pg.locator('.pb-h').first.inner_text(), pg.locator('.pb-new').count(), n_w))
                 pg.locator('.pbw[aria-pressed="true"]').click(); pg.wait_for_timeout(300); ok(pg.locator('.pb-h').first.inner_text() == 'New in the last two weeks', 'tapping it again goes back')
             nt = pg.locator('.pb-tile').count(); ok(1 <= nt <= 6, 'six tiles at most to begin with: %d' % nt)
+            bd = pg.locator('.pb-tile .pb-badge').all_inner_texts(); ok(len(bd) >= 1 and all(re.fullmatch(GAIN, x) for x in bd) and 'New' not in bd, 'the orange pill on a tile is the gain, not "New": %s' % bd)
+            clash = pg.evaluate("[...document.querySelectorAll('.pb-top')].filter(function (t) { var a = t.querySelector('b').getBoundingClientRect(), p = t.querySelector('.pb-badge').getBoundingClientRect(); return p.top < a.bottom - 4 && p.left < a.right; }).length")
+            ok(clash == 0, 'and it never sits on the number')
             if pg.locator('[data-act="pb-all"]').count():
                 js('[data-act="pb-all"]'); ok(pg.locator('.pb-tile').count() == total, 'Show all lists every exercise: %d of %d' % (pg.locator('.pb-tile').count(), total)); js('[data-act="pb-all"]')
             js('[data-act="pb-sort"][data-v="top"]')
@@ -71,7 +81,7 @@ try:
             pg.evaluate("document.querySelector('.pb-head').scrollIntoView({block:'start'}); window.scrollBy(0, -110)"); pg.wait_for_timeout(600); pg.screenshot(path=os.path.join(SH, 'LN-%s-bests.png' % tag))
             pg.locator('[data-act="pb-grp"]').first.click(); js('[data-act="pb-sort"][data-v="new"]')
             # ---- level two: one muscle
-            g = tiles[0]; nrow = pg.locator('.mtile').first.locator('small').inner_text(); js('.mgrid .mtile')
+            g = tiles[0]; nrow = pg.locator('.mtile').first.locator('small').inner_text(); m0 = pg.locator('.mtile').first.locator('.mnew'); new0 = int(m0.inner_text().split()[0]) if m0.count() else 0; js('.mgrid .mtile')
             ok(pg.evaluate(UI + ".liftAt") == 'mus' and low('.lv-head h2') == g and pg.evaluate("window.scrollY") == 0, 'tapping a tile opens that muscle at the top of the page: %s' % low('.lv-head h2'))
             ok(pg.locator('[data-act="prog"]').count() == 0 and low('.lv-back') == 'lifts' and pg.locator('.pbweeks').count() == 0, 'the way back replaces the section switch, and Personal bests stays on the first level')
             rows = pg.locator('.lrow .txt b').all_inner_texts(); ok(len(rows) >= 1 and (not nrow.endswith('exercises') or int(nrow.split()[0]) == len(rows)), 'its exercises are listed: %s' % rows)
@@ -82,6 +92,7 @@ try:
             ends = pg.locator('.chart[data-chart="mus"] text.val').all_text_contents(); ok(len(ends) >= 1 and all(re.fullmatch(r'[+−]?\d+%', x) for x in ends), 'the lines are the change in percent, so light and heavy lifts share the graph: %s' % ends)
             ys = sorted(pg.evaluate("[...document.querySelectorAll('.chart[data-chart=\"mus\"] text.val')].map(e => +e.getAttribute('y'))")); ok(all(b2 - a2 >= 13.9 for a2, b2 in zip(ys, ys[1:])), 'the numbers do not sit on top of each other: %s' % ys)
             ok(pg.locator('.lv-cap').inner_text().startswith('Change in top weight since '), 'the graph says what it shows: %s' % pg.locator('.lv-cap').inner_text())
+            ok(pg.locator('.lrow .rnew').count() == new0, 'the exercises with a new best have the star in the list: %d of %d' % (pg.locator('.lrow .rnew').count(), new0))
             sub = pg.locator('.lrow .txt small').all_inner_texts(); ok(all(re.search(r'^[\d.,K]+ \w+, \d+ \w+$|^No better set in \d+ sessions$', s) for s in sub), 'each row has its latest value and date, or says it has stalled: %s' % sub)
             ok(pg.locator('.note').count() == 0, 'no explanation until asked'); js('[data-act="lift-info"]'); ok('One line per exercise' in pg.locator('.note').inner_text(), 'the info button explains the graph'); js('[data-act="lift-info"]')
             cb = pg.locator('.chart[data-chart="mus"] svg').bounding_box(); pg.touchscreen.tap(cb['x'] + cb['width'] * 0.6, cb['y'] + cb['height'] / 2); pg.wait_for_timeout(250)
@@ -118,12 +129,19 @@ try:
             d0 = pg.locator('.chart[data-chart="exc"] .dot3').count(); js('.opt-row [data-act="lift-sets"]')
             ok(pg.locator('.opt-row [data-act="lift-sets"]').get_attribute('aria-pressed') == 'true' and pg.locator('.chart[data-chart="exc"] .dot3').count() >= d0, 'and it turns on')
             js('.opt-row [data-act="lift-sets"]')
-            rec = pg.locator('.lrec li').count(); ok(1 <= rec <= 3 and pg.locator('.lrec li span').first.inner_text() == pg.evaluate("document.querySelector('[data-chart=\"exc\"] svg').lastElementChild.textContent"), 'the last workouts are listed under the graph, newest first: %d' % rec)
+            rec = pg.locator('.lrec:not(.prs) li').count(); ok(1 <= rec <= 3 and pg.locator('.lrec:not(.prs) li span').first.inner_text() == pg.evaluate("document.querySelector('[data-chart=\"exc\"] svg').lastElementChild.textContent"), 'the last workouts are listed under the graph, newest first: %d' % rec)
+            # the records of this exercise: ringed on the graph, listed with what each added, before Recent workouts
+            prs = pg.locator('.lrec.prs li'); ok(1 <= prs.count() <= 4, 'its records are listed, four at most to begin with: %d' % prs.count())
+            ok(all(re.fullmatch(GAIN, x) for x in pg.locator('.lrec.prs li .pill').all_inner_texts()) and pg.locator('.lrec.prs li .pill').count() == prs.count(), 'each with the gain in the orange pill: %s' % pg.locator('.lrec.prs li').first.inner_text().replace('\n', ' | '))
+            heads = [h.lower() for h in pg.locator('#view .card h3').all_inner_texts()]; ok(heads == ['records', 'recent workouts'], 'Records comes first, Recent workouts after it: %s' % heads)
+            rd = pg.locator('.chart[data-chart="exc"] .recdot').count(); ok(rd >= 1, 'the workouts that set a record are ringed on the graph: %d' % rd)
+            if pg.locator('[data-act="rec-all"]').count():
+                alln = int(pg.locator('[data-act="rec-all"]').inner_text().split()[-1]); js('[data-act="rec-all"]'); ok(pg.locator('.lrec.prs li').count() == alln and alln > 4, 'Show all lists every record: %d' % alln); js('[data-act="rec-all"]')
             sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways')
             pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(1700); pg.screenshot(path=os.path.join(SH, 'LN-%s-one.png' % tag))
             js('#view .seg [data-act="lift-mode"][data-v="tot"]')
             nb = pg.locator('.chart[data-chart="exc"] rect.bar').count(); ok(nb >= 1 and pg.locator('.chart[data-chart="exc"] path.ln').count() == 0, 'Total is drawn as one column per workout: %d' % nb)
-            ok(pg.locator('.opt-row [data-act="lift-sets"]').count() == 0, 'All sets steps aside while Total is shown')
+            ok(pg.locator('.opt-row [data-act="lift-sets"]').count() == 0 and pg.locator('.chart[data-chart="exc"] .recdot').count() == 0, 'All sets and the record rings step aside while Total is shown')
             bx = pg.locator('.chart[data-chart="exc"] svg').bounding_box(); pg.touchscreen.tap(bx['x'] + bx['width'] * 0.5, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(250)
             ok('Total' in pg.inner_text('#exc-t'), 'tapping a column shows the sets and the total: %s' % pg.inner_text('#exc-t').replace('\n', ' | ')[:80])
             pg.wait_for_timeout(1700); pg.screenshot(path=os.path.join(SH, 'LN-%s-one-tot.png' % tag))

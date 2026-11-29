@@ -471,6 +471,7 @@
     if (trend) P.forEach(function (p) { s += '<circle class="dot2" r="2.6" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"/>'; });
     var e = Lp[Lp.length - 1];
     s += '<line class="cross" id="' + id + '-x" y1="' + m.t + '" y2="' + (H - m.b) + '" x1="0" x2="0" visibility="hidden"/><circle class="dot" id="' + id + '-d" r="4" cx="0" cy="0" visibility="hidden"/>';
+    if (opt.marks && !bars && P.length > 1) opt.marks.forEach(function (i) { if (P[i] && !(hasBest && i === opt.best)) s += '<circle class="recdot" r="5.5" cx="' + P[i][0].toFixed(1) + '" cy="' + P[i][1].toFixed(1) + '"/>'; });
     if (hasBest) s += '<circle class="bestdot" r="' + (bars ? 4.5 : 7.5) + '" cx="' + P[opt.best][0].toFixed(1) + '" cy="' + P[opt.best][1].toFixed(1) + '"/>';
     if (!bars) s += '<circle class="halo" r="5" style="fill:url(#' + id + '-l)" cx="' + e[0] + '" cy="' + e[1] + '"/><circle class="dot end" r="5" style="fill:url(#' + id + '-l)" cx="' + e[0] + '" cy="' + e[1] + '"/>';
     s += '<text class="val" x="' + (e[0] + (bars ? bw / 2 + 6 : 10)) + '" y="' + (e[1] + 4) + '">' + (opt.end ? opt.end(last) : opt.fmt ? opt.fmt(last) : fmt(Math.round(last * 10) / 10)) + '</text>';
@@ -673,14 +674,32 @@
   function pctPill(on) { return '<button class="opt solo end" type="button" data-act="lift-pct" aria-pressed="' + on + '" aria-label="Show the change since the start in percent">%</button>'; }
   /* every time an exercise beat its own best, oldest first; the first time an exercise is logged is not a record */
   function recordEvents(list) {
-    var best = {}, out = [];
+    var best = {}, was = {}, out = [];
     list.forEach(function (sn) {
       (sn.entries || []).forEach(function (en) {
         var e = exi(en.ex, en.name), mv = e.sport ? null : metric(e, en.sets); if (mv == null) return;
-        if (best[en.ex] != null && mv > best[en.ex] + 1e-9) out.push({ id: en.ex, e: e, name: e.gone ? en.name : e.name, date: sn.date, sets: en.sets });
-        if (best[en.ex] == null || mv > best[en.ex]) best[en.ex] = mv;
+        if (best[en.ex] != null && mv > best[en.ex] + 1e-9) out.push({ id: en.ex, e: e, name: e.gone ? en.name : e.name, date: sn.date, sets: en.sets, prev: was[en.ex] });
+        if (best[en.ex] == null || mv > best[en.ex]) { best[en.ex] = mv; was[en.ex] = en.sets; }
       });
     });
+    return out;
+  }
+  /* what a record added over the best before it: the weight when it is heavier, otherwise the reps, seconds or minutes */
+  function gainText(e, sets, prev) {
+    if (!prev || !prev.length || !sets || !sets.length || e.sport) return '';
+    var a = bestSet(e, sets, 'e1rm'), b = bestSet(e, prev, 'e1rm'), d;
+    if (e.log === 'wr') {
+      d = Math.round((a.w - b.w) * 100) / 100;
+      if (d > 0) return '+' + fmt(d) + ' ' + UW();
+      d = a.r - b.r; return d > 0 ? '+' + plural(d, 'rep') : '';
+    }
+    d = Math.round((a.r - b.r) * 100) / 100;
+    return d <= 0 ? '' : e.log === 'bw' ? '+' + plural(d, 'rep') : '+' + fmt(d) + ' ' + metricUnit(e);
+  }
+  /* the exercises that set a record in the last two weeks: what "new" means on Lifts */
+  function newBests(list) {
+    var out = {}, from = addDays(today(), -13);
+    recordEvents(list).forEach(function (x) { if (x.date >= from) out[x.id] = x; });
     return out;
   }
   function bestNum(e, sets) {
@@ -706,7 +725,7 @@
     var pick = ev.filter(function (x) { return pbWeek ? weekStart(x.date) === pbWeek : x.date >= addDays(td, -13); }), seen = {}, fresh = [];
     for (var i = pick.length - 1; i >= 0; i--) if (!seen[pick[i].id]) { seen[pick[i].id] = 1; fresh.push(pick[i]); }
     h += '<h4 class="pb-h">' + (pbWeek ? 'Week of ' + fmtDate(pbWeek, true) : 'New in the last two weeks') + '</h4>';
-    h += fresh.length ? '<div class="pb-row">' + fresh.map(function (x) { return '<button class="pb-new" type="button" data-act="lift" data-ex="' + esc(x.id) + '">' + bestNum(x.e, x.sets) + '<span>' + esc(x.name) + '</span><em>' + fmtDate(x.date, true) + '</em></button>'; }).join('') + '</div>'
+    h += fresh.length ? '<div class="pb-row">' + fresh.map(function (x) { var g = gainText(x.e, x.sets, x.prev); return '<button class="pb-new" type="button" data-act="lift" data-ex="' + esc(x.id) + '">' + bestNum(x.e, x.sets) + '<span>' + esc(x.name) + '</span><em>' + (g ? g + ' · ' : '') + fmtDate(x.date, true) + '</em></button>'; }).join('') + '</div>'
       : '<p class="sub">' + (pbWeek ? 'No records that week.' : 'No records in the last two weeks. The next one shows up here.') + '</p>';
     var groups = [], by = {}, rk = {}; recs.forEach(function (r) { rk[r.id] = r; });
     liftOrder(list, recs).forEach(function (id) { var g = rk[id].e.group || 'Other'; if (!by[g]) { by[g] = 1; groups.push(g); } });
@@ -721,16 +740,17 @@
     h += '<div class="chips" role="group" aria-label="Muscle group"><button class="chip" type="button" data-act="pb-grp" data-v="" aria-pressed="' + !grp + '">All</button>' + groups.map(function (g) { return '<button class="chip" type="button" data-act="pb-grp" data-v="' + esc(g) + '" aria-pressed="' + (g === grp) + '">' + esc(g) + '</button>'; }).join('') + '</div>';
     h += '<div class="opt-row"><div class="mseg" role="group" aria-label="Order">' + [['new', 'Newest'], ['top', 'Heaviest'], ['gain', 'Biggest gain']].map(function (o) { return '<button class="opt" type="button" data-act="pb-sort" data-v="' + o[0] + '" aria-pressed="' + (sort === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     if (!pbAll) rs = rs.slice(0, 6);
+    var lastEv = {}; ev.forEach(function (x) { lastEv[x.id] = x; });
     h += '<div class="pb-grid">' + rs.map(function (r) {
-      var isNew = r.prs > 0 && r.date >= addDays(td, -13), gn = gain(r);
-      return '<button class="pb-tile" type="button" data-act="lift" data-ex="' + esc(r.id) + '">' + (isNew ? '<i class="pb-badge">New</i>' : '') + bestNum(r.e, r.sets) + '<span>' + esc(r.name) + '</span><em>' + (sort === 'gain' && gn > 0 ? '+' + Math.round(gn * 100) + '% since the start' : fmtDate(r.date, true)) + '</em></button>';
+      var isNew = r.prs > 0 && r.date >= addDays(td, -13), gn = gain(r), le = lastEv[r.id];
+      return '<button class="pb-tile" type="button" data-act="lift" data-ex="' + esc(r.id) + '">' + (isNew ? '<span class="pb-top">' + bestNum(r.e, r.sets) + '<i class="pb-badge">' + ((le && gainText(r.e, le.sets, le.prev)) || 'New') + '</i></span>' : bestNum(r.e, r.sets)) + '<span>' + esc(r.name) + '</span><em>' + (sort === 'gain' && gn > 0 ? '+' + Math.round(gn * 100) + '% since the start' : fmtDate(r.date, true)) + '</em></button>';
     }).join('') + '</div>';
     if (total > 6) h += '<button class="opt solo" type="button" data-act="pb-all" style="align-self:flex-start">' + (pbAll ? 'Show fewer' : 'Show all ' + total) + '</button>';
     return h + '</section>';
   }
   /* ---- Exercise progress in three levels (pull request #39): every muscle, one muscle, one exercise.
      ui.liftAt is '' (muscles), 'mus' (ui.liftGrp) or 'one' (ui.ex). The measure and the range are the same on all three. ---- */
-  var LIFT_MAX = 4, liftMenu = false;
+  var LIFT_MAX = 4, liftMenu = false, recAll = false;
   function liftLevel() { var a = state.ui.liftAt; return a === 'mus' || a === 'one' ? a : ''; }
   /* strength exercises with something logged, by muscle group in the library's order; inside a group in plan order */
   function liftGroups(list, recs) {
@@ -779,9 +799,9 @@
       rangeSeg(firstDate) + (find ? '<button class="icon-btn lv-find" type="button" data-act="pick-lift" aria-label="Find an exercise">' + IC.search + '</button>' : '') + '</div>';
   }
   function liftHome(list, G, mode) {
-    var firstDate = null, tiles = '';
+    var firstDate = null, tiles = '', fresh = newBests(list);
     G.names.forEach(function (g) {
-      var rs = G.by[g], slot = liftSlots(rs), sers = [], sum = 0, n = 0, st = 0;
+      var rs = G.by[g], slot = liftSlots(rs), sers = [], sum = 0, n = 0, st = 0, nw = rs.filter(function (r) { return fresh[r.id]; }).length;
       rs.forEach(function (r) {
         var se = liftSer(r, list, mode);
         if (se.from && (!firstDate || se.from < firstDate)) firstDate = se.from;
@@ -790,18 +810,18 @@
         if (slot[r.id] != null) { se.slot = slot[r.id]; sers.push(se); }
       });
       var avg = n ? sum / n : null, sub = st ? st + ' stalled' : plural(rs.length, 'exercise');
-      tiles += '<button class="mtile" type="button" data-act="lift-grp" data-v="' + esc(g) + '" aria-label="' + esc(g) + (avg != null ? ', ' + chgText(avg) : '') + ', ' + sub + '"><b>' + esc(g) + '</b>' + chgTag(avg) + sparkLines(sers) + '<small' + (st ? ' class="warn"' : '') + '>' + sub + '</small></button>';
+      tiles += '<button class="mtile' + (nw ? ' hn' : '') + '" type="button" data-act="lift-grp" data-v="' + esc(g) + '" aria-label="' + esc(g) + (avg != null ? ', ' + chgText(avg) : '') + ', ' + sub + (nw ? ', ' + nw + ' new ' + (nw === 1 ? 'best' : 'bests') : '') + '"><b>' + esc(g) + '</b>' + chgTag(avg) + sparkLines(sers) + '<small' + (st ? ' class="warn"' : '') + '>' + sub + '</small>' + (nw ? '<span class="mnew">' + IC.star + nw + ' new</span>' : '') + '</button>';
     });
     return liftCtl(firstDate, true) + '<div class="mgrid">' + tiles + '</div>';
   }
   function liftMuscle(list, G, g, mode) {
-    var rs = G.by[g], slot = liftSlots(rs), sers = [], firstDate = null, since = null, rows = '';
+    var rs = G.by[g], slot = liftSlots(rs), sers = [], firstDate = null, since = null, rows = '', fresh = newBests(list);
     rs.forEach(function (r) {
       var se = liftSer(r, list, mode), st = stallOf(r.e, r.id, list), last = se.pts[se.pts.length - 1], on = slot[r.id] != null;
       if (se.from && (!firstDate || se.from < firstDate)) firstDate = se.from;
       if (on) { se.slot = slot[r.id]; sers.push(se); if (!since || se.pts[0].x < since) since = se.pts[0].x; }
       rows += '<button class="lrow" type="button" data-act="lift" data-ex="' + esc(r.id) + '"><i' + (on ? ' style="background:var(--cat-' + (slot[r.id] + 1) + ')"' : ' class="off"') + '></i><span class="txt"><b>' + esc(r.name) + '</b><small' + (st ? ' class="warn"' : '') + '>' +
-        (st ? 'No better set in ' + st.n + ' sessions' : big(last.raw) + ' ' + metricUnit(r.e) + ', ' + fmtDate(last.x, true)) + '</small></span>' + chgTag(se.chg) + '<span class="chev" aria-hidden="true">›</span></button>';
+        (st ? 'No better set in ' + st.n + ' sessions' : big(last.raw) + ' ' + metricUnit(r.e) + ', ' + fmtDate(last.x, true)) + '</small></span>' + (fresh[r.id] ? '<span class="rnew" role="img" aria-label="New best">' + IC.star + '</span>' : '') + chgTag(se.chg) + '<span class="chev" aria-hidden="true">›</span></button>';
     });
     var what = { max: 'top weight', e1rm: 'est. 1RM', tot: 'total' }[mode];
     var h = '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>Lifts</span></button><button class="icon-btn" type="button" data-act="pick-lift" aria-label="Find an exercise">' + IC.search + '</button></div>' +
@@ -832,15 +852,25 @@
     function ch(v) { return first ? Math.round((v / first - 1) * 1000) / 10 : 0; }
     function sg(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(Math.round(v))) + '%'; }
     var last = vals[vals.length - 1], u = reps ? 'reps' : unit, isNew = allVals.length > 1 && ai === allVals.length - 1;
+    var evs = recordEvents(list).filter(function (x) { return x.id === exId; }), recOn = {}, marks = [];
+    evs.forEach(function (x) { recOn[x.date] = gainText(e, x.sets, x.prev) || ' '; });
+    hist.forEach(function (x, i) { if (recOn[x.date]) marks.push(i); });
     h += '<section class="card"><div class="seg" role="group" aria-label="What to show on the graph">' + ms.map(function (q) { return '<button type="button" data-act="lift-mode" data-v="' + q[0] + '" aria-pressed="' + (q[0] === em) + '">' + q[1] + '</button>'; }).join('') + '</div>';
     if (liftInfo) h += '<p class="note">' + (em === 'tot' ? 'Total is ' + (wr ? 'weight × reps' : 'the ' + unit) + ' added up over every set that day.' : wr ? (em === 'max' ? 'Top weight is the heaviest weight you used in each workout.' : reps ? 'Best reps is the most reps at the heaviest weight of each workout. This exercise is trained past 12 reps, where an estimated 1-rep max stops meaning much.' : 'Estimated 1-rep max, from the best set of each workout: weight × (1 + reps ÷ 30), counting reps up to 12. It lets sets with different weights and reps be compared.') : esc(metricLabel(e)) + ' in each workout.') +
-      ' The large number is the latest workout. The orange ring and dashed line mark the best.' + (pct ? ' % is the change since the first workout on the graph.' : '') + ' Tap the graph to see the sets.' + (onGraph ? ' Grey dots are the sets below the top one.' : '') + '</p>';
+      ' The large number is the latest workout. The large orange ring and dashed line mark the best; the small rings are the workouts that set a record.' + (pct ? ' % is the change since the first workout on the graph.' : '') + ' Tap the graph to see the sets.' + (onGraph ? ' Grey dots are the sets below the top one.' : '') + '</p>';
     h += '<div class="lnow"><b class="num">' + big(last) + ' <i>' + u + '</i></b><span>' + (isNew ? '<span class="pill hot">' + IC.star + 'Personal best</span>' : allVals.length > 1 ? '<small>Best ' + big(allVals[ai]) + ' ' + u + ', ' + fmtDate(histAll[ai].date, true) + '</small>' : '') +
       (vals.length > 1 && first ? '<em class="chg' + (Math.round(ch(last)) > 0 ? ' up' : '') + '">' + sg(ch(last)) + ' since ' + fmtDate(hist[0].date, true) + '</em>' : '') + '</span></div>';
     h += '<div class="chart" data-chart="exc">' + lineChart('exc', hist.map(function (x, i) {
-      return { x: x.date, y: pct ? ch(vals[i]) : vals[i], tip: '<b>' + fmtDate(x.date) + '</b><br>' + esc(setsText(e, onGraph ? [bestSet(e, x.sets, em)] : x.sets)) + (em === 'tot' ? '<br>Total ' + big(vals[i]) + ' ' + unit : '') + (pct ? '<br>' + sg(ch(vals[i])) + ' since the start' : '') + (i === bi && vals.length > 1 ? '<br>Your best' : '') };
-    }), null, { h: 220, up: true, extra: extra, bars: em === 'tot' && !pct, best: bi, fmt: pct ? function (t) { return fmt(t) + '%'; } : function (t) { return t >= 1000 ? (t / 1000) + 'K' : fmt(t); }, end: pct ? sg : big }) + '</div>';
+      return { x: x.date, y: pct ? ch(vals[i]) : vals[i], tip: '<b>' + fmtDate(x.date) + '</b><br>' + esc(setsText(e, onGraph ? [bestSet(e, x.sets, em)] : x.sets)) + (em === 'tot' ? '<br>Total ' + big(vals[i]) + ' ' + unit : '') + (pct ? '<br>' + sg(ch(vals[i])) + ' since the start' : '') + (recOn[x.date] ? '<br>Record' + (recOn[x.date] === ' ' ? '' : ', ' + recOn[x.date]) : '') + (i === bi && vals.length > 1 ? '<br>Your best' : '') };
+    }), null, { h: 220, up: true, marks: marks, extra: extra, bars: em === 'tot' && !pct, best: bi, fmt: pct ? function (t) { return fmt(t) + '%'; } : function (t) { return t >= 1000 ? (t / 1000) + 'K' : fmt(t); }, end: pct ? sg : big }) + '</div>';
     h += '<div class="opt-row">' + rangeSeg(histAll[0].date) + '<span class="opt-end">' + (em !== 'tot' && !pct ? '<button class="opt solo" type="button" data-act="lift-sets" data-v="' + (onGraph ? 'off' : 'graph') + '" aria-pressed="' + onGraph + '">All sets</button>' : '') + pctPill(pct) + '</span></div></section>';
+    if (evs.length) {
+      var yr = today().slice(0, 4), shown = (recAll ? evs.slice() : evs.slice(-4)).reverse();
+      h += '<section class="card"><h3>Records</h3><ul class="lrec prs">' + shown.map(function (x) {
+        var g = gainText(e, x.sets, x.prev);
+        return '<li><span>' + fmtDate(x.date, true) + (x.date.slice(0, 4) !== yr ? ' ' + x.date.slice(2, 4) : '') + '</span><b>' + esc(setsText(e, [bestSet(e, x.sets, 'e1rm')])) + '</b>' + (g ? '<em class="pill hot">' + g + '</em>' : '') + '</li>';
+      }).join('') + '</ul>' + (evs.length > 4 ? '<button class="opt solo" type="button" data-act="rec-all" style="align-self:flex-start">' + (recAll ? 'Show fewer' : 'Show all ' + evs.length) + '</button>' : '') + '</section>';
+    }
     h += '<section class="card"><h3>Recent workouts</h3><ul class="lrec">' + histAll.slice(-3).reverse().map(function (x) { return '<li><span>' + fmtDate(x.date, true) + '</span><b>' + esc(setsText(e, x.sets)) + '</b></li>'; }).join('') + '</ul></section>';
     return h;
   }
