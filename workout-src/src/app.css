@@ -911,8 +911,8 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 .bestline { stroke: var(--hot); stroke-width: 1; stroke-dasharray: 3 4; }
 .bestdot { fill: none; stroke: var(--hot); stroke-width: 2; }
 .recdot { fill: var(--surface); stroke: var(--hot); stroke-width: 2; }
-.bar { opacity: 0.55; }
-.bar.last { opacity: 1; }
+rect.bar { opacity: 0.55; }
+rect.bar.last { opacity: 1; }
 .opt.solo.end { margin-left: auto; min-width: 44px; }
 .pb-head { margin: 0; font-size: var(--t-body); color: var(--ink-2); }
 .pb-head b { font-size: var(--t-num); color: var(--ink); margin-right: 2px; }
@@ -1223,3 +1223,8 @@ body.in-workout .toast { bottom: calc(92px + var(--safe-b)); }
 @media (max-width: 380px) { .plan-row .mini .icon-btn { width: 40px; } }
 .pl-head small i { font-style: normal; }
 @media (max-width: 360px) { .pl-head small i { display: none; } }
+
+/* ---------- The page header scrolls away with the page (30 Nov) ---------- */
+/* Only the bar of a workout stays put. The header was see-through for a while because a chart rule shared its class name. */
+.bar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-t); z-index: 22; background: var(--bar-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); pointer-events: none; }

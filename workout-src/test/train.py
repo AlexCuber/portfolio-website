@@ -37,7 +37,7 @@ try:
             ok(t not in txt, 'gone: "%s"' % t)
         # ---- other sessions
         nk = pg.locator('.btn.start').get_attribute('data-key'); keys = pg.locator('.sess').evaluate_all("els => els.map(e => e.dataset.key)")
-        ok(pg.locator('.plan-head h3').first.inner_text().lower() == 'other sessions' and nk not in keys and len(keys) == 4, 'the plan is a row of the %d other sessions; next up (%s) is not repeated' % (len(keys), nk))
+        ok(pg.locator('.plan-head h3').first.inner_text().lower() == 'your plan' and nk not in keys and len(keys) == 4, '"Your plan" is a row of the %d other sessions; next up (%s) is not repeated' % (len(keys), nk))
         t0 = pg.locator('.sess').first.inner_text().split('\n'); ok(len(t0) == 3 and re.match(r'^\d+ \w{3}$', t0[2]) is not None, 'a tile has initials, the name and the last date: %s' % t0)
         ok(pg.locator('.weigh').count() == 0, 'no weigh-in strip when today is logged')
         sb = pg.locator('.btn.start').bounding_box(); ok(sb['y'] + sb['height'] < 844 - 90, 'with the recap closed, Start is on the first screen (its bottom at %d px)' % (sb['y'] + sb['height']))
