@@ -84,12 +84,16 @@
     if (!live) return;
     var p = draftProgress();
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
-    document.getElementById('wbar-sub').textContent = p.done + ' of ' + p.all + ' sets done';
+    document.getElementById('wbar-sub').textContent = d.pauseAt ? 'Paused' : p.done + ' of ' + p.all + ' sets done';
     drawProg(d, p);
     fin.disabled = !draftCount(); fin.textContent = armed === 'finish' ? 'Sure?' : 'Finish';
     tickClock();
   }
-  function tickClock() { var d = state.draft, el = document.getElementById('wbar-clock'); if (d && !d.editing && el) el.textContent = fmtClock((Date.now() - d.startedAt) / 1000); }
+  function tickClock() {
+    var d = state.draft, el = document.getElementById('wbar-clock'); if (!d || d.editing || !el) return;
+    document.getElementById('wbar-clock-t').textContent = fmtClock(elapsed(d));
+    if (el.classList.contains('paused') !== !!d.pauseAt) { el.classList.toggle('paused', !!d.pauseAt); el.setAttribute('aria-pressed', d.pauseAt ? 'true' : 'false'); el.setAttribute('aria-label', d.pauseAt ? 'Workout paused. Tap to carry on.' : 'Workout time. Tap to pause.'); }
+  }
 
   /* ================= log tab: home ================= */
   function initials(name) { var w = shortName(name).trim().split(/\s+/); return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2)).toUpperCase(); }
@@ -280,7 +284,7 @@
   function delBtn(u, i, warm, label) { return '<button class="tick del" type="button" data-act="del-row" data-u="' + u + '" data-i="' + i + '"' + (warm ? ' data-w="1"' : '') + ' aria-label="' + label + '">' + IC.x + '</button>'; }
   function warmRow(it, i, s, prev) {
     var n = i + 1;
-    return '<div class="set warm' + (s.d ? ' done' : '') + '"><span class="set-n" title="Warm-up set">W</span>' + (prev ? '<span class="set-prev"></span>' : '') +
+    return '<div class="set warm' + (s.d ? ' done' : '') + '"><button class="set-n" type="button" data-act="set-warm" data-w="1" data-u="' + it.u + '" data-i="' + i + '" aria-label="Warm-up set ' + n + '. Tap to count it as a set.">W</button>' + (prev ? '<span class="set-prev"></span>' : '') +
       '<div class="field"><input type="text" inputmode="decimal" autocomplete="off" data-wf="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" aria-label="Warm-up set ' + n + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>' +
       '<div class="field"><input type="text" inputmode="numeric" autocomplete="off" data-wf="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" aria-label="Warm-up set ' + n + ' reps"><span>reps</span></div>' +
       (delMode === it.u ? delBtn(it.u, i, 1, 'Remove warm-up set ' + n) : '<button class="tick" type="button" data-act="wtick" data-u="' + it.u + '" data-i="' + i + '" aria-pressed="' + (s.d ? 'true' : 'false') + '" aria-label="Warm-up set ' + n + ' done">' + IC.check + '</button>') + '</div>';
@@ -296,7 +300,7 @@
     var d = state.draft, ls = lastSets ? (lastSets[i] || lastSets[lastSets.length - 1]) : null, one = e.log === 'cardio' || e.log === 'time';
     if (e.sport) return sportRow(it, e, i, s, ls);
     var tm = one && !d.editing && !s.d, run = !!(d.timer && d.timer.u === it.u && d.timer.i === i), left = s.d && s.rir != null ? (s.rir >= 3 ? '3+' : String(s.rir)) : '';
-    var h = '<div class="set' + (one ? ' one' : '') + (tm ? ' tm' : '') + (s.d ? ' done' : '') + (s.d && s.pr ? ' pr' : '') + '"><span class="set-n">' + (i + 1) + '</span>';
+    var h = '<div class="set' + (one ? ' one' : '') + (tm ? ' tm' : '') + (s.d ? ' done' : '') + (s.d && s.pr ? ' pr' : '') + '">' + (e.log === 'wr' ? '<button class="set-n" type="button" data-act="set-warm" data-u="' + it.u + '" data-i="' + i + '" aria-label="Set ' + (i + 1) + '. Tap to mark it as a warm-up.">' + (i + 1) + '</button>' : '<span class="set-n">' + (i + 1) + '</span>');
     if (prev) h += '<span class="set-prev">' + esc(prevText(e, prev[i])) + '</span>';
     if (!one) h += '<div class="field"><input id="w-' + it.u + '-' + i + '" type="text" inputmode="decimal" autocomplete="off" data-f="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" placeholder="' + (ls ? fmt(ls.w) : (e.log === 'bw' ? '0' : '')) + '" aria-label="Set ' + (i + 1) + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>';
     h += '<div class="field"><input id="r-' + it.u + '-' + i + '" type="text" inputmode="' + (one ? 'decimal' : 'numeric') + '" autocomplete="off" data-f="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" placeholder="' + (ls ? fmt(ls.r) : '') + '" aria-label="Set ' + (i + 1) + ' ' + e.unit + '"><span>' + e.unit + '</span></div>';
@@ -346,8 +350,7 @@
         '<button class="icon-btn" type="button" data-act="ex-menu" data-u="' + it.u + '" aria-label="More options for ' + esc(e.name) + '">' + IC.more + '</button></div>';
       if (!d.editing && (hi.s || hi.t)) h += '<p class="why' + (hi.up ? ' up' : '') + '">' + esc(hi.s || hi.t) + (it.plus ? ' · +1 set, push weeks' : '') + '</p>';
       if (last && last.note) h += '<p class="last-note">Last note: ' + esc(last.note) + '</p>';
-      var prev = last && !e.sport && e.log !== 'cardio' ? (tg && tg.shown ? tg.shown : last.sets) : null;
-      if (tg && tg.light && !d.editing) h += '<p class="last-note">Lighter last time, counted as warm-up: ' + esc(setsText(e, tg.light)) + '</p>';
+      var prev = last && !e.sport && e.log !== 'cardio' ? last.sets : null;
       var one1 = e.log === 'time';
       if (prev) h += '<div class="set-cols' + (one1 ? ' one' : '') + (one1 && !d.editing && undone(it) ? ' tm' : '') + '" aria-hidden="true"><span>Last · ' + fmtDate(last.date, true) + '</span>' + (one1 ? '' : '<span>' + UW() + '</span><span></span>') + '<span>' + esc(e.unit) + '</span><span></span></div>';
       else if (last && e.sport) h += '<p class="last-note">Last time · ' + fmtDate(last.date) + ': ' + esc(setsText(e, last.sets)) + '</p>';

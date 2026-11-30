@@ -78,15 +78,15 @@ async def main():
                 bar = await pg.evaluate("(() => { const st = document.querySelector('[data-chart=wk] linearGradient stop:last-child'); return getComputedStyle(st).stopColor })()"); ok(bar in ('rgb(63, 26, 152)', 'rgb(122, 82, 234)'), 'bars are drawn in it: %s' % bar)
                 await pg.click('[data-act="settings"]'); await pg.wait_for_timeout(400)
                 order = await pg.evaluate("[...document.querySelectorAll('.sheet .setting b')].map(b => b.innerText)"); ok(order[:2] == ['Appearance', 'Theme'] and await pg.locator('.setting:has(.pal) small').count() == 0, 'Theme is right under Appearance, with no sentence under it: %s' % order[:3])
-                names = await pg.locator('.pal button').all_inner_texts(); ok(names == ['Default', 'Graphite', 'Violet', 'Lime', 'Blossom'] and await pg.locator('.pal button[aria-pressed="true"]').inner_text() == 'Default', 'five themes, Default chosen: %s' % names)
+                names = await pg.locator('.pal button').all_inner_texts(); ok(names == ['Default', 'Graphite', 'Violet', 'Lime', 'Blossom', 'Rainbow'] and await pg.locator('.pal button[aria-pressed="true"]').inner_text() == 'Default', 'six themes, Default chosen: %s' % names)
                 row = await pg.evaluate("[...document.querySelectorAll('.pal button')].map(b => [Math.round(b.getBoundingClientRect().top), b.lastElementChild.scrollWidth <= b.lastElementChild.clientWidth, getComputedStyle(b.querySelector('.pal-sw')).backgroundImage.includes('linear-gradient')])")
-                ok(len(set(r[0] for r in row)) == 1 and all(r[1] and r[2] for r in row), 'all on one row, each a gradient, names not cut off: %s' % row)
+                ok(len(set(r[0] for r in row)) == (1 if w > 350 else 2) and all(r[1] and r[2] for r in row), 'all on one row (two rows of three at 350 px and under), each a gradient, names not cut off: %s' % row)
                 await fits('settings'); seen = {'': a0}
-                for k in ('blossom', 'graphite', 'violet', 'lime'):
+                for k in ('blossom', 'rainbow', 'graphite', 'violet', 'lime'):
                     await pg.click('[data-act="palette"][data-v="%s"]' % k); await pg.wait_for_timeout(300); seen[k] = await pg.evaluate(VAR % '--accent')
                     if k == 'blossom': ok(await pg.evaluate(VAR % '--lime') == '#ff6fae' and await pg.evaluate(VAR % '--series-1') in ('#a3155a', '#e0407f'), 'Blossom turns the action colour and the charts pink')
                     ok(await pg.evaluate("document.documentElement.getAttribute('data-palette')") == k and await pg.evaluate(LS + ".settings.palette") == k and await pg.locator('.pal button[aria-pressed="true"]').inner_text() == k.title(), '%s applies and is saved' % k.title())
-                ok(len(set(seen.values())) == 5, 'each theme has its own accent: %s' % seen)
+                ok(len(set(seen.values())) == 6, 'each theme has its own accent: %s' % seen)
                 ok(await pg.evaluate(VAR % '--lime') == '#b6ff1a' and await pg.evaluate(VAR % '--out') in ('#7357f6', '#8f78f5'), 'lime and the endurance violet stay')
                 ok(await pg.evaluate("document.querySelector('meta[name=theme-color]').content") == await pg.evaluate(VAR % '--bg'), 'the status bar colour follows the theme')
                 await pg.reload(); await pg.wait_for_timeout(600); ok(await pg.evaluate("document.documentElement.getAttribute('data-palette')") == 'lime' and await pg.evaluate(VAR % '--accent') == seen['lime'], 'the theme survives a reload')
