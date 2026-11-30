@@ -2206,7 +2206,7 @@ var LIBRARY = (function () {
     var list = routineList(), h = '', ini = sessInitials();
     if (!planEdit) {
       var nk = wLive() ? null : nextKey(), rest = list.filter(function (x) { return x.id !== nk; });
-      h += '<section class="card"><div class="plan-head"><div><h3>' + (nk && list.length > rest.length ? 'Other sessions' : 'Your plan') + '</h3></div><button class="btn quiet" type="button" data-act="plan-open">Plan</button></div>';
+      h += '<section class="card"><div class="plan-head"><div><h3>Your plan</h3></div><button class="btn quiet" type="button" data-act="plan-open">Open</button></div>';
       if (!list.length) return h + '<p class="empty">Your plan is empty. Open Plan to bring a session back or build a new one.</p></section>';
       if (!rest.length) return h + '</section>';
       h += '<div class="sess-row">';

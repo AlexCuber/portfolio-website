@@ -52,11 +52,12 @@ try:
         pg.locator('.wbar-min').tap(); pg.wait_for_timeout(300)
         ok(pg.evaluate(LS + '.draft') is None and pg.locator('.btn.start').count() == 1 and not pg.locator('#wbar').is_visible(), 'back leaves nothing behind: Train again, no workout in progress')
         pg.locator('.sess').nth(1).tap(); pg.wait_for_timeout(300); k1 = pg.locator('#wbar-fin').get_attribute('data-key')
-        ok(pg.evaluate(LS + '.draft') is None and k1 and k1 != nk, 'a tile in Other sessions opens that session the same way')
+        ok(pg.evaluate(LS + '.draft') is None and k1 and k1 != nk, 'a tile in Your plan opens that session the same way')
         pg.reload(); pg.wait_for_timeout(500); ok(pg.evaluate(LS + '.draft') is None and pg.locator('.btn.start').count() == 1, 'a reload while looking: still nothing started')
         pg.locator('.sess').nth(1).tap(); pg.wait_for_timeout(300); pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(500)
         ok(pg.evaluate(LS + '.draft.key') == k1 and pg.locator('#wbar-fin').inner_text().strip().lower() == 'finish' and pg.locator('#wbar-clock').is_visible(), 'Start on the bar starts it; the same button is now Finish')
         ok(pg.locator('#view [data-act="tick"]').count() > 0, 'the running workout has its sets to tick')
+        pg.evaluate('window.scrollTo(0, 400)'); pg.wait_for_timeout(200); wt = pg.evaluate("document.querySelector('#wbar').getBoundingClientRect().top"); ok(abs(wt) < 1 and pg.locator('#wbar-fin').is_visible(), 'the bar of a workout still stays at the top when the page scrolls (%d)' % wt); pg.evaluate('window.scrollTo(0, 0)')
         pg.locator('.wbar-min').tap(); pg.wait_for_timeout(300); pg.locator('.sess').first.tap(); pg.wait_for_timeout(300)
         ok('in progress' in pg.locator('#toast').inner_text() and pg.evaluate(LS + '.draft.key') == k1, 'with a workout in progress another session does not open')
         ok(len(pg.evaluate(LS + '.sessions')) == n0, 'no workout was saved by any of this')
@@ -66,12 +67,17 @@ try:
         c, pg = page(state()); pg.locator('[data-act="start"][data-key="free"]').tap(); pg.wait_for_timeout(400)
         ok(pg.evaluate(LS + '.draft.key') == 'free', 'Empty workout starts at once, as before'); c.close()
 
-        # ---- the strip sits above Next up, and Other sessions follows Next up
+        # ---- the strip sits above Next up, and Your plan follows Next up
         c, pg = page(state())
         yw = pg.locator('.weigh').bounding_box()['y']; ys = pg.locator('.btn.start').bounding_box()['y']; yp = pg.locator('.plan-head').first.bounding_box()['y']
         between = pg.evaluate("(function () { var a = document.querySelector('.btn.start').closest('.card'), n = a.nextElementSibling; return n && n.querySelector('.plan-head') ? 'plan' : n ? n.className : 'none'; })()")
-        ok(yw < ys < yp and between == 'plan', 'Log weight is above Next up, and Other sessions comes straight after it (%d < %d < %d)' % (yw, ys, yp))
-        ok(pg.locator('.plan-head [data-act="plan-open"]').inner_text().strip() == 'Plan' and pg.locator('[data-act="plan-edit"]').count() == 0, 'Other sessions has Plan in place of Edit')
+        ok(yw < ys < yp and between == 'plan', 'Log weight is above Next up, and Your plan comes straight after it (%d < %d < %d)' % (yw, ys, yp))
+        ok(pg.locator('.plan-head [data-act="plan-open"]').inner_text().strip() == 'Open' and pg.locator('.plan-head h3').first.inner_text().lower() == 'your plan' and pg.locator('[data-act="plan-edit"]').count() == 0, 'the card is "Your plan" with Open in place of Edit')
+        # ---- the page header scrolls away; only a workout's bar stays
+        top = lambda sel: pg.evaluate("document.querySelector('%s').getBoundingClientRect().bottom" % sel)
+        op = pg.evaluate("getComputedStyle(document.querySelector('#bar')).opacity + ' ' + getComputedStyle(document.querySelector('#bar')).position"); ok(op == '1 static', 'the header is solid and not pinned (%s)' % op)
+        pg.evaluate('window.scrollTo(0, 300)'); pg.wait_for_timeout(200); ok(top('#bar') < 0, 'scrolling Train moves the header off the screen (its lower edge is at %d)' % top('#bar'))
+        pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(150)
 
         # ---- the plan page
         pg.locator('[data-act="plan-open"]').tap(); pg.wait_for_timeout(300)
