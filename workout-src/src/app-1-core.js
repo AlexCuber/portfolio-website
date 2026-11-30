@@ -160,6 +160,18 @@
     if (!(window.claude && typeof window.claude.use === 'function')) { refreshSync(); if ((tries || 0) < 5) setTimeout(function () { connect((tries || 0) + 1); }, 700); else settle(); return; }
     window.claude.use('db').then(function (d) { db = d || null; refreshSync(); if (db) pullRemote(); else settle(); }, function () { refreshSync(); settle(); });
   }
+  var SUPPS = [['creatine', 'Creatine'], ['protein', 'Protein']];
+  function suppOf(k) { var s = (state.settings.supp || {})[k] || {}; return { on: !!s.on, every: Math.max(1, Math.min(7, s.every || 1)) }; }
+  function suppLast(k) { var l = (state.settings.suppLog || {})[k] || []; return l.length ? l[l.length - 1] : null; }
+  /* a tick is asked for when the reminder is on and the last one is at least "every" days old */
+  function suppDue(k) { var s = suppOf(k), l = suppLast(k); return s.on && (!l || Math.round((toDate(today()) - toDate(l)) / 864e5) >= s.every); }
+  function suppSet(k, o) { var all = Object.assign({}, state.settings.supp || {}); all[k] = Object.assign({}, suppOf(k), o); state.settings.supp = all; saveSettings(); }
+  function suppTick(k, undo) {
+    var log = Object.assign({}, state.settings.suppLog || {}), l = (log[k] || []).filter(function (d) { return d !== today(); });
+    if (!undo) l.push(today());
+    log[k] = l.sort(); state.settings.suppLog = log; saveSettings();
+  }
+  function everyText(n) { return n === 1 ? 'Every day' : n === 7 ? 'Every week' : 'Every ' + n + ' days'; }
   function saveSettings() { state.settingsAt = Date.now(); mark('state/settings'); }
 
   /* ================= theme ================= */
@@ -496,7 +508,8 @@
     var wk = Math.round((toDate(ws) - toDate(start)) / 6048e5) + 1, easy = early || wk >= BLOCK_WEEKS, ph = easy ? PHASES[3] : PHASES.filter(function (p) { return wk >= p[2] && wk <= p[3]; })[0] || PHASES[1];
     return { start: start, week: wk, weeks: BLOCK_WEEKS, num: num, easy: easy, early: early, phase: ph[0], name: ph[1], plus: !!b.plus && ph[0] === 'push' };
   }
-  function startDraft(key, from) {
+  /* the workout a session would start as today: used to start it, and to show it before starting */
+  function makeDraft(key, from) {
     histMemo = null;
     var blk = from || key === 'free' ? null : blockInfo();
     var r = key === 'free' ? null : getRoutine(key);
@@ -519,7 +532,10 @@
       var xi = itemFrom({ ex: en.ex, n: en.n || 'x', sets: en.sets.length, lo: e.lo, hi: e.hi, restSec: e.restSec }, en.sets.map(function (x) { return rowFrom(e, x); }), en.note); if (en.warm) xi.warm = warmRows(en.warm); d.items.push(xi);
     });
     if (blk && blk.easy) d.easy = true;
-    state.draft = d; touchDraft(true); stopRest(); summary = null; editor = null;
+    return d;
+  }
+  function startDraft(key, from) {
+    state.draft = makeDraft(key, from); touchDraft(true); stopRest(); summary = null; editor = null;
     state.ui.tab = 'log'; state.ui.wmin = false; applyTheme(); wake();
     render(); window.scrollTo(0, 0);
   }

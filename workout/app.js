@@ -1059,6 +1059,18 @@ var LIBRARY = (function () {
     if (!(window.claude && typeof window.claude.use === 'function')) { refreshSync(); if ((tries || 0) < 5) setTimeout(function () { connect((tries || 0) + 1); }, 700); else settle(); return; }
     window.claude.use('db').then(function (d) { db = d || null; refreshSync(); if (db) pullRemote(); else settle(); }, function () { refreshSync(); settle(); });
   }
+  var SUPPS = [['creatine', 'Creatine'], ['protein', 'Protein']];
+  function suppOf(k) { var s = (state.settings.supp || {})[k] || {}; return { on: !!s.on, every: Math.max(1, Math.min(7, s.every || 1)) }; }
+  function suppLast(k) { var l = (state.settings.suppLog || {})[k] || []; return l.length ? l[l.length - 1] : null; }
+  /* a tick is asked for when the reminder is on and the last one is at least "every" days old */
+  function suppDue(k) { var s = suppOf(k), l = suppLast(k); return s.on && (!l || Math.round((toDate(today()) - toDate(l)) / 864e5) >= s.every); }
+  function suppSet(k, o) { var all = Object.assign({}, state.settings.supp || {}); all[k] = Object.assign({}, suppOf(k), o); state.settings.supp = all; saveSettings(); }
+  function suppTick(k, undo) {
+    var log = Object.assign({}, state.settings.suppLog || {}), l = (log[k] || []).filter(function (d) { return d !== today(); });
+    if (!undo) l.push(today());
+    log[k] = l.sort(); state.settings.suppLog = log; saveSettings();
+  }
+  function everyText(n) { return n === 1 ? 'Every day' : n === 7 ? 'Every week' : 'Every ' + n + ' days'; }
   function saveSettings() { state.settingsAt = Date.now(); mark('state/settings'); }
 
   /* ================= theme ================= */
@@ -1395,7 +1407,8 @@ var LIBRARY = (function () {
     var wk = Math.round((toDate(ws) - toDate(start)) / 6048e5) + 1, easy = early || wk >= BLOCK_WEEKS, ph = easy ? PHASES[3] : PHASES.filter(function (p) { return wk >= p[2] && wk <= p[3]; })[0] || PHASES[1];
     return { start: start, week: wk, weeks: BLOCK_WEEKS, num: num, easy: easy, early: early, phase: ph[0], name: ph[1], plus: !!b.plus && ph[0] === 'push' };
   }
-  function startDraft(key, from) {
+  /* the workout a session would start as today: used to start it, and to show it before starting */
+  function makeDraft(key, from) {
     histMemo = null;
     var blk = from || key === 'free' ? null : blockInfo();
     var r = key === 'free' ? null : getRoutine(key);
@@ -1418,7 +1431,10 @@ var LIBRARY = (function () {
       var xi = itemFrom({ ex: en.ex, n: en.n || 'x', sets: en.sets.length, lo: e.lo, hi: e.hi, restSec: e.restSec }, en.sets.map(function (x) { return rowFrom(e, x); }), en.note); if (en.warm) xi.warm = warmRows(en.warm); d.items.push(xi);
     });
     if (blk && blk.easy) d.easy = true;
-    state.draft = d; touchDraft(true); stopRest(); summary = null; editor = null;
+    return d;
+  }
+  function startDraft(key, from) {
+    state.draft = makeDraft(key, from); touchDraft(true); stopRest(); summary = null; editor = null;
     state.ui.tab = 'log'; state.ui.wmin = false; applyTheme(); wake();
     render(); window.scrollTo(0, 0);
   }
@@ -2011,6 +2027,7 @@ var LIBRARY = (function () {
   /* ================= small pieces ================= */
   var view = document.getElementById('view');
   var IC = {
+    ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3 1 2-3.4z"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
     edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -2077,7 +2094,15 @@ var LIBRARY = (function () {
   }
   function chrome() {
     var d = state.draft, live = wLive() && !state.ui.wmin && state.ui.tab === 'log' && !editor, bar = document.getElementById('bar'), wbar = document.getElementById('wbar'), tab = state.ui.tab, now = new Date();
-    bar.hidden = !!live; wbar.hidden = !live;
+    var pre = !live && preOn() && !document.body.classList.contains('setup'), fin = document.getElementById('wbar-fin'), mn = wbar.querySelector('.wbar-min');
+    bar.hidden = !!(live || pre); wbar.hidden = !(live || pre); wbar.classList.toggle('pre', pre);
+    fin.dataset.act = pre ? 'start' : 'finish'; fin.dataset.key = pre ? preKey : ''; mn.dataset.act = pre ? 'pre-close' : 'wmin';
+    mn.setAttribute('aria-label', pre ? 'Back without starting' : 'Minimise the workout and go to the rest of the app');
+    if (pre) {
+      var pr = getRoutine(preKey), ps = rStats(pr);
+      document.getElementById('wbar-name').textContent = shortName(pr.name); document.getElementById('wbar-sub').textContent = plural(ps.n, 'exercise') + ' · about ' + ps.minutes + ' min';
+      fin.disabled = false; fin.textContent = 'Start'; return;
+    }
     if (document.body.classList.contains('setup')) { document.getElementById('bar-title').textContent = 'Hitit'; document.getElementById('bar-date').textContent = loadFail != null && syncSettled ? '' : 'Welcome'; return; }
     document.getElementById('bar-title').textContent = tab === 'progress' ? 'Progress' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? 'Exercises' : 'History') : DAYS_FULL[now.getDay()];
     document.getElementById('bar-date').textContent = tab === 'progress' ? plural(Object.keys(state.sessions).length, 'workout') + ' logged' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? allEx().length + ' exercises' : plural(Object.keys(state.sessions).length, 'workout')) : now.getDate() + ' ' + MONTHS_FULL[now.getMonth()];
@@ -2086,7 +2111,7 @@ var LIBRARY = (function () {
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
     document.getElementById('wbar-sub').textContent = p.done + ' of ' + p.all + ' sets done';
     drawProg(d, p);
-    var fin = document.getElementById('wbar-fin'); fin.disabled = !draftCount(); fin.textContent = armed === 'finish' ? 'Sure?' : 'Finish';
+    fin.disabled = !draftCount(); fin.textContent = armed === 'finish' ? 'Sure?' : 'Finish';
     tickClock();
   }
   function tickClock() { var d = state.draft, el = document.getElementById('wbar-clock'); if (d && !d.editing && el) el.textContent = fmtClock((Date.now() - d.startedAt) / 1000); }
@@ -2134,32 +2159,71 @@ var LIBRARY = (function () {
         '<button class="act" type="button" data-act="weigh-open">Log weight</button></div>';
     }
     if (wDue) h += '<div class="weigh-row"><span class="weigh-t"><b>Waist</b><small class="late">measured ' + wAge + ' days ago</small></span><button class="act" type="button" data-act="weigh-body">Measure</button></div>';
-    return '<section class="card weigh">' + h + '</section>';
+    return h;
   }
-  var planEdit = false;
+  /* creatine and protein, each only when its tick is due */
+  function suppRow() {
+    var due = SUPPS.filter(function (s) { return suppDue(s[0]); });
+    return due.length ? '<div class="supp-row">' + due.map(function (s) { return '<button class="act" type="button" data-act="supp-tick" data-k="' + s[0] + '" aria-label="' + s[1] + ' taken">' + IC.ring + s[1] + '</button>'; }).join('') + '</div>' : '';
+  }
+  function todayStrip() { var h = weighStrip() + suppRow(); return h ? '<section class="card weigh">' + h + '</section>' : ''; }
+  var planEdit = false, planOpen = false, preKey = null;
+  /* a session opened to look at before it is started: the same list a workout shows, nothing saved, Start where Finish will be */
+  function preOn() { return !!(preKey && !state.draft && !editor && state.ui.tab === 'log' && getRoutine(preKey)); }
+  function previewView() {
+    var d = makeDraft(preKey), h = '', keep = state.draft;
+    state.draft = d; /* targets read the easy week from the draft; nothing is saved while it sits here */
+    try {
+      if (d.easy) h += '<div class="wtop"><span class="pill blk easy">Easy week · half the sets</span></div>';
+      d.items.forEach(function (it, idx) {
+        var e = exi(it.ex), last = lastEntry(d.key, it.ex, d.id), tg = targetFor(it, e, last, exHist(it.ex)), ph = tg && tg.sets ? tg.sets : (last ? last.sets : null), linked = isLinked(d.items, idx), grouped = it.group || linked;
+        var first = it.group ? (idx === 0 || d.items[idx - 1].group !== it.group) : (linked && !(idx > 0 && d.items[idx - 1].link));
+        var plan = e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-');
+        if (grouped && first) h += '<div class="group-tag">' + esc(it.group || 'Superset') + '</div>';
+        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo) + '</span><span class="fold-t"><b>' + esc(e.name) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
+      });
+    } finally { state.draft = keep; histMemo = null; }
+    return h || '<p class="empty">This session has no exercises yet.</p>';
+  }
+  /* the whole plan on one page: every session with its exercises, in order */
+  function planView() {
+    var list = routineList(), ini = sessInitials(), off = offList(), h = '';
+    h += '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="plan-close">' + IC.left + '<span>Train</span></button>' +
+      (list.length > 1 || off.length || planEdit ? '<button class="btn quiet" type="button" data-act="' + (planEdit ? 'plan-done' : 'plan-edit') + '">' + (planEdit ? 'Done' : 'Reorder') + '</button>' : '') + '</div><div class="lv-head"><h2>Your plan</h2></div></div>';
+    if (planEdit) return h + planCard();
+    list.forEach(function (x, i) {
+      var st = rStats(x), k = esc(x.id), nm = esc(shortName(x.name));
+      h += '<section class="card pl"><div class="pl-head"><span class="avatar av' + (i % 5) + '" aria-hidden="true">' + esc(ini[x.id] || initials(x.name)) + '</span><span class="txt"><b>' + nm + '</b><small>' + plural(st.n, 'exercise') + (st.sets ? '<i> · ' + st.sets + ' sets</i>' : '') + (x.core === false ? ' · extra' : '') + '</small></span>' +
+        '<button class="act" type="button" data-act="pre" data-key="' + k + '">Start</button><button class="icon-btn" type="button" data-act="ed-open" data-key="' + k + '" aria-label="Edit ' + nm + '">' + IC.edit + '</button></div>';
+      if (x.items.length) h += '<ul class="pl-list">' + x.items.map(function (it, j) { var e = exi(it.ex); return '<li><span>' + esc(it.n || String(j + 1)) + '</span><b>' + esc(e.name) + '</b><em>' + esc(e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-')) + '</em></li>'; }).join('') + '</ul>';
+      else h += '<p class="empty">No exercises yet.</p>';
+      h += '</section>';
+    });
+    if (!list.length) h += '<p class="empty">Your plan is empty.' + (off.length ? ' Reorder brings a session back.' : '') + '</p>';
+    return h + '<div class="train-more"><button class="act" type="button" data-act="ed-new">' + IC.plus + 'New session</button><button class="act" type="button" data-act="tpl-open">Start from a template</button></div>';
+  }
   function planCard() {
     var list = routineList(), h = '', ini = sessInitials();
     if (!planEdit) {
       var nk = wLive() ? null : nextKey(), rest = list.filter(function (x) { return x.id !== nk; });
-      h += '<section class="card"><div class="plan-head"><div><h3>' + (nk && list.length > rest.length ? 'Other sessions' : 'Your plan') + '</h3></div><button class="btn quiet" type="button" data-act="plan-edit">Edit</button></div>';
-      if (!list.length) return h + '<p class="empty">Your plan is empty. Tap Edit to bring a session back or build a new one.</p></section>';
+      h += '<section class="card"><div class="plan-head"><div><h3>' + (nk && list.length > rest.length ? 'Other sessions' : 'Your plan') + '</h3></div><button class="btn quiet" type="button" data-act="plan-open">Plan</button></div>';
+      if (!list.length) return h + '<p class="empty">Your plan is empty. Open Plan to bring a session back or build a new one.</p></section>';
       if (!rest.length) return h + '</section>';
       h += '<div class="sess-row">';
       list.forEach(function (x, i) {
         if (x.id === nk) return;
         var l = lastDone(x.id);
-        h += '<button class="sess" type="button" data-act="start" data-key="' + esc(x.id) + '"><span class="avatar av' + (i % 5) + '" aria-hidden="true">' + esc(ini[x.id] || initials(x.name)) + '</span><b>' + esc(shortName(x.name)) + '</b><small>' + (l ? fmtDate(l.date, true) : '&nbsp;') + '</small></button>';
+        h += '<button class="sess" type="button" data-act="pre" data-key="' + esc(x.id) + '"><span class="avatar av' + (i % 5) + '" aria-hidden="true">' + esc(ini[x.id] || initials(x.name)) + '</span><b>' + esc(shortName(x.name)) + '</b><small>' + (l ? fmtDate(l.date, true) : '&nbsp;') + '</small></button>';
       });
       return h + '</div></section>';
     }
     var off = offList();
-    h += '<section class="card"><div class="plan-head"><div><h3>Your plan</h3><p class="sub">Next up follows this order.</p></div><button class="btn quiet" type="button" data-act="plan-done">Done</button></div>';
+    h += '<section class="card"><div class="plan-head"><div><h3>Order</h3><p class="sub">Next up follows this order.</p></div></div>';
     if (list.length) {
       h += '<ul class="list">';
       list.forEach(function (x, i) {
         var k = esc(x.id), nm = esc(x.name);
         h += '<li class="plan-row"><span class="plan-n" aria-hidden="true">' + (i + 1) + '</span><span class="txt"><b>' + nm + '</b><small>' + plural(rStats(x).n, 'exercise') + (x.core === false ? ' · extra' : '') + '</small></span><span class="mini">' +
-          '<button class="icon-btn" type="button" data-act="ed-open" data-key="' + k + '" aria-label="Edit ' + nm + '">' + IC.edit + '</button>' +
           '<button class="icon-btn" type="button" data-act="plan-up" data-key="' + k + '" aria-label="Move ' + nm + ' up"' + (i ? '' : ' disabled') + '>' + IC.up + '</button>' +
           '<button class="icon-btn" type="button" data-act="plan-down" data-key="' + k + '" aria-label="Move ' + nm + ' down"' + (i < list.length - 1 ? '' : ' disabled') + '>' + IC.down + '</button>' +
           '<button class="icon-btn" type="button" data-act="plan-off" data-key="' + k + '" aria-label="Remove ' + nm + ' from the plan">' + IC.x + '</button></span></li>';
@@ -2180,7 +2244,7 @@ var LIBRARY = (function () {
     return h + '</section>';
   }
   function homeView() {
-    var key = nextKey(), r = key ? getRoutine(key) : null, f = finished(), h = weekCard(f) + (planEdit ? '' : recapCard(f));
+    var key = nextKey(), r = key ? getRoutine(key) : null, f = finished(), h = weekCard(f) + recapCard(f) + todayStrip();
     if (wLive()) {
       var dp = draftProgress();
       h += '<section class="card next"><div class="spread"><span class="label">In progress</span><span class="next-last">' + dp.done + ' of ' + dp.all + ' sets done</span></div>' +
@@ -2193,14 +2257,12 @@ var LIBRARY = (function () {
         '<div><div class="next-title">' + esc(shortName(r.name)) + '</div>' + (r.focus ? '<p class="sub">' + esc(r.focus) + '</p>' : '') + '</div>' +
         (strip ? '<div class="strip">' + strip + '</div>' : '') +
         '<p class="next-meta">' + plural(st.n, 'exercise') + (st.sets ? ' · ' + st.sets + ' sets' : '') + ' · about ' + st.minutes + ' min</p>' +
-        '<button class="btn start block" type="button" data-act="start" data-key="' + esc(key) + '">' + IC.play + 'Start ' + esc(shortName(r.name)) + '</button></section>';
+        '<button class="btn start block" type="button" data-act="pre" data-key="' + esc(key) + '">' + IC.play + 'Start ' + esc(shortName(r.name)) + '</button></section>';
     }
-    var bk = STANDALONE && !planEdit ? backupState() : null;
+    var bk = STANDALONE ? backupState() : null;
     if (bk && bk.due) h += '<section class="card backup-card"><div><h3>Back up your log</h3><p class="sub">' + (bk.at ? plural(bk.fresh, 'workout') + ' since your last backup on ' + fmtDate(iso(new Date(bk.at))) + '.' : 'Your ' + plural(bk.n, 'workout') + ' are stored on this phone only.') + '</p></div>' +
       '<div class="row"><button class="btn sm primary-sm" type="button" data-act="backup-save">Save backup file</button><button class="btn sm quiet" type="button" data-act="backup-later">Later</button></div></section>';
-    if (!planEdit) h += weighStrip();
-    h += planCard();
-    if (!planEdit) h += outCard(f);
+    h += planCard() + outCard(f);
     h += '<div class="train-more"><button class="act" type="button" data-act="ed-new">' + IC.plus + 'New session</button><button class="act" type="button" data-act="start" data-key="free">' + IC.bolt + 'Empty workout</button></div>';
     return h;
   }
@@ -3099,6 +3161,12 @@ var LIBRARY = (function () {
     h += sw('outCore', 'Count runs, rides and swims', 'Toward the weekly goal. Off, they still show in the week and in History.');
     h += '<div class="setting"><div><b>Count body weight in pull-ups and dips</b></div><button class="switch" type="button" role="switch" data-act="bwvol" aria-checked="' + (s.bwVol === false ? 'false' : 'true') + '" aria-label="Count body weight in pull-ups, chin-ups and dips"></button></div>';
     h += '<div class="setting"><div><b>Training block</b></div><button class="switch" type="button" role="switch" data-act="block-toggle" aria-checked="' + (s.blockOff ? 'false' : 'true') + '" aria-label="Training block"></button></div>';
+    h += grp('Reminders');
+    SUPPS.forEach(function (sp) {
+      var o = suppOf(sp[0]);
+      h += '<div class="setting"><div><b>' + sp[1] + '</b></div><button class="switch" type="button" role="switch" data-act="supp-on" data-k="' + sp[0] + '" aria-checked="' + o.on + '" aria-label="' + sp[1] + ' reminder"></button></div>';
+      if (o.on) h += '<div class="setting sub-set"><div><b>' + everyText(o.every) + '</b></div><div class="stepper two"><button type="button" data-act="supp-ev" data-k="' + sp[0] + '" data-d="-1" aria-label="' + sp[1] + ': more often"' + (o.every <= 1 ? ' disabled' : '') + '>−</button><button type="button" data-act="supp-ev" data-k="' + sp[0] + '" data-d="1" aria-label="' + sp[1] + ': less often"' + (o.every >= 7 ? ' disabled' : '') + '>+</button></div></div>';
+    });
     h += grp('During a workout');
     h += sw('autoRest', 'Start the rest timer') + sw('sound', 'Sound when rest ends', 'Your phone must not be on silent.') + sw('awake', 'Keep the screen on') + sw('rir', 'Ask for reps left in the tank');
     /* the state of the backup is in the heading, orange when one is due (S4) */
@@ -3140,14 +3208,14 @@ var LIBRARY = (function () {
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var lost = loadFail != null && syncSettled, su = !lost && syncSettled && needSetup(), wait = !syncSettled && (needSetup() || loadFail != null);
     document.body.classList.toggle('setup', !!(su || wait || lost));
-    view.innerHTML = lost ? lostView() : su ? setupView() : wait ? loadingView() : tab === 'progress' ? progressView() : tab === 'exercises' ? thirdView() : (editor ? editorView() : wOpen() ? draftView() : homeView());
-    var full = wLive() && !state.ui.wmin && tab === 'log' && !editor && !su && !wait && !lost, mini = wLive() && !full && !su && !wait && !editor && !lost;
+    view.innerHTML = lost ? lostView() : su ? setupView() : wait ? loadingView() : tab === 'progress' ? progressView() : tab === 'exercises' ? thirdView() : (editor ? editorView() : wOpen() ? draftView() : preOn() ? previewView() : planOpen ? planView() : homeView());
+    var full = (wLive() && !state.ui.wmin || preOn()) && tab === 'log' && !editor && !su && !wait && !lost, mini = wLive() && !full && !su && !wait && !editor && !lost;
     document.body.classList.toggle('in-workout', full); document.body.classList.toggle('has-mini', mini);
     document.getElementById('wmini').hidden = !mini;
     chrome(); observe(); if (mini) drawMini(); calPlace();
   }
   function go(tab, push) {
-    planEdit = false; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter(); window.scrollTo(0, 0);
+    planEdit = false; planOpen = false; preKey = null; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter(); window.scrollTo(0, 0);
     if (push) { try { if (location.hash !== '#' + tab) location.hash = tab; } catch (e) {} }
   }
   function fromHash() { var h = (location.hash || '').replace('#', ''); if (h === 'log' || h === 'progress' || h === 'exercises') { if (h !== state.ui.tab) go(h, false); return true; } return false; }
@@ -3813,6 +3881,11 @@ var LIBRARY = (function () {
       Object.keys(src).forEach(function (id) { var a = src[id], b = dst[id]; if (!a || typeof a !== 'object') return; if (!b || (a.updatedAt || 0) >= (b.updatedAt || 0)) { dst[id] = a; mark(c[2] + id); if (c[0] === 'sessions' && !b) n++; } });
     });
     if (wasEmpty) { state.settings = Object.assign({}, DEF_SET, state.settings, data.settings || {}, { unit: bu, setupDone: true }); setup = null; saveSettings(); }
+    else if (data.settings && data.settings.suppLog && typeof data.settings.suppLog === 'object') {
+      var lg = Object.assign({}, state.settings.suppLog || {});
+      Object.keys(data.settings.suppLog).forEach(function (sk) { var seen = {}; lg[sk] = (lg[sk] || []).concat(data.settings.suppLog[sk] || []).filter(function (dd) { if (typeof dd !== 'string' || seen[dd]) return false; seen[dd] = 1; return true; }).sort(); });
+      state.settings.suppLog = lg; saveSettings();
+    }
     CAT = null; saveLocal(); applyTheme(); closeSheet(); render();
     toast('Backup restored. ' + plural(n, 'workout') + ' added.');
   }
@@ -3879,7 +3952,14 @@ var LIBRARY = (function () {
     var act = a.dataset.act, d = state.draft, u = a.dataset.u, i = +a.dataset.i, it, e;
     if (['discard', 'delete-session', 'finish', 'ed-reset', 'plan-del', 'custom-del', 'unit', 'copy-restore'].indexOf(act) < 0) armed = null;
     switch (act) {
-      case 'start': if (!state.draft) startDraft(a.dataset.key); else toast('Finish or discard the workout in progress first.'); break;
+      case 'start': if (!state.draft) { preKey = null; planOpen = false; startDraft(a.dataset.key); } else toast('Finish or discard the workout in progress first.'); break;
+      case 'pre': if (state.draft) toast('Finish or discard the workout in progress first.'); else { preKey = a.dataset.key; render(); window.scrollTo(0, 0); } break;
+      case 'pre-close': preKey = null; render(); window.scrollTo(0, 0); break;
+      case 'plan-open': planOpen = true; planEdit = false; render(); window.scrollTo(0, 0); break;
+      case 'plan-close': planOpen = false; planEdit = false; render(); window.scrollTo(0, 0); break;
+      case 'supp-tick': { var sk = a.dataset.k, sn = SUPPS.filter(function (x) { return x[0] === sk; })[0]; if (!sn) break; suppTick(sk); render(); undoToast(sn[1] + ' ticked', function () { suppTick(sk, true); render(); }); break; }
+      case 'supp-on': suppSet(a.dataset.k, { on: !suppOf(a.dataset.k).on }); render(); settingsSheet(); break;
+      case 'supp-ev': suppSet(a.dataset.k, { every: Math.max(1, Math.min(7, suppOf(a.dataset.k).every + (+a.dataset.d))) }); render(); settingsSheet(); break;
       case 'go-workout': state.ui.wmin = false; if (state.ui.tab !== 'log') go('log', true); else { saveLocal(); render(); window.scrollTo(0, 0); } break;
       case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); window.scrollTo(0, 0); } break;
       case 'palette': state.settings.palette = a.dataset.v; saveSettings(); applyTheme(); render(); settingsSheet(); break;
@@ -4053,7 +4133,7 @@ var LIBRARY = (function () {
       case 'ed-sets': editor.items[i].sets = Math.max(1, Math.min(10, editor.items[i].sets + (+a.dataset.d))); render(); break;
       case 'ed-save': saveEditor(); break;
       case 'ed-reset': if (arm('ed-reset', render)) { delete state.routines[editor.id]; mark('routines/' + editor.id); editor = null; render(); toast('Back to the original plan'); } break;
-      case 'ed-remove': planRemove(editor.id); editor = null; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
+      case 'ed-remove': planRemove(editor.id); editor = null; planOpen = true; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
       case 'lift-mode': state.ui.liftMode = a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
       case 'lift-menu': liftMenu = !liftMenu; render(); break;
       case 'rec-all': recAll = !recAll; render(); break;

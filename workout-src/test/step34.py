@@ -47,13 +47,13 @@ async def main():
             await pg.screenshot(path=os.path.join(SH, 'S-after-setup.png'), full_page=True)
             await pg.reload(); await pg.wait_for_timeout(500); ok(await pg.locator('[data-act="setup-go"]').count() == 0, 'setup does not come back')
             # pounds everywhere
-            await pg.click('[data-act="start"][data-key="tpl-fb-a"]'); await pg.wait_for_timeout(400)
+            await pg.click('[data-act="pre"][data-key="tpl-fb-a"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
             names = await pg.locator('.exc-name').all_inner_texts(); ok(len(names) == 6 and all('Exercise' != n.strip() for n in names), 'the session opens with its six exercises: %s' % [n.replace('\n', ' ') for n in names][:3])
             txt = await pg.locator('#view').inner_text(); ok('lb' in txt.split() and 'kg' not in txt.split(), 'the workout screen says lb, never kg')
             u = await pg.evaluate(LS + ".draft.items.map(i=>i.u)")
             for i in range(3): await pg.fill('#w-%s-%d' % (u[0], i), '135'); await pg.fill('#r-%s-%d' % (u[0], i), '10'); await pg.click('[data-act="tick"][data-u="%s"][data-i="%d"]' % (u[0], i)); await pg.wait_for_timeout(60)
             await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await pg.click('#wbar-fin'); await pg.wait_for_timeout(600); await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)
-            await pg.click('[data-act="start"][data-key="tpl-fb-a"]'); await pg.wait_for_timeout(400); u = await pg.evaluate(LS + ".draft.items.map(i=>i.u)")
+            await pg.click('[data-act="pre"][data-key="tpl-fb-a"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400); u = await pg.evaluate(LS + ".draft.items.map(i=>i.u)")
             ok(await pg.get_attribute('#w-%s-0' % u[0], 'placeholder') == '140' and 'goes up by 5 lb' in await pg.locator('#x-%s .last-hint' % u[0]).last.inner_text(), 'in pounds the next step up is 5 lb (135 -> 140)')
             await openhelp(pg, u[0]); await pg.wait_for_timeout(300)
             t = await pg.locator('.sheet').inner_text(); ok('Each side: 45 + 2.5 lb' in t and '45 lb bar' in t, 'plates in pounds for 140 lb: 45 + 2.5 a side on a 45 lb bar')
@@ -64,7 +64,7 @@ async def main():
             t = await pg.locator('#body-form').inner_text(); ok('Weight, lb' in t and 'Waist, in' in t, 'the body form asks for lb and inches')
             await pg.fill('#bw-weight', '170'); await pg.click('#body-form button[type=submit]'); await pg.wait_for_timeout(200); ok(await pg.evaluate(LS + ".body['%s'].weight" % datetime.date.today().isoformat()) == 170, 'a body weight of 170 lb is accepted')
             # templates later, from plan editing
-            await pg.click('[data-tab="log"]'); await pg.click('[data-act="plan-edit"]'); await pg.click('[data-act="tpl-open"]'); await pg.wait_for_timeout(300)
+            await pg.click('[data-tab="log"]'); await pg.click('[data-act="plan-open"]'); await pg.click('[data-act="plan-edit"]'); await pg.click('[data-act="tpl-open"]'); await pg.wait_for_timeout(300)
             await pg.screenshot(path=os.path.join(SH, 'S-templates.png'))
             await pg.click('.sheet [data-act="tpl-apply"][data-v="ppl"]'); await pg.wait_for_timeout(400)
             st = await pg.evaluate(LS); ini = await pg.locator('.avatar').all_inner_texts(); ok(ini == ['PU', 'PL', 'LE'], 'Push and Pull are told apart: %s' % ini)
@@ -106,7 +106,7 @@ async def main():
                 st0 = seed(); st0['settings'] = {'setupDone': True, 'rir': True}; c, pg = await page(b, st0, errs, scheme)
                 async def shot(n): await pg.screenshot(path=os.path.join(SH, pre + n + '.png'))
                 # ================= reps left in the tank =================
-                await pg.click('[data-act="start"][data-key="lowerA"]'); await pg.wait_for_timeout(400)
+                await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
                 items = await pg.evaluate(LS + ".draft.items.map(i=>({u:i.u,ex:i.ex,sets:i.sets,lo:i.lo,hi:i.hi}))"); u0 = items[0]['u']
                 ok(await pg.locator('.rir').count() == 0, 'no question before a set is done')
                 await pg.click('[data-act="tick"][data-u="%s"][data-i="0"]' % u0); await pg.wait_for_timeout(200)
@@ -157,13 +157,13 @@ async def main():
                 ok([x.get('rir') for x in sess['entries'][0]['sets']] == [3] * items[0]['sets'], 'reps left are saved with each set')
                 await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)
                 await pg.click('[data-tab="exercises"]'); await pg.wait_for_timeout(300); await pg.click('.hcard .hc-head >> nth=0'); await pg.wait_for_timeout(150); ok('Reps left in the tank: 3+, 3+, 3+' in await pg.locator('.hcard.open').inner_text(), 'and shown with the workout in History')
-                await pg.click('[data-tab="log"]'); await pg.click('[data-act="start"][data-key="lowerA"]'); await pg.wait_for_timeout(400); u = await pg.evaluate(LS + ".draft.items[0].u")
+                await pg.click('[data-tab="log"]'); await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400); u = await pg.evaluate(LS + ".draft.items[0].u")
                 got = [float(await pg.get_attribute('#w-%s-0' % u, 'placeholder')), int(await pg.get_attribute('#r-%s-1' % u, 'placeholder'))]; hint = await pg.locator('#x-%s .last-hint' % u).last.inner_text()
                 top = all(s['r'] >= items[0]['hi'] for s in prev[:items[0]['sets']])
                 ok(got[0] == prev[0]['w'] + 2.5 and ('3 or more reps left' in hint or top), 'three or more left on every set raises the next target by 2.5 kg: %s' % hint)
                 await pg.click('[data-act="discard"]'); await pg.wait_for_timeout(300)
                 # ================= countdown =================
-                await pg.click('[data-act="start"][data-key="day5"]'); await pg.wait_for_timeout(400)
+                await pg.click('[data-act="pre"][data-key="day5"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
                 its = await pg.evaluate(LS + ".draft.items.map(i=>({u:i.u,ex:i.ex}))"); sp = [x for x in its if x['ex'] == 'side-plank'][0]['u']; ca = [x for x in its if x['ex'] == 'zone-2-cardio'][0]['u']
                 ok(await pg.locator('#x-%s [data-act="timer"]' % sp).count() == 2 and await pg.locator('#x-%s [data-act="timer"]' % ca).count() == 1 and await pg.locator('#x-%s [data-act="timer"]' % its[1]['u']).count() == 0, 'holds and cardio get a countdown button, rep exercises do not')
                 await pg.fill('#r-%s-0' % sp, '2'); await pg.click('#x-%s [data-act="timer"][data-i="0"]' % sp); await pg.wait_for_timeout(600)

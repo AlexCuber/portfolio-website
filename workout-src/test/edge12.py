@@ -34,7 +34,7 @@ async def main():
             await pg.screenshot(path=os.path.join(SH, 'E-progress-demo.png'), full_page=True)
             await pg.click('[data-act="prog"][data-v="body"]'); await pg.wait_for_timeout(600)
             ok(await pg.locator('.goal-ln').count() == 0, 'new log: no goal card without a goal')
-            await pg.click('[data-tab="log"]'); await pg.click('[data-act="start"][data-key="upperA"]'); await pg.wait_for_timeout(400)
+            await pg.click('[data-tab="log"]'); await pg.click('[data-act="pre"][data-key="upperA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
             ok(await pg.locator('.last-row').count() == len(PLAN['sessions']['upperA']['exercises']) and await pg.locator('text=Target today').count() == 0, 'first workout: no targets, the first-time hint stays')
             ok(await pg.locator('.note:has-text("grey numbers")').count() == 0, 'first workout: no line about grey targets')
             u = await pg.evaluate(LS + ".draft.items[0].u")
@@ -44,7 +44,7 @@ async def main():
             ok('compared with last time' not in t and 'workout complete' in t, 'first workout: the summary has nothing to compare with and says nothing about it')
             await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)
             # second go at the same session: the target comes from the one set done
-            await pg.click('[data-act="start"][data-key="upperA"]'); await pg.wait_for_timeout(400)
+            await pg.click('[data-act="pre"][data-key="upperA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
             u = await pg.evaluate(LS + ".draft.items[0].u")
             ph = [await pg.get_attribute('#w-%s-%d' % (u, i), 'placeholder') + 'x' + await pg.get_attribute('#r-%s-%d' % (u, i), 'placeholder') for i in range(3)]
             ok(ph == ['20x9', '20x8', '20x8'], 'second workout after one logged set: the target fills every planned set (%s)' % ph)
@@ -88,7 +88,7 @@ async def main():
             await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)
             # a top-of-range session leads to more weight next time
             hi = PLAN['sessions']['lowerA']['exercises'][0]
-            await pg.click('[data-act="start"][data-key="lowerA"]'); await pg.wait_for_timeout(400)
+            await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
             it = await pg.evaluate(LS + ".draft.items[0]"); u = it['u']
             for i in range(it['sets']): await pg.fill('#w-%s-%d' % (u, i), '100'); await pg.fill('#r-%s-%d' % (u, i), str(it['hi'])); await pg.click('[data-act="tick"][data-u="%s"][data-i="%d"]' % (u, i)); await pg.wait_for_timeout(60)
             await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await pg.click('#wbar-fin'); await pg.wait_for_timeout(700)
@@ -96,7 +96,7 @@ async def main():
             await pg.screenshot(path=os.path.join(SH, 'E-summary-up.png'))
             await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)
             await pg.evaluate("(()=>{const s=%s; s.settings.planOrder=null; localStorage.setItem('workout-log-v1', JSON.stringify(s))})()" % LS)
-            await pg.click('[data-act="start"][data-key="lowerA"]'); await pg.wait_for_timeout(400)
+            await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
             u = await pg.evaluate(LS + ".draft.items[0].u"); card = pg.locator('#x-' + u)
             ok(await card.locator('#w-%s-0' % u).get_attribute('placeholder') == '102.5' and await card.locator('#r-%s-0' % u).get_attribute('placeholder') == str(it['lo']), 'the next workout starts that exercise at 102.5 kg for %d reps' % it['lo'])
             ok('goes up by 2.5 kg' in await card.locator('.last-hint').last.inner_text(), 'and says why')

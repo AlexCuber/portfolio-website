@@ -40,14 +40,14 @@ try:
 
         # ---- settings: four groups, two sentences, the backup's state in the heading
         c, pg = page(s, backup={'at': now - 12 * DAY, 'n': n - 6, 'later': 0}); js(pg, '[data-act="settings"]')
-        ok(pg.locator('#sheet .set-g h3').all_inner_texts() == ['Look', 'Training', 'During a workout', 'Your data'] or [t.lower() for t in pg.locator('#sheet .set-g h3').all_inner_texts()] == ['look', 'training', 'during a workout', 'your data'], 'settings has four groups: %s' % pg.locator('#sheet .set-g h3').all_inner_texts())
+        ok(pg.locator('#sheet .set-g h3').all_inner_texts() == ['Look', 'Training', 'Reminders', 'During a workout', 'Your data'] or [t.lower() for t in pg.locator('#sheet .set-g h3').all_inner_texts()] == ['look', 'training', 'reminders', 'during a workout', 'your data'], 'settings has five groups: %s' % pg.locator('#sheet .set-g h3').all_inner_texts())
         order = pg.evaluate("[].map.call(document.querySelectorAll('#sheet .set-g h3, #sheet .setting > div:first-child > b'), function (e) { return e.textContent; })")
-        ok([o.lower() for o in order] == ['look', 'appearance', 'theme', 'training', 'units', 'sessions per week', 'count runs, rides and swims', 'count body weight in pull-ups and dips', 'training block', 'during a workout', 'start the rest timer', 'sound when rest ends', 'keep the screen on', 'ask for reps left in the tank', 'your data'], 'each setting is in its group: %s' % order)
+        ok([o.lower() for o in order] == ['look', 'appearance', 'theme', 'training', 'units', 'sessions per week', 'count runs, rides and swims', 'count body weight in pull-ups and dips', 'training block', 'reminders', 'creatine', 'protein', 'during a workout', 'start the rest timer', 'sound when rest ends', 'keep the screen on', 'ask for reps left in the tank', 'your data'], 'each setting is in its group: %s' % order)
         subs = pg.locator('#sheet .setting small').all_inner_texts()
         ok(len([t for t in subs if t.strip()]) == 3 and any('silent' in t for t in subs) and any('weekly goal' in t for t in subs), 'only the two sentences that prevent a mistake are left, plus the safety-net line: %s' % subs)
         st = pg.locator('#sheet .bk-st'); ok(st.inner_text() == 'Last backup 12 days ago' and 'late' in st.get_attribute('class'), 'the heading says "Last backup 12 days ago", in orange when one is due: %s' % st.inner_text())
         ok(pg.locator('#set-goalw').count() == 0 and pg.locator('#set-goalr').count() == 0, 'goal weight and pace are no longer in settings')
-        hh = pg.evaluate("document.querySelector('#sheet').scrollHeight"); ok(hh < 1570, 'settings is shorter (%d px, was about 1,570)' % hh)
+        hh = pg.evaluate("document.querySelector('#sheet').scrollHeight"); ok(hh < 1740, 'settings stays short with the Reminders group (%d px)' % hh)
         sm = small(pg, 'sheet'); ok(not sm, 'every control in settings takes a tap over 44 px: %s' % sm[:8])
         pg.screenshot(path=os.path.join(SH, 'S8-settings.png')); c.close()
         c, pg = page(s, backup={'at': now - 2 * DAY, 'n': n, 'later': 0}); js(pg, '[data-act="settings"]'); st = pg.locator('#sheet .bk-st')
@@ -86,12 +86,13 @@ try:
         for v in ('overview', 'lifts', 'endur'):
             js(pg, '[data-act="prog"][data-v="%s"]' % v); sm = small(pg, 'view'); ok(not sm, 'Progress, %s has 44 px targets: %s' % (v, sm[:8]))
         js(pg, '[data-tab="log"]'); sm = small(pg, 'view'); ok(not sm, 'Train has 44 px targets: %s' % sm[:8])
-        js(pg, '[data-act="plan-edit"]'); sm = small(pg, 'view'); ok(not sm, 'Train, plan in Edit has 44 px targets: %s' % sm[:8])
+        js(pg, '[data-act="plan-open"]'); sm = small(pg, 'view'); ok(not sm, 'the plan page has 44 px targets: %s' % sm[:8])
+        js(pg, '[data-act="plan-edit"]'); sm = small(pg, 'view'); ok(not sm, 'the plan page in Reorder has 44 px targets: %s' % sm[:8])
         c.close()
 
         # ---- the finish summary: records first; the list folded when nothing went down
         def finish(pg, reps):
-            js(pg, '[data-act="start"][data-key="upperA"]')
+            js(pg, '[data-act="pre"][data-key="upperA"]'); js(pg, '#wbar-fin')
             n = pg.evaluate(LS + ".draft.items.length")
             for i in range(n):
                 u = pg.evaluate(LS + ".draft.items[%d].u" % i); e = pg.evaluate(LS + ".draft.items[%d].ex" % i)

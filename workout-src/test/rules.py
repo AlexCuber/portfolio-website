@@ -29,7 +29,7 @@ try:
         LR = 'cable-lateral-raise'
         def log_set(pg, ex, w, r):
             """start Upper A, open the exercise, type one set, tick it; returns the message shown"""
-            js(pg, '[data-act="start"][data-key="upperA"]'); u = pg.evaluate(LS + ".draft.items.filter(function (x) { return x.ex === '%s'; })[0].u" % ex)
+            js(pg, '[data-act="pre"][data-key="upperA"]'); js(pg, '#wbar-fin'); u = pg.evaluate(LS + ".draft.items.filter(function (x) { return x.ex === '%s'; })[0].u" % ex)
             if pg.locator('button#x-%s' % u).count(): js(pg, 'button#x-%s' % u)
             f = pg.locator('#x-%s .set:not(.warm) .field input' % u); f.nth(0).fill(str(w)); f.nth(1).fill(str(r)); pg.wait_for_timeout(200)
             js(pg, '#x-%s [data-act="tick"][data-i="0"]' % u); pg.wait_for_timeout(300)

@@ -21,7 +21,7 @@ try:
             pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(600)
             later = pg.locator('button:has-text("Later")')
             if later.count(): later.first.click(); pg.wait_for_timeout(200)
-            pg.click('.btn.start'); pg.wait_for_timeout(500)
+            pg.click('.btn.start'); pg.click('#wbar-fin'); pg.wait_for_timeout(500)
             info = lambda: pg.evaluate("(() => { const t = document.querySelector('.wp-track'), f = document.querySelector('.wp-fill'); return { n: document.querySelectorAll('#wbar-prog *').length, h: t.getBoundingClientRect().height, tw: t.getBoundingClientRect().width, fw: f.getBoundingClientRect().width, cls: f.className, anim: getComputedStyle(f).animationName, bg: getComputedStyle(f).backgroundImage }; })()")
             i0 = info()
             ok(i0['n'] == 2 and i0['h'] <= 6 and i0['fw'] == 0, '%s: one thin track with one fill, empty at the start: %s' % (scheme, {k: i0[k] for k in ('n', 'h', 'fw')}))

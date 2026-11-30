@@ -19,7 +19,7 @@ async def main():
                 await c.add_init_script("if(!localStorage.getItem('workout-log-v1')) " + SEED)
                 pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
                 await pg.goto('http://127.0.0.1:%d/index.html' % PORT); await pg.wait_for_timeout(500)
-                await pg.click('[data-act="start"][data-key="lowerA"]'); await pg.wait_for_timeout(300)
+                await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(300)
                 u = await pg.evaluate("JSON.parse(localStorage.getItem('workout-log-v1')).draft.items[0].u")
                 await pg.fill('#w-%s-0' % u, '60'); await pg.fill('#r-%s-0' % u, '8'); await pg.click('[data-act="tick"][data-u="%s"][data-i="0"]' % u); await pg.wait_for_timeout(300)
                 btn = [x.strip() for x in await pg.locator('#rest button').all_inner_texts()]
@@ -36,7 +36,7 @@ async def main():
                 ok(await pg.locator('#rest').is_hidden() and n == (t2 + 29) // 30, 'minus with under 30 seconds left ends the rest (%d taps from %s s)' % (n, t2))
                 await pg.click('[data-act="discard"]'); await pg.wait_for_timeout(300)
                 # holds and cardio
-                await pg.click('[data-act="start"][data-key="day5"]'); await pg.wait_for_timeout(300)
+                await pg.click('[data-act="pre"][data-key="day5"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(300)
                 its = await pg.evaluate("JSON.parse(localStorage.getItem('workout-log-v1')).draft.items.map(i=>({u:i.u,ex:i.ex}))"); sp = [x for x in its if x['ex'] == 'side-plank'][0]['u']; ca = [x for x in its if x['ex'] == 'zone-2-cardio'][0]['u']
                 await pg.click('#x-%s [data-act="timer"][data-i="0"]' % ca); await pg.wait_for_timeout(300)
                 btn = [x.strip() for x in await pg.locator('#rest button').all_inner_texts()]; ok(btn == ['−', '+', 'Stop'] and await pg.locator('#rest-by').inner_text() == '1 min', 'cardio: minus and plus work in minutes')

@@ -20,7 +20,7 @@ try:
             pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(600)
             if key:
-                pg.evaluate("document.querySelector('[data-act=\"start\"][data-key=\"%s\"]').click()" % key); pg.wait_for_timeout(500)
+                pg.evaluate("document.querySelector('[data-act=\"pre\"][data-key=\"%s\"]').click(); document.querySelector('#wbar-fin').click()" % key); pg.wait_for_timeout(500)
             return c, pg
         draft = lambda pg: pg.evaluate(LS + '.draft')
         tick = lambda pg, u, i: (pg.click('[data-act="tick"][data-u="%s"][data-i="%d"]' % (u, i)), pg.wait_for_timeout(260))
@@ -109,7 +109,7 @@ try:
         ok(pg.locator('p.note').count() == 1 and pg.locator('.exc.cur .unit-hint').count() == 1, 'a log with two workouts shows the tip about grey numbers and the body-weight hint')
         tick(pg, u, 0); ok(pg.locator('p.note').count() == 0, 'the grey-numbers tip goes at the first tick')
         pg.evaluate("document.querySelector('[data-act=\"discard\"]').click()"); pg.wait_for_timeout(400)
-        pg.evaluate("document.querySelector('[data-act=\"start\"][data-key=\"upperB\"]').click()"); pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelector('[data-act=\"pre\"][data-key=\"upperB\"]').click(); document.querySelector('#wbar-fin').click()"); pg.wait_for_timeout(500)
         ok(pg.locator('p.note').count() == 0, 'and does not come back in the next workout')
         c.close()
 

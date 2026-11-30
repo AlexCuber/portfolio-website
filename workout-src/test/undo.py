@@ -31,7 +31,7 @@ try:
         items = lambda pg: pg.evaluate(LS + ".draft.items.map(function (x) { return [x.ex, x.rows.map(function (r) { return [r.w, r.r, !!r.d]; })]; })")
 
         # ---- a set
-        c, pg = page(state()); js(pg, '[data-act="start"][data-key="upperA"]')
+        c, pg = page(state()); js(pg, '[data-act="pre"][data-key="upperA"]'); js(pg, '#wbar-fin')
         f = pg.locator('.exc.cur .field input'); f.nth(0).fill('60'); f.nth(1).fill('8'); f.nth(2).fill('62.5'); f.nth(3).fill('7'); pg.wait_for_timeout(300)
         before = items(pg); u = pg.evaluate(LS + ".draft.items[0].u")
         js(pg, '.exc.cur [data-act="ex-menu"]'); js(pg, '[data-act="del-set"]'); js(pg, '.exc.cur .tick.del[data-i="1"]')
@@ -64,7 +64,7 @@ try:
         js(pg, '[data-act="bin-restore"]'); ok(items(pg) == before and pg.locator('.exc.cur').count() == 1, 'Restore reopens the discarded workout')
         js(pg, '[data-act="discard"]'); c.close()
         # nothing ticked: no bin entry
-        c, pg = page(state()); js(pg, '[data-act="start"][data-key="upperA"]'); js(pg, '[data-act="discard"]')
+        c, pg = page(state()); js(pg, '[data-act="pre"][data-key="upperA"]'); js(pg, '#wbar-fin'); js(pg, '[data-act="discard"]')
         ok(not pg.evaluate(LS + ".bin") and 'Undo' in toast(pg), 'a workout with nothing ticked is not kept in the bin, but can still be undone'); c.close()
 
         # ---- deleting a saved workout
@@ -111,7 +111,7 @@ try:
         t = pg.locator('#view').inner_text(); ok('Use the copy from' in t and ('%d workouts' % n) in t, 'when the log cannot be opened, the screen offers the weekly copy')
         pg.screenshot(path=os.path.join(SH, 'UN-lost.png'))
         js(pg, '[data-act="copy-restore"]'); pg.wait_for_timeout(300)
-        ok(len(pg.evaluate(LS + ".sessions")) == n and pg.evaluate("localStorage.getItem('hitit-rescue-v1')") == '{"sessions": {"a": ' and pg.locator('[data-act="start"]').count() > 0, 'one tap brings the log back from the copy; the unreadable text is kept aside')
+        ok(len(pg.evaluate(LS + ".sessions")) == n and pg.evaluate("localStorage.getItem('hitit-rescue-v1')") == '{"sessions": {"a": ' and pg.locator('[data-act="pre"]').count() > 0, 'one tap brings the log back from the copy; the unreadable text is kept aside')
         c.close()
         c, pg = page(None, raw='{"sessions": {"a": '); ok(pg.evaluate(CP) is None and 'Use the copy' not in pg.locator('#view').inner_text(), 'an unreadable log never makes a copy'); c.close()
         ok(not errs, 'no script errors: %s' % errs[:2])

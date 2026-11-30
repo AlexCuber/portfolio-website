@@ -9,7 +9,7 @@ async def fresh(b, patch_js=None):
     await c.add_init_script("if(!localStorage.getItem('workout-log-v1')) localStorage.setItem('workout-log-v1', JSON.stringify({sessions:{},body:{},draft:null,draftAt:0,dirty:{},ui:{tab:'log'},settings:{setupDone:true}}))")
     pg = await c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto('http://127.0.0.1:%d/index.html' % PORT); await pg.wait_for_timeout(300)
-    await pg.click('[data-act="start"][data-key="upperA"]'); await pg.wait_for_timeout(250)
+    await pg.click('[data-act="pre"][data-key="upperA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(250)
     if patch_js:
         await pg.evaluate("(() => { const s = JSON.parse(localStorage.getItem('workout-log-v1')); const d = s.draft; %s; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % patch_js)
         await pg.reload(); await pg.wait_for_timeout(350)

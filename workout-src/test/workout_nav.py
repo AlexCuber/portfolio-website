@@ -27,7 +27,7 @@ async def main():
                 if await later.count(): await later.first.click(); await pg.wait_for_timeout(200)
                 ok(await tabs() and not await pg.is_visible('#wmini'), 'no workout: tabs shown, no workout bar at the bottom')
                 # ---- open workout
-                await pg.click('.btn.start'); await pg.wait_for_timeout(500)
+                await pg.click('.btn.start'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(500)
                 ok(not await tabs() and await pg.is_visible('#wbar [data-act="wmin"]') and not await pg.is_visible('#wmini') and not await pg.is_visible('#bar'), 'workout open: tabs hidden, a minimise button in the top bar')
                 bg = await pg.evaluate("getComputedStyle(document.getElementById('wbar')).backgroundImage + getComputedStyle(document.getElementById('wbar')).color")
                 ok('gradient' not in bg and (await pg.evaluate("getComputedStyle(document.getElementById('wbar')).color")) == (await pg.evaluate("getComputedStyle(document.body).color")), 'the top bar takes the page colours, not a dark block')
@@ -50,7 +50,7 @@ async def main():
                 pos = await pg.evaluate("(() => { const m = document.getElementById('wmini').getBoundingClientRect(), t = document.querySelector('.tabs-in').getBoundingClientRect(); return [Math.round(t.top - m.bottom), Math.round(m.left), Math.round(innerWidth - m.right)] })()")
                 ok(0 <= pos[0] <= 24 and pos[1] >= 8 and pos[2] >= 8, 'it sits just above the tabs: %s' % pos); await fits('minimised')
                 await pg.screenshot(path=os.path.join(SH, 'N-%s%d-mini.png' % (scheme[0], w)))
-                await pg.locator('[data-act="start"][data-key]').first.click(); await pg.wait_for_timeout(300)
+                await pg.locator('[data-act="pre"][data-key]').first.click(); await pg.wait_for_timeout(300)
                 ok('in progress first' in (await pg.locator('#toast').inner_text()).lower() and (await pg.evaluate(LS + ".draft.id")) == d['id'], 'starting another session is refused with a message')
                 await pg.click('[data-tab="progress"]'); await pg.wait_for_timeout(700); ok(await pg.is_visible('#wmini') and await tabs(), 'the bar follows you to Progress')
                 await pg.reload(); await pg.wait_for_timeout(700); ok(await pg.is_visible('#wmini') and await pg.evaluate(LS + ".ui.tab") == 'progress', 'and it is still minimised after a reload')

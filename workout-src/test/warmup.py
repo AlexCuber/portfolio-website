@@ -20,7 +20,7 @@ async def main():
                 await c.add_init_script("if(!localStorage.getItem('workout-log-v1')) localStorage.setItem('workout-log-v1', %s)" % json.dumps(json.dumps(st)))
                 pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
                 await pg.goto('http://127.0.0.1:%d/index.html' % PORT); await pg.wait_for_timeout(600)
-                await pg.locator('[data-act="start"][data-key="upperA"]').first.click(); await pg.wait_for_timeout(500)
+                await pg.locator('[data-act="pre"][data-key="upperA"]').first.click(); await pg.click('#wbar-fin'); await pg.wait_for_timeout(500)
                 d = await pg.evaluate(LS + ".draft"); it = d['items'][0]; u = it['u']; sub0 = await pg.inner_text('#wbar-sub')
                 ph0 = await pg.get_attribute('#w-%s-0' % u, 'placeholder')
                 wbtn = pg.locator('#x-%s [data-act="warm-one"]' % u); steps = 3
