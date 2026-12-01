@@ -37,13 +37,15 @@
     var v = roundTo(want, st.v); if (v >= w - 0.01) v = r2(w - st.v);
     return Math.max(0, v);
   }
-  /* Which of a session's sets were the working sets. The working weight is the heaviest one that was done for at least the
-     bottom of the rep range; sets within 5 % of it are working sets, lighter ones were a ramp up or a back-off set. */
+  /* The working weight of an entry: the heaviest weight that was done for at least the bottom of the rep range. Every set
+     in `sets` is a working set. From 25 to 30 Nov 2026 sets more than 5 % lighter were left out of the target as warm-up;
+     Oleksandr asked for that to stop ("I will mark myself when an exercise is a warm up"): a warm-up is only a set marked
+     W, which is saved in `warm` and never in `sets`. `light` is kept for the callers and is always empty. */
   function workSplit(e, it, sets) {
     var loaded = e.log === 'wr' || (e.log === 'bw' && sets.some(function (s) { return s.w > 0; }));
     if (!loaded) return { W: 0, work: sets.slice(), light: [], loaded: false };
     var ok = sets.filter(function (s) { return s.r >= (it.lo || 1); }), W = Math.max.apply(null, (ok.length ? ok : sets).map(function (s) { return s.w || 0; }));
-    return { W: W, loaded: true, work: sets.filter(function (s) { return (s.w || 0) >= W * 0.95 - 1e-9; }), light: sets.filter(function (s) { return (s.w || 0) < W * 0.95 - 1e-9; }) };
+    return { W: W, loaded: true, work: sets.slice(), light: [] };
   }
   function repSum(sets, n) { return sets.slice(0, n).reduce(function (a, s) { return a + s.r; }, 0); }
   /* Today's target, by double progression at the working weight: add a rep until every planned set is at the top of
@@ -56,8 +58,6 @@
     if (last && last.easy && hist) { var norm = hist.filter(function (x) { return !x.easy && x.key === last.key; }); if (norm.length) last = norm[norm.length - 1]; }
     if (hist) hist = hist.filter(function (x) { return !x.easy; });
     var d0 = state.draft, t = d0 && d0.easy && !d0.editing && last && last.sets && e.log !== 'cardio' && it.hi ? easyTarget(it, e, last) : targetCore(it, e, last, hist);
-    /* for the "last time" column: the working sets the target is built on, and the lighter sets that were left out */
-    if (t.sets && last && last.sets && e.log !== 'cardio' && it.hi) { var sp = workSplit(e, it, last.sets); if (sp.light.length) { t.shown = sp.work; t.light = sp.light; } }
     return t;
   }
   /* the easy week: the working weight and last time's reps, for the sets the week has. Nothing goes up. */
@@ -72,18 +72,21 @@
     var prev = last.sets, i, k = -1, exId = it.ex;
     if (e.log === 'cardio' || !it.hi) { var cs = []; for (i = 0; i < (e.log === 'cardio' ? 1 : Math.max(it.sets || 1, prev.length)); i++) { var p0 = prev[i] || prev[prev.length - 1]; cs.push({ w: p0.w || 0, r: p0.r, dist: p0.dist }); } return { sets: cs, text: h.t, short: h.s, up: false }; }
     var sp = workSplit(e, it, prev), W = sp.W, loaded = sp.loaded, nSets = it.sets || 1, unit = e.log === 'time' ? ' s' : ' reps';
-    /* n sets from the working sets of an entry: its own, then more at the working weight and the bottom of the range */
-    function build(split, w) {
-      var out = split.work.map(function (s) { return { w: w != null ? w : Math.min(s.w || 0, split.W), r: s.r }; }), n = split.light.length ? Math.max(nSets, out.length) : Math.max(nSets, split.work.length);
-      while (out.length < n) out.push(split.light.length || !out.length ? { w: w != null ? w : split.W, r: it.lo } : { w: out[out.length - 1].w, r: out[out.length - 1].r });
+    /* n sets from an entry: every set it has, each at its own weight (a set heavier than the working weight comes down to
+       it), then copies of the last one. `move` gives a set's new weight when the day goes heavier or lighter. */
+    function build(split, move) {
+      var out = split.work.map(function (s) { return { w: move ? move(s.w || 0) : Math.min(s.w || 0, split.W), r: s.r }; }), n = Math.max(nSets, out.length);
+      while (out.length < n) out.push(out.length ? { w: out[out.length - 1].w, r: out[out.length - 1].r } : { w: move ? move(split.W) : split.W, r: it.lo });
       return out;
     }
+    /* a set that was lighter than the working weight keeps its distance: it moves by its own step, not to the new working weight */
+    function mover(wNew, own) { return function (sw) { return W > 0 && sw <= 0 ? 0 : W > 0 && sw < W * 0.95 - 1e-9 ? own(sw) : wNew; }; }
     var sets = build(sp), kg = ' ' + UW();
     if (hist && hist.length && (e.log === 'wr' || e.log === 'bw')) {
       var newest = hist[hist.length - 1], days = Math.round((toDate(today()) - toDate(newest.date)) / 864e5), wks = Math.floor(days / 7);
       /* C3: a break. Two weeks or more: repeat last time. Four or more: about a tenth lighter. */
       if (days >= 28 && loaded && W > 0) {
-        var wl = lighterWeight(e, exId, W, 0.9), ls = build(sp, wl);
+        var wl = lighterWeight(e, exId, W, 0.9), ls = build(sp, mover(wl, function (sw) { return lighterWeight(e, exId, sw, 0.9); }));
         return { sets: ls, text: 'It has been ' + wks + ' weeks since you did this, so today is ' + fmt(wl) + kg + ', about a tenth lighter, for the same reps.', short: wks + ' weeks off · ' + fmt(wl) + kg + ' today', up: false, back: true };
       }
       if (days >= 14) return { sets: sets, text: 'It has been ' + wks + ' weeks since you did this, so today repeats last time.', short: wks + ' weeks off · repeat last time', up: false, back: true };
@@ -92,7 +95,7 @@
       /* C2: the last two sessions at this weight both had a set under the range. Go lighter. */
       var two = near.slice(-2);
       if (loaded && W > 0 && two.length === 2 && two[1].x.sets === prev && two.every(function (o) { return o.s.work.slice(0, nSets).some(function (s) { return s.r < it.lo; }); })) {
-        var wd = lighterWeight(e, exId, W, 0.925), rr = Math.min(it.hi, it.lo + 2), ds = []; for (i = 0; i < nSets; i++) ds.push({ w: wd, r: rr });
+        var wd = lighterWeight(e, exId, W, 0.925), rr = Math.min(it.hi, it.lo + 2), ds = []; for (i = 0; i < nSets; i++) ds.push({ w: prev[i] && prev[i].w > 0 ? Math.min(wd, prev[i].w) : wd, r: rr });
         return { sets: ds, text: 'Two sessions in a row had a set under ' + it.lo + ' reps at ' + fmt(W) + kg + ', so today is ' + fmt(wd) + kg + ' for sets of ' + rr + '.', short: fmt(wd) + kg + ' today · two sessions under ' + it.lo + ' reps', up: false, back: true };
       }
       /* C1: one bad day does not become the baseline. Build on the best of the last three sessions at this weight. */
@@ -106,18 +109,17 @@
     var planned = prev.slice(0, nSets), top = planned.length >= nSets && planned.every(function (s) { return s.r >= it.hi; });
     var easy = !top && loaded && planned.length >= nSets && planned.every(function (s) { return s.rir != null && s.rir >= 3; });
     if (easy || (top && loaded)) {
-      var wn = nextWeight(e, exId, W), st = r2(wn - W), us = build(sp, wn).slice(0, Math.max(nSets, sp.light.length ? 0 : prev.length));
+      var wn = nextWeight(e, exId, W), st = r2(wn - W), us = build(sp, mover(wn, function (sw) { return nextWeight(e, exId, sw); })).slice(0, Math.max(nSets, prev.length));
       if (easy) return { sets: us, text: 'You had 3 or more reps left on every set last time, so the weight goes up by ' + fmt(st) + kg + '. Same reps.', short: '+' + fmt(st) + kg + ' today · same reps', up: true, step: st, easy: true };
       us.forEach(function (s) { s.r = it.lo; });
       return { sets: us, text: 'Every set reached ' + it.hi + ' last time, so the weight goes up by ' + fmt(st) + kg + ' and the reps start again at ' + it.lo + '.', short: '+' + fmt(st) + kg + ' today · reps restart at ' + it.lo, up: true, step: st };
     }
     if (top) return { sets: sets, text: h.t, short: h.s, up: true };
-    var pad = sp.light.length && sp.work.length < sets.length, all = pad ? ' · ' + sets.length + ' sets at ' + fmt(W) + kg : '', allT = pad ? ' All ' + sets.length + ' sets at your working weight, ' + fmt(W) + kg + '.' : '';
     for (i = 0; i < Math.min(sp.work.length, nSets); i++) if (sets[i].r < it.hi) { k = i; break; }
-    if (k < 0) return { sets: sets, text: 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + '. Get all ' + nSets + ' sets to ' + it.hi + unit + '.' + allT, short: pad ? fmt(W) + kg + ' for all ' + sets.length + ' sets' : 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + ' · all ' + nSets + ' sets to ' + it.hi, up: false };
+    if (k < 0) return { sets: sets, text: 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + '. Get all ' + nSets + ' sets to ' + it.hi + unit + '.', short: 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + ' · all ' + nSets + ' sets to ' + it.hi, up: false };
     if (e.log === 'time') { sets[k].r = Math.min(it.hi, sets[k].r + 5); return { sets: sets, text: 'Hold set ' + (k + 1) + ' a little longer than last time.', short: 'Hold set ' + (k + 1) + ' a little longer', up: false }; }
     sets[k].r = sets[k].r + 1;
-    return { sets: sets, text: (loaded ? 'Same weight. ' : '') + 'One more rep on set ' + (k + 1) + ' than last time.' + allT, short: all ? 'One more rep on set ' + (k + 1) + all : (loaded ? 'Same weight · one' : 'One') + ' more rep on set ' + (k + 1), up: false };
+    return { sets: sets, text: (loaded ? 'Same weight. ' : '') + 'One more rep on set ' + (k + 1) + ' than last time.', short: (loaded ? 'Same weight · one' : 'One') + ' more rep on set ' + (k + 1), up: false };
   }
   /* how one exercise went against the last time: { st: up | same | down, label } */
   function entryDelta(e, a, b) {

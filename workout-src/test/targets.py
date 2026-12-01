@@ -45,20 +45,20 @@ try:
             ('lat-pulldown', [(40, 12), (70, 12), (70, 12), (70, 12)]),          # a gap too big to be a step
             ('cable-lateral-raise', [(5, 12), (5, 11), (5, 12)]),                # straight sets
         ])))
-        r = check(pg, 'incline-dumbbell-press', '26 × 9, 26 × 6, 26 × 6', 'One more rep on set 1 · 3 sets at 26 kg', 'a lighter first set is left out and all sets are at the working weight')
-        ok(r['last'] == ['26 × 8', '26 × 6', ''] and '24 kg × 11' in r['note'] and 'warm-up' in r['note'], '   the Last column shows the working sets and a line names the lighter one: %s | %s' % (r['last'], r['note']))
-        check(pg, 'chest-supported-row', '22 × 8, 22 × 8, 22 × 8', '+2 kg today · reps restart at 8', 'every set at the top: up from the working weight by the 2 kg step seen in the log')
-        check(pg, 'pec-deck', '73 × 10, 73 × 10, 73 × 10', '+7 kg today', 'a machine logged at 59 and 66 goes up by 7')
-        r = check(pg, 'lat-pulldown', '72.5 × 8, 72.5 × 8, 72.5 × 8', '+2.5 kg today', 'a 30 kg gap is not taken for a step; the usual 2.5 is used, and the warm-up set gives no fourth row')
+        r = check(pg, 'incline-dumbbell-press', '24 × 11, 26 × 9, 26 × 6', 'Same weight · one more rep on set 2', 'a lighter first set stays a set at its own weight; the rep goes on the first set under the top')
+        ok(r['last'] == ['24 × 11', '26 × 8', '26 × 6'] and 'warm-up' not in r['note'].lower() and 'lighter' not in r['note'].lower(), '   the Last column shows all three sets and nothing is called a warm-up: %s | %s' % (r['last'], r['note']))
+        check(pg, 'chest-supported-row', '20 × 8, 20 × 8, 22 × 8', '+2 kg today · reps restart at 8', 'every set at the top: each set goes up by the 2 kg step seen in the log and keeps its place')
+        check(pg, 'pec-deck', '66 × 10, 73 × 10, 73 × 10', '+7 kg today', 'a machine logged at 59 and 66 goes up by 7, the lighter set too')
+        r = check(pg, 'lat-pulldown', '42.5 × 8, 72.5 × 8, 72.5 × 8, 72.5 × 8', '+2.5 kg today', 'a 30 kg gap is not taken for a step; the 40 kg set was not marked as a warm-up, so it stays a set')
         check(pg, 'cable-lateral-raise', '5 × 13, 5 × 11, 5 × 12', 'Same weight · one more rep on set 1', 'straight sets work as before')
         # the step set by hand
         u = card(pg, 'lat-pulldown')['u']; pg.locator('#x-%s [data-act="ex-menu"]' % u).tap(); pg.wait_for_timeout(250); pg.locator('#sheet [data-act="step-open"]').tap(); pg.wait_for_timeout(300)
         ok('the usual step' in pg.locator('#sheet').inner_text() and pg.locator('#step-in').get_attribute('placeholder') == '2.5', 'Weight step in the menu says where the step comes from')
         pg.fill('#step-in', '5'); pg.locator('[data-act="step-save"]').tap(); pg.wait_for_timeout(400)
-        check(pg, 'lat-pulldown', '75 × 8, 75 × 8, 75 × 8', '+5 kg today', 'a step set by hand is used')
+        check(pg, 'lat-pulldown', '45 × 8, 75 × 8, 75 × 8, 75 × 8', '+5 kg today', 'a step set by hand is used')
         ok(pg.evaluate(LS + ".settings.steps['lat-pulldown']") == 5, '   and is kept in settings, so it is in backups')
         pg.locator('#x-%s [data-act="ex-menu"]' % u).tap(); pg.wait_for_timeout(250); pg.locator('#sheet [data-act="step-open"]').tap(); pg.wait_for_timeout(300); pg.locator('[data-act="step-clear"]').tap(); pg.wait_for_timeout(400)
-        check(pg, 'lat-pulldown', '72.5 × 8, 72.5 × 8, 72.5 × 8', '+2.5 kg today', '"Work it out from my log" removes it')
+        check(pg, 'lat-pulldown', '42.5 × 8, 72.5 × 8, 72.5 × 8, 72.5 × 8', '+2.5 kg today', '"Work it out from my log" removes it')
         pg.screenshot(path=os.path.join(SH, 'TG-working.png')); c.close()
 
         # ---- weeks that are not normal

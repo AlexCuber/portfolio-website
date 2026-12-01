@@ -28,7 +28,7 @@
 
   /* ================= state and storage ================= */
   var LS = 'workout-log-v1';
-  var PALETTES = [['', 'Default', '#008a9c, #2fb5a0 45%, #b6ff1a'], ['graphite', 'Graphite', '#111310, #5c6255 55%, #c5cabd'], ['violet', 'Violet', '#4a30c4, #8a72f8 55%, #5aa2ff'], ['lime', 'Lime', '#2f5204, #5f9612 50%, #b6ff1a'], ['blossom', 'Blossom', '#d6336c, #ff8ab8 50%, #b596ff']];
+  var PALETTES = [['', 'Default', '#008a9c, #2fb5a0 45%, #b6ff1a'], ['graphite', 'Graphite', '#111310, #5c6255 55%, #c5cabd'], ['violet', 'Violet', '#4a30c4, #8a72f8 55%, #5aa2ff'], ['lime', 'Lime', '#2f5204, #5f9612 50%, #b6ff1a'], ['blossom', 'Blossom', '#d6336c, #ff8ab8 50%, #b596ff'], ['rainbow', 'Rainbow', '#ff6b6b, #ffa94d 22%, #ffd43b 40%, #69db7c 58%, #4dabf7 78%, #b197fc']];
   var DEF_SET = { theme: 'auto', palette: '', sound: true, autoRest: true, awake: true, weeklyGoal: 4, goalWeight: null, goalRate: 0.25, unit: 'kg', rir: false, setupDone: false };
   var DEF_UI = { tab: 'log', ex: null, lib: 'all', prog: 'overview', measure: 'weight', musWin: 'week', lib3: 'history' };
   var state = { sessions: {}, body: {}, routines: {}, custom: {}, settings: Object.assign({}, DEF_SET), settingsAt: 0, draft: null, draftAt: 0, dirty: {}, ui: Object.assign({}, DEF_UI) };
@@ -558,12 +558,22 @@
      While no set is ticked, a session opened on an earlier day moves to today and its clock starts over.
      At the first set the clock also starts over if the session has been open for more than two hours.
      A date picked by hand (dateSet) is left alone. Returns true when the clock was restarted. */
+  /* Pause (30 Nov): `pauseAt` is when the pause that is on now began, `paused` the milliseconds of the pauses already over.
+     The clock and the saved length leave both out. Ticking a set or starting a countdown ends a pause. */
+  function elapsed(d, now) { return Math.max(0, ((d.pauseAt || now || Date.now()) - d.startedAt - (d.paused || 0)) / 1000); }
+  function pauseDraft(on) {
+    var d = state.draft; if (!d || d.editing || !!d.pauseAt === !!on) return false;
+    if (on) d.pauseAt = Date.now(); else { d.paused = (d.paused || 0) + Math.max(0, Date.now() - d.pauseAt); delete d.pauseAt; }
+    touchDraft(true); return true;
+  }
+  /* the clock starts over at t: pauses before it no longer count, and one that is on now begins there */
+  function restartClock(d, t) { d.startedAt = t; d.paused = 0; if (d.pauseAt) d.pauseAt = Math.max(t, Date.now()); }
   function freshenDraft(atSet) {
     var d = state.draft; if (!d || d.editing) return false;
     if (draftProgress().done > (atSet ? 1 : 0)) return false;
     var t = today(), changed = false, restarted = false;
     if (!d.dateSet && d.date !== t) { d.date = t; changed = true; }
-    if (iso(new Date(d.startedAt)) !== t || (atSet && Date.now() - d.startedAt > 2 * 3600000)) { d.startedAt = Date.now(); changed = true; restarted = true; }
+    if (iso(new Date(d.startedAt)) !== t || (atSet && Date.now() - d.startedAt > 2 * 3600000)) { restartClock(d, Date.now()); changed = true; restarted = true; }
     if (changed) touchDraft(true);
     return restarted;
   }
@@ -587,7 +597,7 @@
       if (!d.editing) { var rc = recordsOf(it.ex, sets, d.id), tags = recordTags(e, rc, sets); if (e.sport && paceRecord(e, sets, d.id)) { var so = sumSets(sets); tags.push('fastest pace yet, ' + paceText(e, so.dist, so.dmin)); recEx[it.ex] = 'Fastest pace'; } if (tags.length) { prs.push({ name: e.name, tags: tags, top: e.sport || e.log === 'cardio' ? '' : setsText(e, [bestSet(e, sets, 'e1rm')]) }); if (rc.w) recEx[it.ex] = 'Record weight'; else if (rc.b && e.sport) recEx[it.ex] = 'Longest yet'; else if (rc.b && e.log !== 'wr') recEx[it.ex] = 'Best yet'; } }
     });
     if (!entries.length) return;
-    var now = Date.now(), dur = d.editing ? d.dur : (function () { var x = (now - d.startedAt) / 1000; return x >= 60 && x <= 18000 ? Math.round(x) : null; })();
+    var now = Date.now(), dur = d.editing ? d.dur : (function () { var x = elapsed(d, now); return x >= 60 && x <= 18000 ? Math.round(x) : null; })();
     /* a run, ride or swim is usually logged afterwards, so its length is the time logged and not how long the screen was open */
     if (!d.editing && entries.every(function (en) { return exi(en.ex).sport; })) { var mins = 0; entries.forEach(function (en) { en.sets.forEach(function (x) { mins += x.r; }); }); dur = Math.round(mins * 60); }
     var doc = { v: 2, id: d.id, key: d.key, name: d.name || (r ? shortName(r.name) : 'Workout'), date: d.date, startedAt: d.startedAt, finishedAt: d.editing ? (state.sessions[d.id] || {}).finishedAt || now : now,

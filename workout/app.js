@@ -927,7 +927,7 @@ var LIBRARY = (function () {
 
   /* ================= state and storage ================= */
   var LS = 'workout-log-v1';
-  var PALETTES = [['', 'Default', '#008a9c, #2fb5a0 45%, #b6ff1a'], ['graphite', 'Graphite', '#111310, #5c6255 55%, #c5cabd'], ['violet', 'Violet', '#4a30c4, #8a72f8 55%, #5aa2ff'], ['lime', 'Lime', '#2f5204, #5f9612 50%, #b6ff1a'], ['blossom', 'Blossom', '#d6336c, #ff8ab8 50%, #b596ff']];
+  var PALETTES = [['', 'Default', '#008a9c, #2fb5a0 45%, #b6ff1a'], ['graphite', 'Graphite', '#111310, #5c6255 55%, #c5cabd'], ['violet', 'Violet', '#4a30c4, #8a72f8 55%, #5aa2ff'], ['lime', 'Lime', '#2f5204, #5f9612 50%, #b6ff1a'], ['blossom', 'Blossom', '#d6336c, #ff8ab8 50%, #b596ff'], ['rainbow', 'Rainbow', '#ff6b6b, #ffa94d 22%, #ffd43b 40%, #69db7c 58%, #4dabf7 78%, #b197fc']];
   var DEF_SET = { theme: 'auto', palette: '', sound: true, autoRest: true, awake: true, weeklyGoal: 4, goalWeight: null, goalRate: 0.25, unit: 'kg', rir: false, setupDone: false };
   var DEF_UI = { tab: 'log', ex: null, lib: 'all', prog: 'overview', measure: 'weight', musWin: 'week', lib3: 'history' };
   var state = { sessions: {}, body: {}, routines: {}, custom: {}, settings: Object.assign({}, DEF_SET), settingsAt: 0, draft: null, draftAt: 0, dirty: {}, ui: Object.assign({}, DEF_UI) };
@@ -1457,12 +1457,22 @@ var LIBRARY = (function () {
      While no set is ticked, a session opened on an earlier day moves to today and its clock starts over.
      At the first set the clock also starts over if the session has been open for more than two hours.
      A date picked by hand (dateSet) is left alone. Returns true when the clock was restarted. */
+  /* Pause (30 Nov): `pauseAt` is when the pause that is on now began, `paused` the milliseconds of the pauses already over.
+     The clock and the saved length leave both out. Ticking a set or starting a countdown ends a pause. */
+  function elapsed(d, now) { return Math.max(0, ((d.pauseAt || now || Date.now()) - d.startedAt - (d.paused || 0)) / 1000); }
+  function pauseDraft(on) {
+    var d = state.draft; if (!d || d.editing || !!d.pauseAt === !!on) return false;
+    if (on) d.pauseAt = Date.now(); else { d.paused = (d.paused || 0) + Math.max(0, Date.now() - d.pauseAt); delete d.pauseAt; }
+    touchDraft(true); return true;
+  }
+  /* the clock starts over at t: pauses before it no longer count, and one that is on now begins there */
+  function restartClock(d, t) { d.startedAt = t; d.paused = 0; if (d.pauseAt) d.pauseAt = Math.max(t, Date.now()); }
   function freshenDraft(atSet) {
     var d = state.draft; if (!d || d.editing) return false;
     if (draftProgress().done > (atSet ? 1 : 0)) return false;
     var t = today(), changed = false, restarted = false;
     if (!d.dateSet && d.date !== t) { d.date = t; changed = true; }
-    if (iso(new Date(d.startedAt)) !== t || (atSet && Date.now() - d.startedAt > 2 * 3600000)) { d.startedAt = Date.now(); changed = true; restarted = true; }
+    if (iso(new Date(d.startedAt)) !== t || (atSet && Date.now() - d.startedAt > 2 * 3600000)) { restartClock(d, Date.now()); changed = true; restarted = true; }
     if (changed) touchDraft(true);
     return restarted;
   }
@@ -1486,7 +1496,7 @@ var LIBRARY = (function () {
       if (!d.editing) { var rc = recordsOf(it.ex, sets, d.id), tags = recordTags(e, rc, sets); if (e.sport && paceRecord(e, sets, d.id)) { var so = sumSets(sets); tags.push('fastest pace yet, ' + paceText(e, so.dist, so.dmin)); recEx[it.ex] = 'Fastest pace'; } if (tags.length) { prs.push({ name: e.name, tags: tags, top: e.sport || e.log === 'cardio' ? '' : setsText(e, [bestSet(e, sets, 'e1rm')]) }); if (rc.w) recEx[it.ex] = 'Record weight'; else if (rc.b && e.sport) recEx[it.ex] = 'Longest yet'; else if (rc.b && e.log !== 'wr') recEx[it.ex] = 'Best yet'; } }
     });
     if (!entries.length) return;
-    var now = Date.now(), dur = d.editing ? d.dur : (function () { var x = (now - d.startedAt) / 1000; return x >= 60 && x <= 18000 ? Math.round(x) : null; })();
+    var now = Date.now(), dur = d.editing ? d.dur : (function () { var x = elapsed(d, now); return x >= 60 && x <= 18000 ? Math.round(x) : null; })();
     /* a run, ride or swim is usually logged afterwards, so its length is the time logged and not how long the screen was open */
     if (!d.editing && entries.every(function (en) { return exi(en.ex).sport; })) { var mins = 0; entries.forEach(function (en) { en.sets.forEach(function (x) { mins += x.r; }); }); dur = Math.round(mins * 60); }
     var doc = { v: 2, id: d.id, key: d.key, name: d.name || (r ? shortName(r.name) : 'Workout'), date: d.date, startedAt: d.startedAt, finishedAt: d.editing ? (state.sessions[d.id] || {}).finishedAt || now : now,
@@ -1545,13 +1555,15 @@ var LIBRARY = (function () {
     var v = roundTo(want, st.v); if (v >= w - 0.01) v = r2(w - st.v);
     return Math.max(0, v);
   }
-  /* Which of a session's sets were the working sets. The working weight is the heaviest one that was done for at least the
-     bottom of the rep range; sets within 5 % of it are working sets, lighter ones were a ramp up or a back-off set. */
+  /* The working weight of an entry: the heaviest weight that was done for at least the bottom of the rep range. Every set
+     in `sets` is a working set. From 25 to 30 Nov 2026 sets more than 5 % lighter were left out of the target as warm-up;
+     Oleksandr asked for that to stop ("I will mark myself when an exercise is a warm up"): a warm-up is only a set marked
+     W, which is saved in `warm` and never in `sets`. `light` is kept for the callers and is always empty. */
   function workSplit(e, it, sets) {
     var loaded = e.log === 'wr' || (e.log === 'bw' && sets.some(function (s) { return s.w > 0; }));
     if (!loaded) return { W: 0, work: sets.slice(), light: [], loaded: false };
     var ok = sets.filter(function (s) { return s.r >= (it.lo || 1); }), W = Math.max.apply(null, (ok.length ? ok : sets).map(function (s) { return s.w || 0; }));
-    return { W: W, loaded: true, work: sets.filter(function (s) { return (s.w || 0) >= W * 0.95 - 1e-9; }), light: sets.filter(function (s) { return (s.w || 0) < W * 0.95 - 1e-9; }) };
+    return { W: W, loaded: true, work: sets.slice(), light: [] };
   }
   function repSum(sets, n) { return sets.slice(0, n).reduce(function (a, s) { return a + s.r; }, 0); }
   /* Today's target, by double progression at the working weight: add a rep until every planned set is at the top of
@@ -1564,8 +1576,6 @@ var LIBRARY = (function () {
     if (last && last.easy && hist) { var norm = hist.filter(function (x) { return !x.easy && x.key === last.key; }); if (norm.length) last = norm[norm.length - 1]; }
     if (hist) hist = hist.filter(function (x) { return !x.easy; });
     var d0 = state.draft, t = d0 && d0.easy && !d0.editing && last && last.sets && e.log !== 'cardio' && it.hi ? easyTarget(it, e, last) : targetCore(it, e, last, hist);
-    /* for the "last time" column: the working sets the target is built on, and the lighter sets that were left out */
-    if (t.sets && last && last.sets && e.log !== 'cardio' && it.hi) { var sp = workSplit(e, it, last.sets); if (sp.light.length) { t.shown = sp.work; t.light = sp.light; } }
     return t;
   }
   /* the easy week: the working weight and last time's reps, for the sets the week has. Nothing goes up. */
@@ -1580,18 +1590,21 @@ var LIBRARY = (function () {
     var prev = last.sets, i, k = -1, exId = it.ex;
     if (e.log === 'cardio' || !it.hi) { var cs = []; for (i = 0; i < (e.log === 'cardio' ? 1 : Math.max(it.sets || 1, prev.length)); i++) { var p0 = prev[i] || prev[prev.length - 1]; cs.push({ w: p0.w || 0, r: p0.r, dist: p0.dist }); } return { sets: cs, text: h.t, short: h.s, up: false }; }
     var sp = workSplit(e, it, prev), W = sp.W, loaded = sp.loaded, nSets = it.sets || 1, unit = e.log === 'time' ? ' s' : ' reps';
-    /* n sets from the working sets of an entry: its own, then more at the working weight and the bottom of the range */
-    function build(split, w) {
-      var out = split.work.map(function (s) { return { w: w != null ? w : Math.min(s.w || 0, split.W), r: s.r }; }), n = split.light.length ? Math.max(nSets, out.length) : Math.max(nSets, split.work.length);
-      while (out.length < n) out.push(split.light.length || !out.length ? { w: w != null ? w : split.W, r: it.lo } : { w: out[out.length - 1].w, r: out[out.length - 1].r });
+    /* n sets from an entry: every set it has, each at its own weight (a set heavier than the working weight comes down to
+       it), then copies of the last one. `move` gives a set's new weight when the day goes heavier or lighter. */
+    function build(split, move) {
+      var out = split.work.map(function (s) { return { w: move ? move(s.w || 0) : Math.min(s.w || 0, split.W), r: s.r }; }), n = Math.max(nSets, out.length);
+      while (out.length < n) out.push(out.length ? { w: out[out.length - 1].w, r: out[out.length - 1].r } : { w: move ? move(split.W) : split.W, r: it.lo });
       return out;
     }
+    /* a set that was lighter than the working weight keeps its distance: it moves by its own step, not to the new working weight */
+    function mover(wNew, own) { return function (sw) { return W > 0 && sw <= 0 ? 0 : W > 0 && sw < W * 0.95 - 1e-9 ? own(sw) : wNew; }; }
     var sets = build(sp), kg = ' ' + UW();
     if (hist && hist.length && (e.log === 'wr' || e.log === 'bw')) {
       var newest = hist[hist.length - 1], days = Math.round((toDate(today()) - toDate(newest.date)) / 864e5), wks = Math.floor(days / 7);
       /* C3: a break. Two weeks or more: repeat last time. Four or more: about a tenth lighter. */
       if (days >= 28 && loaded && W > 0) {
-        var wl = lighterWeight(e, exId, W, 0.9), ls = build(sp, wl);
+        var wl = lighterWeight(e, exId, W, 0.9), ls = build(sp, mover(wl, function (sw) { return lighterWeight(e, exId, sw, 0.9); }));
         return { sets: ls, text: 'It has been ' + wks + ' weeks since you did this, so today is ' + fmt(wl) + kg + ', about a tenth lighter, for the same reps.', short: wks + ' weeks off · ' + fmt(wl) + kg + ' today', up: false, back: true };
       }
       if (days >= 14) return { sets: sets, text: 'It has been ' + wks + ' weeks since you did this, so today repeats last time.', short: wks + ' weeks off · repeat last time', up: false, back: true };
@@ -1600,7 +1613,7 @@ var LIBRARY = (function () {
       /* C2: the last two sessions at this weight both had a set under the range. Go lighter. */
       var two = near.slice(-2);
       if (loaded && W > 0 && two.length === 2 && two[1].x.sets === prev && two.every(function (o) { return o.s.work.slice(0, nSets).some(function (s) { return s.r < it.lo; }); })) {
-        var wd = lighterWeight(e, exId, W, 0.925), rr = Math.min(it.hi, it.lo + 2), ds = []; for (i = 0; i < nSets; i++) ds.push({ w: wd, r: rr });
+        var wd = lighterWeight(e, exId, W, 0.925), rr = Math.min(it.hi, it.lo + 2), ds = []; for (i = 0; i < nSets; i++) ds.push({ w: prev[i] && prev[i].w > 0 ? Math.min(wd, prev[i].w) : wd, r: rr });
         return { sets: ds, text: 'Two sessions in a row had a set under ' + it.lo + ' reps at ' + fmt(W) + kg + ', so today is ' + fmt(wd) + kg + ' for sets of ' + rr + '.', short: fmt(wd) + kg + ' today · two sessions under ' + it.lo + ' reps', up: false, back: true };
       }
       /* C1: one bad day does not become the baseline. Build on the best of the last three sessions at this weight. */
@@ -1614,18 +1627,17 @@ var LIBRARY = (function () {
     var planned = prev.slice(0, nSets), top = planned.length >= nSets && planned.every(function (s) { return s.r >= it.hi; });
     var easy = !top && loaded && planned.length >= nSets && planned.every(function (s) { return s.rir != null && s.rir >= 3; });
     if (easy || (top && loaded)) {
-      var wn = nextWeight(e, exId, W), st = r2(wn - W), us = build(sp, wn).slice(0, Math.max(nSets, sp.light.length ? 0 : prev.length));
+      var wn = nextWeight(e, exId, W), st = r2(wn - W), us = build(sp, mover(wn, function (sw) { return nextWeight(e, exId, sw); })).slice(0, Math.max(nSets, prev.length));
       if (easy) return { sets: us, text: 'You had 3 or more reps left on every set last time, so the weight goes up by ' + fmt(st) + kg + '. Same reps.', short: '+' + fmt(st) + kg + ' today · same reps', up: true, step: st, easy: true };
       us.forEach(function (s) { s.r = it.lo; });
       return { sets: us, text: 'Every set reached ' + it.hi + ' last time, so the weight goes up by ' + fmt(st) + kg + ' and the reps start again at ' + it.lo + '.', short: '+' + fmt(st) + kg + ' today · reps restart at ' + it.lo, up: true, step: st };
     }
     if (top) return { sets: sets, text: h.t, short: h.s, up: true };
-    var pad = sp.light.length && sp.work.length < sets.length, all = pad ? ' · ' + sets.length + ' sets at ' + fmt(W) + kg : '', allT = pad ? ' All ' + sets.length + ' sets at your working weight, ' + fmt(W) + kg + '.' : '';
     for (i = 0; i < Math.min(sp.work.length, nSets); i++) if (sets[i].r < it.hi) { k = i; break; }
-    if (k < 0) return { sets: sets, text: 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + '. Get all ' + nSets + ' sets to ' + it.hi + unit + '.' + allT, short: pad ? fmt(W) + kg + ' for all ' + sets.length + ' sets' : 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + ' · all ' + nSets + ' sets to ' + it.hi, up: false };
+    if (k < 0) return { sets: sets, text: 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + '. Get all ' + nSets + ' sets to ' + it.hi + unit + '.', short: 'Same ' + (e.log === 'time' ? 'holds' : 'weight') + ' · all ' + nSets + ' sets to ' + it.hi, up: false };
     if (e.log === 'time') { sets[k].r = Math.min(it.hi, sets[k].r + 5); return { sets: sets, text: 'Hold set ' + (k + 1) + ' a little longer than last time.', short: 'Hold set ' + (k + 1) + ' a little longer', up: false }; }
     sets[k].r = sets[k].r + 1;
-    return { sets: sets, text: (loaded ? 'Same weight. ' : '') + 'One more rep on set ' + (k + 1) + ' than last time.' + allT, short: all ? 'One more rep on set ' + (k + 1) + all : (loaded ? 'Same weight · one' : 'One') + ' more rep on set ' + (k + 1), up: false };
+    return { sets: sets, text: (loaded ? 'Same weight. ' : '') + 'One more rep on set ' + (k + 1) + ' than last time.', short: (loaded ? 'Same weight · one' : 'One') + ' more rep on set ' + (k + 1), up: false };
   }
   /* how one exercise went against the last time: { st: up | same | down, label } */
   function entryDelta(e, a, b) {
@@ -2109,12 +2121,16 @@ var LIBRARY = (function () {
     if (!live) return;
     var p = draftProgress();
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
-    document.getElementById('wbar-sub').textContent = p.done + ' of ' + p.all + ' sets done';
+    document.getElementById('wbar-sub').textContent = d.pauseAt ? 'Paused' : p.done + ' of ' + p.all + ' sets done';
     drawProg(d, p);
     fin.disabled = !draftCount(); fin.textContent = armed === 'finish' ? 'Sure?' : 'Finish';
     tickClock();
   }
-  function tickClock() { var d = state.draft, el = document.getElementById('wbar-clock'); if (d && !d.editing && el) el.textContent = fmtClock((Date.now() - d.startedAt) / 1000); }
+  function tickClock() {
+    var d = state.draft, el = document.getElementById('wbar-clock'); if (!d || d.editing || !el) return;
+    document.getElementById('wbar-clock-t').textContent = fmtClock(elapsed(d));
+    if (el.classList.contains('paused') !== !!d.pauseAt) { el.classList.toggle('paused', !!d.pauseAt); el.setAttribute('aria-pressed', d.pauseAt ? 'true' : 'false'); el.setAttribute('aria-label', d.pauseAt ? 'Workout paused. Tap to carry on.' : 'Workout time. Tap to pause.'); }
+  }
 
   /* ================= log tab: home ================= */
   function initials(name) { var w = shortName(name).trim().split(/\s+/); return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2)).toUpperCase(); }
@@ -2305,7 +2321,7 @@ var LIBRARY = (function () {
   function delBtn(u, i, warm, label) { return '<button class="tick del" type="button" data-act="del-row" data-u="' + u + '" data-i="' + i + '"' + (warm ? ' data-w="1"' : '') + ' aria-label="' + label + '">' + IC.x + '</button>'; }
   function warmRow(it, i, s, prev) {
     var n = i + 1;
-    return '<div class="set warm' + (s.d ? ' done' : '') + '"><span class="set-n" title="Warm-up set">W</span>' + (prev ? '<span class="set-prev"></span>' : '') +
+    return '<div class="set warm' + (s.d ? ' done' : '') + '"><button class="set-n" type="button" data-act="set-warm" data-w="1" data-u="' + it.u + '" data-i="' + i + '" aria-label="Warm-up set ' + n + '. Tap to count it as a set.">W</button>' + (prev ? '<span class="set-prev"></span>' : '') +
       '<div class="field"><input type="text" inputmode="decimal" autocomplete="off" data-wf="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" aria-label="Warm-up set ' + n + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>' +
       '<div class="field"><input type="text" inputmode="numeric" autocomplete="off" data-wf="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" aria-label="Warm-up set ' + n + ' reps"><span>reps</span></div>' +
       (delMode === it.u ? delBtn(it.u, i, 1, 'Remove warm-up set ' + n) : '<button class="tick" type="button" data-act="wtick" data-u="' + it.u + '" data-i="' + i + '" aria-pressed="' + (s.d ? 'true' : 'false') + '" aria-label="Warm-up set ' + n + ' done">' + IC.check + '</button>') + '</div>';
@@ -2321,7 +2337,7 @@ var LIBRARY = (function () {
     var d = state.draft, ls = lastSets ? (lastSets[i] || lastSets[lastSets.length - 1]) : null, one = e.log === 'cardio' || e.log === 'time';
     if (e.sport) return sportRow(it, e, i, s, ls);
     var tm = one && !d.editing && !s.d, run = !!(d.timer && d.timer.u === it.u && d.timer.i === i), left = s.d && s.rir != null ? (s.rir >= 3 ? '3+' : String(s.rir)) : '';
-    var h = '<div class="set' + (one ? ' one' : '') + (tm ? ' tm' : '') + (s.d ? ' done' : '') + (s.d && s.pr ? ' pr' : '') + '"><span class="set-n">' + (i + 1) + '</span>';
+    var h = '<div class="set' + (one ? ' one' : '') + (tm ? ' tm' : '') + (s.d ? ' done' : '') + (s.d && s.pr ? ' pr' : '') + '">' + (e.log === 'wr' ? '<button class="set-n" type="button" data-act="set-warm" data-u="' + it.u + '" data-i="' + i + '" aria-label="Set ' + (i + 1) + '. Tap to mark it as a warm-up.">' + (i + 1) + '</button>' : '<span class="set-n">' + (i + 1) + '</span>');
     if (prev) h += '<span class="set-prev">' + esc(prevText(e, prev[i])) + '</span>';
     if (!one) h += '<div class="field"><input id="w-' + it.u + '-' + i + '" type="text" inputmode="decimal" autocomplete="off" data-f="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" placeholder="' + (ls ? fmt(ls.w) : (e.log === 'bw' ? '0' : '')) + '" aria-label="Set ' + (i + 1) + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>';
     h += '<div class="field"><input id="r-' + it.u + '-' + i + '" type="text" inputmode="' + (one ? 'decimal' : 'numeric') + '" autocomplete="off" data-f="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" placeholder="' + (ls ? fmt(ls.r) : '') + '" aria-label="Set ' + (i + 1) + ' ' + e.unit + '"><span>' + e.unit + '</span></div>';
@@ -2371,8 +2387,7 @@ var LIBRARY = (function () {
         '<button class="icon-btn" type="button" data-act="ex-menu" data-u="' + it.u + '" aria-label="More options for ' + esc(e.name) + '">' + IC.more + '</button></div>';
       if (!d.editing && (hi.s || hi.t)) h += '<p class="why' + (hi.up ? ' up' : '') + '">' + esc(hi.s || hi.t) + (it.plus ? ' · +1 set, push weeks' : '') + '</p>';
       if (last && last.note) h += '<p class="last-note">Last note: ' + esc(last.note) + '</p>';
-      var prev = last && !e.sport && e.log !== 'cardio' ? (tg && tg.shown ? tg.shown : last.sets) : null;
-      if (tg && tg.light && !d.editing) h += '<p class="last-note">Lighter last time, counted as warm-up: ' + esc(setsText(e, tg.light)) + '</p>';
+      var prev = last && !e.sport && e.log !== 'cardio' ? last.sets : null;
       var one1 = e.log === 'time';
       if (prev) h += '<div class="set-cols' + (one1 ? ' one' : '') + (one1 && !d.editing && undone(it) ? ' tm' : '') + '" aria-hidden="true"><span>Last · ' + fmtDate(last.date, true) + '</span>' + (one1 ? '' : '<span>' + UW() + '</span><span></span>') + '<span>' + esc(e.unit) + '</span><span></span></div>';
       else if (last && e.sport) h += '<p class="last-note">Last time · ' + fmtDate(last.date) + ': ' + esc(setsText(e, last.sets)) + '</p>';
@@ -3744,8 +3759,8 @@ var LIBRARY = (function () {
     next = curItem(d); if (next && !undone(next)) next = null;
     if (!next) d.items.some(function (it) { if (undone(it)) { next = it; return true; } return false; });
     document.getElementById('wmini-dot').hidden = !busy;
-    document.getElementById('wmini-a').textContent = busy ? (d.timer ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.name || 'Workout');
-    document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock((Date.now() - d.startedAt) / 1000);
+    document.getElementById('wmini-a').textContent = busy ? (d.timer ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.pauseAt ? 'Paused · ' : '') + (d.name || 'Workout');
+    document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock(elapsed(d));
     document.getElementById('wmini-s').textContent = (next ? exi(next.ex).name + ' · ' : '') + p.done + ' of ' + p.all + ' sets done';
   }
   function drawRest() { drawRestCore(); drawMini(); }
@@ -3951,6 +3966,7 @@ var LIBRARY = (function () {
     var a = ev.target.closest('[data-act]'); if (!a) return;
     var act = a.dataset.act, d = state.draft, u = a.dataset.u, i = +a.dataset.i, it, e;
     if (['discard', 'delete-session', 'finish', 'ed-reset', 'plan-del', 'custom-del', 'unit', 'copy-restore'].indexOf(act) < 0) armed = null;
+    if (d && d.pauseAt && (act === 'tick' || act === 'wtick' || act === 'timer')) pauseDraft(false);
     switch (act) {
       case 'start': if (!state.draft) { preKey = null; planOpen = false; startDraft(a.dataset.key); } else toast('Finish or discard the workout in progress first.'); break;
       case 'pre': if (state.draft) toast('Finish or discard the workout in progress first.'); else { preKey = a.dataset.key; render(); window.scrollTo(0, 0); } break;
@@ -3964,8 +3980,9 @@ var LIBRARY = (function () {
       case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); window.scrollTo(0, 0); } break;
       case 'palette': state.settings.palette = a.dataset.v; saveSettings(); applyTheme(); render(); settingsSheet(); break;
       case 'clock': clockSheet(); break;
-      case 'clock-set': { var v = (document.getElementById('clock-t').value || '').split(':'); if (d && v.length === 2) { var st = new Date(); st.setHours(+v[0], +v[1], 0, 0); if (st.getTime() > Date.now()) st.setDate(st.getDate() - 1); d.startedAt = st.getTime(); touchDraft(true); } closeSheet(); chrome(); break; }
-      case 'clock-now': if (d) { d.startedAt = Date.now(); touchDraft(true); } closeSheet(); chrome(); break;
+      case 'clock-set': { var v = (document.getElementById('clock-t').value || '').split(':'); if (d && v.length === 2) { var st = new Date(); st.setHours(+v[0], +v[1], 0, 0); if (st.getTime() > Date.now()) st.setDate(st.getDate() - 1); restartClock(d, st.getTime()); touchDraft(true); } closeSheet(); chrome(); break; }
+      case 'clock-now': if (d) { restartClock(d, Date.now()); touchDraft(true); } closeSheet(); chrome(); break;
+      case 'pause': if (d && !d.editing) { var pOn = !d.pauseAt; pauseDraft(pOn); if (pOn && !d.timer) stopRest(); chrome(); drawMini(); } break;
       case 'tick':
         it = findItem(u); if (!it) break; e = exi(it.ex); var s = it.rows[i];
         if (!s.d) {
@@ -4018,6 +4035,12 @@ var LIBRARY = (function () {
         if (gone) undoToast('Set removed', function () { var x = findItem(u); if (!x) return; if (wasW) (x.warm = x.warm || []).splice(i, 0, gone); else x.rows.splice(i, 0, gone); touchDraft(); render(); }); } break;
       case 'warm-one': it = findItem(u); if (it) { e = exi(it.ex); var ww = workingWeight(it), sg = ww > 0 ? warmups(ww, e, !warmedUp(it)) : [], wn = (it.warm || []).length, s1 = sg[wn];
         (it.warm = it.warm || []).push({ w: s1 ? fmt(s1.w) : '', r: s1 ? String(s1.r) : '', d: false }); delMode = null; touchDraft(); render(); } break;
+      /* the set number is the switch: a set becomes a warm-up (it moves up to the W rows), a W becomes the first set */
+      case 'set-warm': it = findItem(u); if (it) { var sx = +a.dataset.i, sr;
+        if (a.dataset.w) { sr = (it.warm || []).splice(sx, 1)[0]; if (sr) it.rows.unshift({ w: sr.w, r: sr.r, d: !!sr.d }); }
+        else if (it.rows.length < 2) { toast('One set has to count.'); break; }
+        else { sr = it.rows.splice(sx, 1)[0]; if (sr) (it.warm = it.warm || []).push({ w: sr.w, r: sr.r, d: !!sr.d && num(sr.r) > 0 }); }
+        delMode = null; touchDraft(); render(); } break;
       case 'add-ex': openPicker('draft'); break;
       case 'ex-menu': menuSheet(u); break;
       case 'ex-replace': openPicker('replace', { u: u }); break;

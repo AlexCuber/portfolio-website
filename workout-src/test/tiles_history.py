@@ -99,7 +99,9 @@ async def main():
                 await pg.locator('.hcard.open .hc-head').click(); await pg.wait_for_timeout(150); ok(await pg.locator('.hcard.open').count() == 0, 'tapping it again closes it')
                 await pg.locator('[data-act="hist-more"]').scroll_into_view_if_needed(); await pg.wait_for_timeout(150); y0 = await pg.evaluate('window.scrollY'); await pg.click('[data-act="hist-more"]'); await pg.wait_for_timeout(200)
                 print('      more:', await cards.count(), y0, await pg.evaluate('window.scrollY')); ok(await cards.count() == 20 and abs(await pg.evaluate('window.scrollY') - y0) < 4, 'Show more adds ten and keeps your place')
-                await pg.evaluate('window.scrollTo(0,0)'); day = pg.locator('.hd.on[data-d="%s"]' % D(1)); await day.click(); await pg.wait_for_timeout(300)
+                await pg.evaluate('window.scrollTo(0,0)')
+                if D(1)[:7] != D(0)[:7]: await pg.click('[data-act="hist-prev"]'); await pg.wait_for_timeout(250)      # on the 1st, yesterday is in the month before
+                day = pg.locator('.hd.on[data-d="%s"]' % D(1)); await day.click(); await pg.wait_for_timeout(300)
                 print('      day:', await cards.count(), await pg.locator('.hcard.open').count(), (await pg.locator('#hist-body').inner_text())[-200:].replace(chr(10),' | ')); ok(await cards.count() == 2 and await pg.locator('.hcard.open').count() == 2, 'tapping a day shows only that day\'s workouts, opened')
                 await shot('history-day', True)
                 await pg.locator('.hd.sel').click(); await pg.wait_for_timeout(250); ok(await pg.locator('.hd.sel').count() == 0 and await cards.count() == 20, 'tapping the day again brings the list back')

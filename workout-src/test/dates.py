@@ -61,7 +61,7 @@ async def main():
             # 5. a date picked by hand is kept (logging an older workout after the fact)
             c, pg, errs = await fresh(b)
             old = (datetime.date.today() - datetime.timedelta(days=4)).isoformat()
-            await pg.click('#wbar-clock'); await pg.wait_for_timeout(200); await pg.fill('#draft-date', old); await pg.dispatch_event('#draft-date', 'change'); await pg.evaluate("document.querySelector('#scrim').click()"); await pg.wait_for_timeout(150)
+            await pg.click('[data-act="clock"]'); await pg.wait_for_timeout(200); await pg.fill('#draft-date', old); await pg.dispatch_event('#draft-date', 'change'); await pg.evaluate("document.querySelector('#scrim').click()"); await pg.wait_for_timeout(150)
             await pg.reload(); await pg.wait_for_timeout(300); await tick_first(pg); s = await finish(pg)
             check('a date picked by hand is kept', s['date'] == old, s['date'])
             allerrs += errs; await c.close()

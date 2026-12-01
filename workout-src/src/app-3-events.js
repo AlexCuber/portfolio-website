@@ -52,8 +52,8 @@
     next = curItem(d); if (next && !undone(next)) next = null;
     if (!next) d.items.some(function (it) { if (undone(it)) { next = it; return true; } return false; });
     document.getElementById('wmini-dot').hidden = !busy;
-    document.getElementById('wmini-a').textContent = busy ? (d.timer ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.name || 'Workout');
-    document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock((Date.now() - d.startedAt) / 1000);
+    document.getElementById('wmini-a').textContent = busy ? (d.timer ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.pauseAt ? 'Paused · ' : '') + (d.name || 'Workout');
+    document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock(elapsed(d));
     document.getElementById('wmini-s').textContent = (next ? exi(next.ex).name + ' · ' : '') + p.done + ' of ' + p.all + ' sets done';
   }
   function drawRest() { drawRestCore(); drawMini(); }
@@ -259,6 +259,7 @@
     var a = ev.target.closest('[data-act]'); if (!a) return;
     var act = a.dataset.act, d = state.draft, u = a.dataset.u, i = +a.dataset.i, it, e;
     if (['discard', 'delete-session', 'finish', 'ed-reset', 'plan-del', 'custom-del', 'unit', 'copy-restore'].indexOf(act) < 0) armed = null;
+    if (d && d.pauseAt && (act === 'tick' || act === 'wtick' || act === 'timer')) pauseDraft(false);
     switch (act) {
       case 'start': if (!state.draft) { preKey = null; planOpen = false; startDraft(a.dataset.key); } else toast('Finish or discard the workout in progress first.'); break;
       case 'pre': if (state.draft) toast('Finish or discard the workout in progress first.'); else { preKey = a.dataset.key; render(); window.scrollTo(0, 0); } break;
@@ -272,8 +273,9 @@
       case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); window.scrollTo(0, 0); } break;
       case 'palette': state.settings.palette = a.dataset.v; saveSettings(); applyTheme(); render(); settingsSheet(); break;
       case 'clock': clockSheet(); break;
-      case 'clock-set': { var v = (document.getElementById('clock-t').value || '').split(':'); if (d && v.length === 2) { var st = new Date(); st.setHours(+v[0], +v[1], 0, 0); if (st.getTime() > Date.now()) st.setDate(st.getDate() - 1); d.startedAt = st.getTime(); touchDraft(true); } closeSheet(); chrome(); break; }
-      case 'clock-now': if (d) { d.startedAt = Date.now(); touchDraft(true); } closeSheet(); chrome(); break;
+      case 'clock-set': { var v = (document.getElementById('clock-t').value || '').split(':'); if (d && v.length === 2) { var st = new Date(); st.setHours(+v[0], +v[1], 0, 0); if (st.getTime() > Date.now()) st.setDate(st.getDate() - 1); restartClock(d, st.getTime()); touchDraft(true); } closeSheet(); chrome(); break; }
+      case 'clock-now': if (d) { restartClock(d, Date.now()); touchDraft(true); } closeSheet(); chrome(); break;
+      case 'pause': if (d && !d.editing) { var pOn = !d.pauseAt; pauseDraft(pOn); if (pOn && !d.timer) stopRest(); chrome(); drawMini(); } break;
       case 'tick':
         it = findItem(u); if (!it) break; e = exi(it.ex); var s = it.rows[i];
         if (!s.d) {
@@ -326,6 +328,12 @@
         if (gone) undoToast('Set removed', function () { var x = findItem(u); if (!x) return; if (wasW) (x.warm = x.warm || []).splice(i, 0, gone); else x.rows.splice(i, 0, gone); touchDraft(); render(); }); } break;
       case 'warm-one': it = findItem(u); if (it) { e = exi(it.ex); var ww = workingWeight(it), sg = ww > 0 ? warmups(ww, e, !warmedUp(it)) : [], wn = (it.warm || []).length, s1 = sg[wn];
         (it.warm = it.warm || []).push({ w: s1 ? fmt(s1.w) : '', r: s1 ? String(s1.r) : '', d: false }); delMode = null; touchDraft(); render(); } break;
+      /* the set number is the switch: a set becomes a warm-up (it moves up to the W rows), a W becomes the first set */
+      case 'set-warm': it = findItem(u); if (it) { var sx = +a.dataset.i, sr;
+        if (a.dataset.w) { sr = (it.warm || []).splice(sx, 1)[0]; if (sr) it.rows.unshift({ w: sr.w, r: sr.r, d: !!sr.d }); }
+        else if (it.rows.length < 2) { toast('One set has to count.'); break; }
+        else { sr = it.rows.splice(sx, 1)[0]; if (sr) (it.warm = it.warm || []).push({ w: sr.w, r: sr.r, d: !!sr.d && num(sr.r) > 0 }); }
+        delMode = null; touchDraft(); render(); } break;
       case 'add-ex': openPicker('draft'); break;
       case 'ex-menu': menuSheet(u); break;
       case 'ex-replace': openPicker('replace', { u: u }); break;
