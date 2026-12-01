@@ -1467,8 +1467,9 @@
 :root[data-palette="rainbow"] {
   --bg: #f7f7fb;
   --bar-bg: rgba(247, 247, 251, 0.93);
-  --glow: rgba(255, 99, 132, 0.09);
-  --glow-2: rgba(77, 171, 247, 0.08);
+  --glow: rgba(255, 107, 157, 0.24);
+  --glow-2: rgba(77, 171, 247, 0.22);
+  --rb-glow-3: rgba(255, 212, 59, 0.2);
   --surface: #ffffff;
   --surface-2: #eeeef6;
   --ink: #1b1730;
@@ -1553,15 +1554,18 @@
   --rb-6: #4263eb;
   --rb-7: #9c36b5;
   --rb-ink: #ffffff;
-  --rb-grad: linear-gradient(90deg, #ff8787 0%, #ffa94d 20%, #ffe066 40%, #8ce99a 60%, #74c0fc 80%, #b197fc 100%);
+  --rb-grad: linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%);
   --rb-btn-ink: #1b1730;
+  --s5-soft: #ffe0ee;
+  --s5-ink: #b0245f;
 }
 @media (prefers-color-scheme: dark) {
 :root[data-palette="rainbow"]:not([data-theme="light"]):not([data-app-theme="light"]) {
   --bg: #100f17;
   --bar-bg: rgba(16, 15, 23, 0.92);
-  --glow: rgba(255, 99, 132, 0.08);
-  --glow-2: rgba(77, 171, 247, 0.05);
+  --glow: rgba(255, 107, 157, 0.2);
+  --glow-2: rgba(77, 171, 247, 0.16);
+  --rb-glow-3: rgba(255, 212, 59, 0.08);
   --surface: #191822;
   --surface-2: #232230;
   --ink: #f5f3ff;
@@ -1645,15 +1649,18 @@
   --rb-6: #748ffc;
   --rb-7: #da77f2;
   --rb-ink: #1b1730;
-  --rb-grad: linear-gradient(90deg, #ff8787 0%, #ffa94d 20%, #ffe066 40%, #8ce99a 60%, #74c0fc 80%, #b197fc 100%);
+  --rb-grad: linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%);
   --rb-btn-ink: #1b1730;
+  --s5-soft: #47152c;
+  --s5-ink: #ffa8cb;
 }
 }
 :root[data-palette="rainbow"][data-theme="dark"]:not([data-app-theme="light"]) {
   --bg: #100f17;
   --bar-bg: rgba(16, 15, 23, 0.92);
-  --glow: rgba(255, 99, 132, 0.08);
-  --glow-2: rgba(77, 171, 247, 0.05);
+  --glow: rgba(255, 107, 157, 0.2);
+  --glow-2: rgba(77, 171, 247, 0.16);
+  --rb-glow-3: rgba(255, 212, 59, 0.08);
   --surface: #191822;
   --surface-2: #232230;
   --ink: #f5f3ff;
@@ -1737,14 +1744,17 @@
   --rb-6: #748ffc;
   --rb-7: #da77f2;
   --rb-ink: #1b1730;
-  --rb-grad: linear-gradient(90deg, #ff8787 0%, #ffa94d 20%, #ffe066 40%, #8ce99a 60%, #74c0fc 80%, #b197fc 100%);
+  --rb-grad: linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%);
   --rb-btn-ink: #1b1730;
+  --s5-soft: #47152c;
+  --s5-ink: #ffa8cb;
 }
 :root[data-palette="rainbow"][data-app-theme="dark"] {
   --bg: #100f17;
   --bar-bg: rgba(16, 15, 23, 0.92);
-  --glow: rgba(255, 99, 132, 0.08);
-  --glow-2: rgba(77, 171, 247, 0.05);
+  --glow: rgba(255, 107, 157, 0.2);
+  --glow-2: rgba(77, 171, 247, 0.16);
+  --rb-glow-3: rgba(255, 212, 59, 0.08);
   --surface: #191822;
   --surface-2: #232230;
   --ink: #f5f3ff;
@@ -1828,8 +1838,10 @@
   --rb-6: #748ffc;
   --rb-7: #da77f2;
   --rb-ink: #1b1730;
-  --rb-grad: linear-gradient(90deg, #ff8787 0%, #ffa94d 20%, #ffe066 40%, #8ce99a 60%, #74c0fc 80%, #b197fc 100%);
+  --rb-grad: linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%);
   --rb-btn-ink: #1b1730;
+  --s5-soft: #47152c;
+  --s5-ink: #ffa8cb;
 }
 
 
@@ -3010,10 +3022,10 @@ button.set-n::before { content: ""; position: absolute; inset: -11px; }
 @media (max-width: 350px) { .wbar-clock { gap: 4px; } .wbar-clock svg { width: 15px; height: 15px; } }
 
 /* ---------- Rainbow theme (30 Nov): the tokens are in palettes.json (themes/rainbow.py); these are its own rules ---------- */
-/* the main buttons carry all the colours, with dark text that reads on each of them */
+/* the main buttons are one warm two-colour gradient with dark text (they were all six colours for a day; he asked for less) */
 :root[data-palette="rainbow"] .btn.start, :root[data-palette="rainbow"] .btn.primary, :root[data-palette="rainbow"] .btn.primary-sm, :root[data-palette="rainbow"] .wbar-fin { background-image: var(--rb-grad); color: var(--rb-btn-ink); }
 :root[data-palette="rainbow"] .btn.start svg { fill: var(--rb-btn-ink); }
-/* Monday to Sunday and the ticked sets of an exercise run through the seven colours; a record stays orange, endurance violet */
+/* Monday to Sunday run through the seven colours and the ticked sets of an exercise through six (no orange: that is a record's colour); endurance stays violet */
 :root[data-palette="rainbow"] .day.done:not(.out):nth-child(1) i { background: var(--rb-1); }
 :root[data-palette="rainbow"] .day.done:not(.out):nth-child(2) i { background: var(--rb-2); }
 :root[data-palette="rainbow"] .day.done:not(.out):nth-child(3) i { background: var(--rb-3); }
@@ -3022,14 +3034,48 @@ button.set-n::before { content: ""; position: absolute; inset: -11px; }
 :root[data-palette="rainbow"] .day.done:not(.out):nth-child(6) i { background: var(--rb-6); }
 :root[data-palette="rainbow"] .day.done:not(.out):nth-child(7) i { background: var(--rb-7); }
 :root[data-palette="rainbow"] .day.done:not(.out) svg { stroke: var(--rb-ink); }
-:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(7n+1) .tick { background: var(--rb-1); border-color: var(--rb-1); }
-:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(7n+2) .tick { background: var(--rb-2); border-color: var(--rb-2); }
-:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(7n+3) .tick { background: var(--rb-3); border-color: var(--rb-3); }
-:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(7n+4) .tick { background: var(--rb-4); border-color: var(--rb-4); }
-:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(7n+5) .tick { background: var(--rb-5); border-color: var(--rb-5); }
-:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(7n+6) .tick { background: var(--rb-6); border-color: var(--rb-6); }
-:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(7n+0) .tick { background: var(--rb-7); border-color: var(--rb-7); }
+:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(6n+1) .tick { background: var(--rb-1); border-color: var(--rb-1); }
+:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(6n+2) .tick { background: var(--rb-3); border-color: var(--rb-3); }
+:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(6n+3) .tick { background: var(--rb-4); border-color: var(--rb-4); }
+:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(6n+4) .tick { background: var(--rb-5); border-color: var(--rb-5); }
+:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(6n+5) .tick { background: var(--rb-6); border-color: var(--rb-6); }
+:root[data-palette="rainbow"] .set.done:not(.pr):nth-child(6n+0) .tick { background: var(--rb-7); border-color: var(--rb-7); }
 :root[data-palette="rainbow"] .set.done:not(.pr) .tick svg { stroke: var(--rb-ink); }
 /* the progress bar is one band of the seven, moving a whole band per loop */
 :root[data-palette="rainbow"] .wp-fill { background-color: var(--rb-4); background-image: linear-gradient(90deg, var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6), var(--rb-7), var(--rb-1)); background-size: 300px 100%; background-position: 0 50%; }
 @media (max-width: 350px) { .pal { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; } }
+/* Colourful and playful (1 Dec): tinted tiles, card titles and action pills in turn, a colour on each tab and muscle tile, three glows behind the page */
+:root[data-palette="rainbow"] body { background-image: radial-gradient(520px 320px at 6% -70px, var(--glow), transparent 70%), radial-gradient(480px 300px at 100% -50px, var(--glow-2), transparent 70%), radial-gradient(420px 280px at 46% 300px, var(--rb-glow-3), transparent 70%); }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+1) { background: var(--s0-soft); border-color: transparent; }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+1) > b { color: var(--s0-ink); }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+2) { background: var(--s1-soft); border-color: transparent; }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+2) > b { color: var(--s1-ink); }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+3) { background: var(--s2-soft); border-color: transparent; }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+3) > b { color: var(--s2-ink); }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+4) { background: var(--s3-soft); border-color: transparent; }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+4) > b { color: var(--s3-ink); }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+5) { background: var(--s4-soft); border-color: transparent; }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+5) > b { color: var(--s4-ink); }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+0) { background: var(--s5-soft); border-color: transparent; }
+:root[data-palette="rainbow"] .tiles > .tile:nth-child(6n+0) > b { color: var(--s5-ink); }
+:root[data-palette="rainbow"] #view .card:nth-of-type(5n+1) h3 { color: var(--s4-ink); }
+:root[data-palette="rainbow"] #view .card:nth-of-type(5n+2) h3 { color: var(--s3-ink); }
+:root[data-palette="rainbow"] #view .card:nth-of-type(5n+3) h3 { color: var(--s2-ink); }
+:root[data-palette="rainbow"] #view .card:nth-of-type(5n+4) h3 { color: var(--s0-ink); }
+:root[data-palette="rainbow"] #view .card:nth-of-type(5n+0) h3 { color: var(--s5-ink); }
+:root[data-palette="rainbow"] .acts > .act:not(.on):nth-child(5n+1), :root[data-palette="rainbow"] .supp-row > .act:nth-child(5n+1) { background: var(--s3-soft); border-color: transparent; color: var(--s3-ink); }
+:root[data-palette="rainbow"] .acts > .act:not(.on):nth-child(5n+2), :root[data-palette="rainbow"] .supp-row > .act:nth-child(5n+2) { background: var(--s5-soft); border-color: transparent; color: var(--s5-ink); }
+:root[data-palette="rainbow"] .acts > .act:not(.on):nth-child(5n+3), :root[data-palette="rainbow"] .supp-row > .act:nth-child(5n+3) { background: var(--s2-soft); border-color: transparent; color: var(--s2-ink); }
+:root[data-palette="rainbow"] .acts > .act:not(.on):nth-child(5n+4), :root[data-palette="rainbow"] .supp-row > .act:nth-child(5n+4) { background: var(--s1-soft); border-color: transparent; color: var(--s1-ink); }
+:root[data-palette="rainbow"] .acts > .act:not(.on):nth-child(5n+0), :root[data-palette="rainbow"] .supp-row > .act:nth-child(5n+0) { background: var(--s4-soft); border-color: transparent; color: var(--s4-ink); }
+:root[data-palette="rainbow"] .mgrid > .mtile { border-top-width: 4px; }
+:root[data-palette="rainbow"] .mgrid > .mtile:nth-child(7n+1) { border-top-color: var(--rb-1); }
+:root[data-palette="rainbow"] .mgrid > .mtile:nth-child(7n+2) { border-top-color: var(--rb-2); }
+:root[data-palette="rainbow"] .mgrid > .mtile:nth-child(7n+3) { border-top-color: var(--rb-3); }
+:root[data-palette="rainbow"] .mgrid > .mtile:nth-child(7n+4) { border-top-color: var(--rb-4); }
+:root[data-palette="rainbow"] .mgrid > .mtile:nth-child(7n+5) { border-top-color: var(--rb-5); }
+:root[data-palette="rainbow"] .mgrid > .mtile:nth-child(7n+6) { border-top-color: var(--rb-6); }
+:root[data-palette="rainbow"] .mgrid > .mtile:nth-child(7n+0) { border-top-color: var(--rb-7); }
+:root[data-palette="rainbow"] .tab:nth-child(1)[aria-current="page"] { color: var(--rb-1); }
+:root[data-palette="rainbow"] .tab:nth-child(2)[aria-current="page"] { color: var(--rb-4); }
+:root[data-palette="rainbow"] .tab:nth-child(3)[aria-current="page"] { color: var(--rb-5); }
