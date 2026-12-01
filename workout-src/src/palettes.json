@@ -679,8 +679,9 @@
   "light": {
    "bg": "#f7f7fb",
    "bar-bg": "rgba(247, 247, 251, 0.93)",
-   "glow": "rgba(255, 99, 132, 0.09)",
-   "glow-2": "rgba(77, 171, 247, 0.08)",
+   "glow": "rgba(255, 107, 157, 0.24)",
+   "glow-2": "rgba(77, 171, 247, 0.22)",
+   "rb-glow-3": "rgba(255, 212, 59, 0.2)",
    "surface": "#ffffff",
    "surface-2": "#eeeef6",
    "ink": "#1b1730",
@@ -765,14 +766,17 @@
    "rb-6": "#4263eb",
    "rb-7": "#9c36b5",
    "rb-ink": "#ffffff",
-   "rb-grad": "linear-gradient(90deg, #ff8787 0%, #ffa94d 20%, #ffe066 40%, #8ce99a 60%, #74c0fc 80%, #b197fc 100%)",
-   "rb-btn-ink": "#1b1730"
+   "rb-grad": "linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%)",
+   "rb-btn-ink": "#1b1730",
+   "s5-soft": "#ffe0ee",
+   "s5-ink": "#b0245f"
   },
   "dark": {
    "bg": "#100f17",
    "bar-bg": "rgba(16, 15, 23, 0.92)",
-   "glow": "rgba(255, 99, 132, 0.08)",
-   "glow-2": "rgba(77, 171, 247, 0.05)",
+   "glow": "rgba(255, 107, 157, 0.2)",
+   "glow-2": "rgba(77, 171, 247, 0.16)",
+   "rb-glow-3": "rgba(255, 212, 59, 0.08)",
    "surface": "#191822",
    "surface-2": "#232230",
    "ink": "#f5f3ff",
@@ -856,8 +860,10 @@
    "rb-6": "#748ffc",
    "rb-7": "#da77f2",
    "rb-ink": "#1b1730",
-   "rb-grad": "linear-gradient(90deg, #ff8787 0%, #ffa94d 20%, #ffe066 40%, #8ce99a 60%, #74c0fc 80%, #b197fc 100%)",
-   "rb-btn-ink": "#1b1730"
+   "rb-grad": "linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%)",
+   "rb-btn-ink": "#1b1730",
+   "s5-soft": "#47152c",
+   "s5-ink": "#ffa8cb"
   }
  }
 }
