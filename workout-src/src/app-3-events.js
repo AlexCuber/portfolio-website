@@ -220,7 +220,7 @@
     if (p.mode === 'draft' && d) { var it = newItem(exId); d.items.push(it); d.cur = it.u; noteOpen = null; touchDraft(); closeSheet(); render(); scrollToItem(it.u); }
     else if (p.mode === 'replace' && d) { var ni = swapItem(p.u, exId); if (ni) { closeSheet(); render(); scrollToItem(ni.u); } }
     else if (p.mode === 'editor' && editor) { editor.items.push({ ex: exId, sets: e.log === 'cardio' ? 1 : e.sets, lo: e.lo, hi: e.hi, restSec: e.restSec, rir: e.rir, link: false }); render(); toast('Added ' + e.name); }
-    else if (p.mode === 'lift') { state.ui.ex = exId; state.ui.liftAt = 'one'; saveLocal(); closeSheet(); render(); enter(); window.scrollTo(0, 0); }
+    else if (p.mode === 'lift') { if (liftLevel() !== 'one') state.ui.liftFrom = liftLevel() === 'all' ? 'all' : 'home'; state.ui.ex = exId; state.ui.liftAt = 'one'; saveLocal(); closeSheet(); render(); enter(); window.scrollTo(0, 0); }
     else if (p.mode === 'tile') { var tl = outList().slice(); if (p.i >= 0 && p.i < tl.length) tl[p.i] = exId; else tl.push(exId); setOutTiles(tl); closeSheet(); render(); }
   }
   function openEditor(key) {
@@ -252,7 +252,7 @@
 
   document.addEventListener('click', function (ev) {
     /* the measure menu on Lifts closes on a tap anywhere else */
-    if (liftMenu && !ev.target.closest('.mmenu')) { liftMenu = false; var ml = view.querySelector('.mlist'); if (ml) ml.remove(); var mb = view.querySelector('.mbtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+    if (liftMenu && !ev.target.closest('.mmenu')) { liftMenu = false; document.querySelectorAll('.mlist').forEach(function (ml) { ml.remove(); }); document.querySelectorAll('.mbtn').forEach(function (mb) { mb.setAttribute('aria-expanded', 'false'); }); }
     /* tapping the Progress tab while on it goes back to the first level of Lifts */
     var t = ev.target.closest('[data-tab]'); if (t) { if (t.dataset.tab === 'progress' && state.ui.tab === 'progress') state.ui.liftAt = ''; go(t.dataset.tab, true); return; }
     if (ev.target === scrim) { closeSheet(); return; }
@@ -393,8 +393,10 @@
       case 'measure': state.ui.measure = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'pick-lift': openPicker('lift'); break;
       case 'lift':
-        if (a.dataset.step) { state.ui.ex = a.dataset.ex; saveLocal(); render(); enter(); var nb = view.querySelector('.lift-nav [data-step="' + a.dataset.step + '"]'); if (nb) nb.focus({ preventScroll: true }); break; }
-        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftAt = 'one'; liftInfo = false; recAll = false; closeSheet(); go('progress', true); break;
+        if (a.dataset.step) { state.ui.ex = a.dataset.ex; sessAll = false; saveLocal(); render(); enter(); var nb = view.querySelector('.lift-nav [data-step="' + a.dataset.step + '"]'); if (nb) nb.focus({ preventScroll: true }); break; }
+        var here = state.ui.tab === 'progress' && state.ui.prog === 'lifts' ? liftLevel() : null;
+        if (here !== 'one') state.ui.liftFrom = here === 'all' || here === 'pb' ? here : here === '' ? 'home' : 'mus';
+        state.ui.ex = a.dataset.ex; state.ui.prog = 'lifts'; state.ui.liftAt = 'one'; liftInfo = false; sessAll = false; liftMenu = false; closeSheet(); go('progress', true); break;
       case 'step-open': {
         it = findItem(u); if (!it) break; e = exi(it.ex); histMemo = null;
         var sw = num((it.rows.filter(function (r) { return num(r.w) > 0; })[0] || {}).w), sl = lastEntry(d.key, it.ex, d.id); if (sw == null && sl) sw = workSplit(e, it, sl.sets).W;
@@ -450,16 +452,21 @@
       case 'ed-save': saveEditor(); break;
       case 'ed-reset': if (arm('ed-reset', render)) { delete state.routines[editor.id]; mark('routines/' + editor.id); editor = null; render(); toast('Back to the original plan'); } break;
       case 'ed-remove': planRemove(editor.id); editor = null; planOpen = true; planEdit = true; render(); window.scrollTo(0, 0); toast('Removed from your plan'); break;
-      case 'lift-mode': state.ui.liftMode = a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
-      case 'lift-menu': liftMenu = !liftMenu; render(); break;
-      case 'rec-all': recAll = !recAll; render(); break;
-      case 'lift-sets': state.ui.liftSets = a.dataset.v; saveLocal(); render(); enter(); break;
-      case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; liftInfo = false; recAll = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+      case 'lift-menu': liftMenu = liftMenu === a.dataset.v ? false : a.dataset.v; render(); break;
+      case 'lift-per': state.ui.liftPer = +a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
+      case 'lift-lens': state.ui.liftLens = a.dataset.v; saveLocal(); render(); enter(); break;
+      case 'lift-all': state.ui.liftAt = 'all'; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+      case 'lift-pb': state.ui.liftAt = 'pb'; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+      case 'att-all': attAll = !attAll; render(); break;
+      case 'sess-all': sessAll = !sessAll; render(); break;
+      case 'board-sort': state.ui.boardSort = a.dataset.v; liftMenu = false; saveLocal(); render(); enter(); break;
+      case 'board-more': boardOpen[a.dataset.v] = !boardOpen[a.dataset.v]; render(); break;
+      /* a muscle group opens from Lifts home and from the muscle card on Overview */
+      case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; state.ui.prog = 'lifts'; liftInfo = false; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-up':
-        if (liftLevel() === 'one') { state.ui.liftGrp = exi(state.ui.ex).group; state.ui.liftAt = 'mus'; } else state.ui.liftAt = '';
-        liftInfo = false; recAll = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+        if (liftLevel() === 'one') { var lf = state.ui.liftFrom; if (lf === 'all' || lf === 'pb') state.ui.liftAt = lf; else if (lf === 'home') state.ui.liftAt = ''; else { state.ui.liftGrp = exi(state.ui.ex).group; state.ui.liftAt = 'mus'; } } else state.ui.liftAt = '';
+        liftInfo = false; sessAll = false; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-range': state.ui.liftRange = a.dataset.v; saveLocal(); render(); enter(); break;
-      case 'lift-pct': state.ui.liftPct = !state.ui.liftPct; saveLocal(); render(); enter(); break;
       case 'pb-week': pbWeek = pbWeek === a.dataset.v ? null : a.dataset.v; render(); break;
       case 'pb-grp': state.ui.pbGrp = a.dataset.v; pbAll = false; saveLocal(); render(); break;
       case 'pb-sort': state.ui.pbSort = a.dataset.v; saveLocal(); render(); break;

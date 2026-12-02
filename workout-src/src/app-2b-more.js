@@ -45,9 +45,15 @@
     list.forEach(function (s) { if (s.date < from) return; (s.entries || []).forEach(function (en) { var e = exi(en.ex); if (e.log === 'cardio') return; Object.keys(e.muscles).forEach(function (mu) { got[mu] = (got[mu] || 0) + hardN(en.sets) * e.muscles[mu] / (four ? 4 : 1); }); }); });
     return { got: got, plan: planTargets(), four: four };
   }
-  function muscleFigure(list) {
+  /* tg, when given, maps a muscle group to 'in' or 'under' its weekly target; the figure then has two colours and no list beside it */
+  function muscleFigure(list, tg) {
     var md = musData(list), got = md.got, plan = md.plan;
     function col(spec, optional) {
+      if (tg) {
+        var gsn = {}, u = false, k = false; spec.split(/[|,]/).forEach(function (id) { var g = MUS_GROUP[id]; if (g && tg[g]) gsn[g] = tg[g]; });
+        Object.keys(gsn).forEach(function (g) { if (gsn[g] === 'under') u = true; else k = true; });
+        return u && !k ? 'var(--st-under)' : k ? 'var(--bb-fill)' : u ? 'var(--st-under)' : (optional ? null : 'var(--mm-off)');
+      }
       var alt = spec.split('|'), ids = alt.length > 1 ? [alt.filter(function (id) { return plan[id] || got[id]; })[0] || alt[1]] : spec.split(','), s = 0, n = 0, any = false;
       ids.forEach(function (id) { if (plan[id]) { s += Math.min(1, (got[id] || 0) / plan[id]); n++; } if (got[id]) any = true; });
       if (n) return s > 0 ? ramp('--ramp', s / n) : (optional ? null : 'var(--mm-off)');
@@ -70,6 +76,7 @@
       if (done) side += '<p class="foot">' + done + ' of ' + rows.length + ' muscles have their sets.</p>';
     } else side += '<p class="sub">Every muscle in your plan has its sets.</p>';
     side += '</div>';
+    if (tg) return '<div class="mm solo"><svg viewBox="0 0 250 262" role="img" aria-label="Front and back of a body: muscle groups in range are filled, groups under target are orange">' + half(FIG_FRONT, 0) + half(FIG_BACK, 130) + '<text x="60" y="259">Front</text><text x="190" y="259">Back</text></svg></div>';
     return '<div class="mm"><svg viewBox="0 0 250 262" role="img" aria-label="Front and back of a body with each muscle coloured by how many of its planned sets are done' + (behind.length ? '. Furthest behind: ' + behind.map(function (x) { return x.m.name; }).join(', ') : '') + '">' +
       half(FIG_FRONT, 0) + half(FIG_BACK, 130) + '<text x="60" y="259">Front</text><text x="190" y="259">Back</text></svg>' + side + '</div>';
   }

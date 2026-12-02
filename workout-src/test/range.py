@@ -1,4 +1,5 @@
-"""The consistency strip (smaller squares, slides back up to three years) and the time range on the exercise graphs."""
+"""The consistency strip (smaller squares, slides back up to three years) and the time range on the graph of one
+exercise (3M, 1Y, All since December 2026; 6M went with the old Lifts pages)."""
 import json, sys, os, subprocess, time, datetime, re
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.abspath(__file__)); SH = os.path.join(ROOT, '..', 'shots'); PORT = 8794
@@ -49,32 +50,33 @@ try:
         c, pg = page(log([1, 4, 8, 12, 20]), 320); pg.evaluate("document.querySelector('[data-tab=\"progress\"]').click()"); pg.wait_for_timeout(500); k = pg.evaluate(CAL)
         ok(k['weeks'] == 26 and k['nowIn'] and k['page'], 'a new log shows half a year, also on a 320 px screen'); c.close()
 
-        # ---- the time range on Exercise progress
+        # ---- the time range on the graph of one exercise
         c, pg = page(log(list(range(1, 800, 7)), tab='progress', prog='lifts', ex=IP, liftAt='one'))
         pills = lambda: pg.locator('[data-act="lift-range"]').all_inner_texts(); on = lambda: pg.locator('[data-act="lift-range"][aria-pressed="true"]').inner_text()
-        pts = lambda ch: pg.evaluate("document.querySelector('[data-chart=\"%s\"] svg').innerHTML.length" % ch)
-        ok(pills() == ['3M', '6M', '1Y', 'All'] and on() == 'All', 'two years of an exercise offer 3M, 6M, 1Y and All; All to begin with')
-        all_n = pts('exc'); tile = lambda: re.sub(r'\s+', ' ', pg.locator('#view .lnow').first.inner_text())
-        t_all = tile(); js(pg, '[data-act="lift-range"][data-v="3m"]'); n3 = pts('exc')
-        ok(on() == '3M' and n3 < all_n / 2, '3M leaves the last three months on the graph (the drawing is %d characters, %d for All)' % (n3, all_n))
-        ok(pg.evaluate(LS + ".ui.liftRange") == '3m', 'the choice is kept')
-        pg.screenshot(path=os.path.join(SH, 'RG-lifts.png'))
-        ok(re.search(r'since \d+ \w+', tile()) and tile() != t_all, 'the change beside the number is counted from the start of the range: %s' % tile())
-        js(pg, '[data-act="lift-up"]')
-        ok(on() == '3M' and pills() == ['3M', '6M', '1Y', 'All'], 'the muscle has the same switch and keeps the choice')
-        d3 = pg.evaluate("document.querySelector('[data-chart=\"mus\"] svg').innerHTML.length"); js(pg, '[data-act="lift-range"][data-v="all"]'); dall = pg.evaluate("document.querySelector('[data-chart=\"mus\"] svg').innerHTML.length")
-        ok(dall > d3 * 1.5, 'All draws the whole history again')
-        pg.screenshot(path=os.path.join(SH, 'RG-mus.png')); js(pg, '[data-act="lift-up"]'); js(pg, '[data-act="lift-range"][data-v="6m"]')
-        ok(pills() == ['3M', '6M', '1Y', 'All'] and on() == '6M' and pg.locator('.mgrid .mtile').count() == 2, 'and so do the muscle tiles')
-        tops = pg.evaluate("[].map.call(document.querySelector('.lv-ctl').children, function (e) { var r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })")
-        ok(max(tops) - min(tops) <= 2, 'with all four ranges the measure, the range and the search still share one line at 390 px: %s' % tops)
-        pg.screenshot(path=os.path.join(SH, 'RG-home.png')); c.close()
+        pts = lambda: pg.evaluate("document.querySelector('[data-chart=\"exc\"] svg').innerHTML.length"); dl = lambda: pg.locator('.lens-d').inner_text().strip()
+        ok(pills() == ['3M', '1Y', 'All'] and on() == '3M', 'two years of an exercise offer 3M, 1Y and All, and the graph opens on the last three months: %s, %s' % (pills(), on()))
+        n3 = pts(); ok(re.fullmatch(r'[+−][\d.]+% in 3 months', dl()), 'the change under the number is counted over the range: %s' % dl())
+        hit = pg.evaluate("""[].every.call(document.querySelectorAll('.rseg .opt'), function (b) { b.scrollIntoView({ block: 'center' }); var r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          function at(dy) { var e = document.elementFromPoint(x, y + dy); return e === b || b.contains(e); } return r.width >= 44 && at(-21) && at(21); })""")
+        ok(hit, 'each range takes a tap 44 px high')
+        js(pg, '[data-act="lift-range"][data-v="1y"]'); n1 = pts()
+        ok(on() == '1Y' and n1 > n3 * 1.5 and dl().endswith(' in a year') and pg.evaluate(LS + ".ui.liftRange") == '1y', '1Y draws the last year and is kept (the drawing is %d characters, %d for 3M): %s' % (n1, n3, dl()))
+        js(pg, '[data-act="lift-range"][data-v="all"]'); nall = pts()
+        ok(on() == 'All' and nall > n1 * 1.3 and re.search(r' since \d+ \w+ \d\d$', dl()), 'All draws the whole history and counts from its first day, with the year: %s' % dl())
+        ok(pg.locator('[data-chart="exc"] line.wtick').count() >= 10, 'on Strength each weight increase is a tick under the line (%d of them)' % pg.locator('[data-chart="exc"] line.wtick').count())
+        pg.locator('[data-chart="exc"]').scroll_into_view_if_needed(); pg.wait_for_timeout(1200); pg.screenshot(path=os.path.join(SH, 'RG-lifts.png'))
+        js(pg, '[data-act="lift-lens"][data-v="wt"]')
+        d = pg.evaluate("[].map.call(document.querySelectorAll('[data-chart=\"exc\"] svg path'), function (p) { return p.getAttribute('d'); }).join(' ')")
+        ok(on() == 'All' and ' H' in d.replace('H', ' H') and 'V' in d and pg.locator('[data-chart="exc"] line.wtick').count() == 0, 'Weight is drawn as steps, in the same range')
+        js(pg, '[data-act="lift-lens"][data-v="vol"]'); nb = pg.locator('[data-chart="exc"] rect.bar').count(); js(pg, '[data-act="lift-range"][data-v="3m"]')
+        ok(nb == 115 and 12 <= pg.locator('[data-chart="exc"] rect.bar').count() <= 14, 'Volume has a bar for each of the 115 sessions, and thirteen or so in three months')
+        c.close()
         c, pg = page(log(list(range(1, 150, 7)), tab='progress', prog='lifts', ex=IP, liftAt='one', liftRange='1y'))
-        ok(pills() == ['3M', 'All'] and on() == 'All', 'five months of history offer only 3M and All; a remembered 1Y falls back to All'); c.close()
+        ok(pills() == ['3M', 'All'] and on() == '3M', 'five months of history offer only 3M and All; a remembered 1Y falls back to 3M'); c.close()
         c, pg = page(log([1, 8, 15, 22], tab='progress', prog='lifts', ex=IP, liftAt='one'))
-        ok(pills() == [], 'under three months there is no range switch'); c.close()
-        c, pg = page(log([200, 207, 214], tab='progress', prog='lifts', ex=IP, liftAt='one', liftRange='3m'))
-        ok(pg.locator('[data-chart="exc"] svg').count() == 1 and not errs, 'an exercise with nothing in the range still shows its last workout'); c.close()
+        ok(pills() == [] and pg.locator('[data-chart="exc"] svg').count() == 1 and re.search(r' since \d+ \w+$', dl()), 'under three months there is no range switch and the change counts from the first day: %s' % dl()); c.close()
+        c, pg = page(log([200, 207, 214, 221], tab='progress', prog='lifts', ex=IP, liftAt='one', liftRange='3m'))
+        ok(pg.locator('[data-chart="exc"] svg').count() == 1 and pg.locator('.xh-st .stc').inner_text().strip() == 'Resting' and not errs, 'an exercise with nothing in the range still shows its last two sessions, and reads Resting'); c.close()
         ok(not errs, 'no script errors: %s' % errs[:2])
         b.close()
 finally:

@@ -200,6 +200,14 @@
     for (i = h.length - 1; i > 0; i--) { if (mets[i] <= Math.max.apply(null, mets.slice(Math.max(0, i - 8), i)) + 1e-9) n++; else break; }
     return { n: Math.max(3, n), last: l4[3] };
   }
+  /* What to try when a lift is stuck: about a tenth lighter for the top of the rep range, two weeks, then build back.
+     Overview's card and the Lifts pages both say this (before December 2026 Overview said the next weight up for the
+     bottom of the range, and the two would have disagreed). */
+  function stallTip(e, id, it, sets) {
+    var W = workSplit(e, it, sets).W, s;
+    if ((e.log === 'wr' || e.log === 'bw') && W > 0 && it.hi) { s = 'Try ' + (e.log === 'bw' ? '+' : '') + fmt(lighterWeight(e, id, W, 0.9)) + ' ' + UW() + ' × ' + it.hi + ' for 2 weeks'; return { s: s, l: s + ', then build back up' }; }
+    return { s: 'Add a set or slow the lowering', l: 'Add a set or slow the lowering for two weeks' };
+  }
   /* things worth a look: lifts that stopped moving, muscles that stay under their weekly sets, no easier week for a long time */
   function attention(list) {
     var out = [], t = today(), ws = weekStart(t), seen = {}, stalled = [], i;
@@ -211,10 +219,8 @@
       });
     });
     stalled.sort(function (a, b) { return b.n - a.n; }).slice(0, 2).forEach(function (s) {
-      var e = s.e, it = s.it, top = bestSet(e, s.last.sets, 'top'), swap = it.swap || e.swap, tip;
-      if (top.w > 0) tip = 'Try ' + (e.log === 'bw' ? '+' : '') + fmt(nextWeight(e, it.ex, top.w)) + ' ' + UW() + ' for sets of ' + it.lo + (swap ? ', or swap it for a few weeks: ' + swap.charAt(0).toLowerCase() + swap.slice(1) + '.' : ', or swap it for a similar exercise for a few weeks.');
-      else tip = 'Add a little weight or slow the lowering' + (swap ? ', or swap it for a few weeks: ' + swap.charAt(0).toLowerCase() + swap.slice(1) + '.' : '.');
-      out.push({ k: 'stall', ex: it.ex, t: e.name + ' has stalled', s: top.w > 0 ? 'Try ' + (e.log === 'bw' ? '+' : '') + fmt(nextWeight(e, it.ex, top.w)) + ' ' + UW() + ' for sets of ' + it.lo : 'Add a little weight or slow the lowering', d: setsText(e, s.last.sets) + ' last time, and no better set in the last ' + NUM_WORDS[Math.min(s.n, 12)].toLowerCase() + ' sessions. ' + tip });
+      var e = s.e, it = s.it, swap = it.swap || e.swap, tip = stallTip(e, it.ex, it, s.last.sets);
+      out.push({ k: 'stall', ex: it.ex, t: e.name + ' is stuck', s: tip.s, d: setsText(e, s.last.sets) + ' last time, and no better set in the last ' + NUM_WORDS[Math.min(s.n, 12)].toLowerCase() + ' sessions. ' + tip.l + (swap ? ', or swap it for a few weeks: ' + swap.charAt(0).toLowerCase() + swap.slice(1) + '.' : ', or swap it for a similar exercise for a few weeks.') });
     });
     var from = addDays(ws, -28), plan = planTargets(), got = {}, weeks = {};
     list.forEach(function (s) {

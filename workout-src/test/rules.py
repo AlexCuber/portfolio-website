@@ -46,17 +46,17 @@ try:
         c, pg = page(log(sess(1, 7, [(IP, [(20, 6), (20, 6), (20, 6)])]))); t = log_set(pg, IP, 18, 11)
         ok('new best' in t, 'at 12 reps and under the estimate works as before: 18 kg × 11 beats 20 kg × 6: "%s"' % t); c.close()
 
-        # ---- C5: the Lifts page says "Best reps" for an exercise trained past 12
-        st = log(sess(1, 14, [(LR, [(9, 15), (9, 14), (9, 12)]), (IP, [(20, 8), (20, 7), (20, 6)])]), sess(2, 7, [(LR, [(10, 14), (10, 13), (9, 15)]), (IP, [(20, 9), (20, 8), (20, 7)])]))
+        # ---- C5, as it is since December 2026: on Lifts the strength of a lift counts reps up to 30, so a lift trained
+        #      past 12 reps still moves with every rep (before, the page swapped the estimate for "Best reps")
+        st = log(*[sess(k + 1, 28 - 7 * k, [(LR, [(10, 12 + k)] * 3), (IP, [(20, 6 + k)] * 3)]) for k in range(4)])
         st['ui'].update({'tab': 'progress', 'prog': 'lifts', 'ex': LR, 'liftAt': 'one'})
-        c, pg = page(st); tiles = lambda: pg.locator('#view .seg [data-act="lift-mode"]').all_inner_texts(); now = lambda: re.sub(r'\s+', ' ', pg.locator('#view .lnow').inner_text())
-        tl = tiles(); ok(tl == ['Top weight', 'Best reps', 'Total'] and now().startswith('10'), 'lateral raise (10-15 reps): the measures are Top weight, Best reps, Total: %s, %s' % (tl, now()))
-        js(pg, '#view .seg [data-v="e1rm"]'); end = pg.locator('[data-chart="exc"] text.val').all_text_contents()
-        ok(end and end[-1].strip() == '14' and now().lower().startswith('14 reps') and 'best 15 reps' in now().lower(), 'Best reps plots the reps at the top weight: last point %s, "%s"' % (end[-1:], now()))
-        js(pg, '[data-act="lift-info"]'); ok('Best reps is the most reps at the heaviest weight' in pg.locator('#view .note').first.inner_text(), 'the info text explains Best reps')
-        pg.screenshot(path=os.path.join(SH, 'R9-bestreps.png')); c.close()
-        st['ui']['ex'] = IP; st['ui']['liftMode'] = 'e1rm'; c, pg = page(st); tl = tiles()
-        ok(tl[1] == 'Est. 1RM' and now().startswith('26'), 'incline press (6-10 reps) keeps the estimate: %s, %s' % (tl[1], now())); c.close()
+        c, pg = page(st); lenses = lambda: pg.locator('#view .seg [data-act="lift-lens"]').all_inner_texts(); now = lambda: re.sub(r'\s+', ' ', pg.locator('#view .lens-h').inner_text())
+        tl = lenses(); ok(tl == ['Strength', 'Weight', 'Reps', 'Volume'] and now().startswith('15 kg estimated 1-rep max +7.1% since '), 'lateral raise at 10 kg from 12 to 15 reps: strength goes from 14 to 15 kg, +7.1%%: %s, %s' % (tl, now()[:60]))
+        ok(pg.locator('.xh-st .stc').inner_text().strip() == 'Climbing' and pg.locator('.xh-st p').inner_text().strip() == '+4.8% in 4 weeks', 'and it reads Climbing: the last three sessions against the one before, +4.8%%: %s' % pg.locator('.xh-st p').inner_text())
+        js(pg, '[data-act="lift-info"]'); ok('weight × (1 + reps ÷ 30) of your best set' in pg.locator('#view .note').first.inner_text(), 'the info text gives the formula')
+        pg.screenshot(path=os.path.join(SH, 'R9-strength.png')); c.close()
+        st['ui']['ex'] = IP; c, pg = page(st)
+        ok(now().startswith('26 kg estimated 1-rep max'), 'incline press at 20 kg × 9 is the same 26 kg as before: %s' % now()[:40]); c.close()
 
         # ---- C8: body weight in pull-ups, chin-ups and dips
         body = {D(30): {'weight': 78}, D(10): {'weight': 80}, D(1): {'weight': 82}}
