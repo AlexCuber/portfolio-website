@@ -34,7 +34,7 @@ The files in `test/` that `all.py` does not list (`step12.py`, `step34.py`, `edg
 
 | Path | What it is |
 |---|---|
-| `src/app-*.js` | The app in nine parts that share one function scope: state and storage, coaching, first run, endurance, views, events |
+| `src/app-*.js` | The app in ten parts that share one function scope: state and storage, coaching, first run, endurance, views, the Lifts pages (`app-2e-lifts.js`), events |
 | `src/illo-*.js`, `src/library.js` | The drawn figures and the exercise library |
 | `src/plan.json`, `src/palettes.json` | The built-in training plan and the colour themes |
 | `src/app.css`, `src/index.tpl.html`, `src/sw.tpl.js` | Styling, the page, and the offline cache |

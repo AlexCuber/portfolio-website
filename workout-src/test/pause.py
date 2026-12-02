@@ -98,9 +98,10 @@ try:
         txt = pg.locator('.sheet .tiles').inner_text().replace('\n', ' ').replace(',', '')
         ok(re.search(r'\b280\b', txt) is not None and re.search(r'\b1\s+sets?\b', txt, re.I) is not None, 'the summary counts 1 set and 280 kg lifted: the warm-up is in the weight (%s)' % txt[:90])
         pg.goto('http://127.0.0.1:%d/index.html#progress' % PORT); pg.wait_for_timeout(700)
-        pg.evaluate("(function () { var s = %s; s.ui.prog = 'lifts'; s.ui.liftAt = 'one'; s.ui.ex = 'incline-dumbbell-press'; s.ui.liftMode = 'max'; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % LS); pg.reload(); pg.wait_for_timeout(800)
-        now_ = pg.locator('.lnow').inner_text().replace('\n', ' '); ok(now_.startswith('20'), 'on the graph the top weight is 20, the warm-up is not a point (%s)' % now_)
-        pg.locator('.seg [data-act="lift-mode"][data-v="tot"]').tap(); pg.wait_for_timeout(400); tot = pg.locator('.lnow').inner_text().replace('\n', ' '); ok(tot.startswith('280'), 'Total for the exercise is 280: the warm-up counts in the weight lifted (%s)' % tot)
+        # a lift gets its graph after four sessions, so three older copies of the first one are put in before looking
+        pg.evaluate("(function () { var s = %s, one = s.sessions.s1; %s.forEach(function (d, i) { var c = JSON.parse(JSON.stringify(one)); c.id = 'old' + i; c.date = d; s.sessions[c.id] = c; }); s.ui.prog = 'lifts'; s.ui.liftAt = 'one'; s.ui.ex = 'incline-dumbbell-press'; s.ui.liftLens = 'wt'; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % (LS, json.dumps([D(9), D(16), D(23)]))); pg.reload(); pg.wait_for_timeout(800)
+        big = pg.locator('.xh-big').inner_text().replace('\n', ' '); now_ = pg.locator('.lens-h .num').inner_text(); ok(big == '20 kg × 8' and now_ == '20 kg', 'on the page of the lift the last session is 20 kg × 8 and the working weight 20 kg: the warm-up is not a point (%s, %s)' % (big, now_))
+        pg.locator('[data-act="lift-lens"][data-v="vol"]').tap(); pg.wait_for_timeout(400); tot = pg.locator('.lens-h .num').inner_text(); ok(tot == '280 kg', 'Volume for that session is 280 kg: the warm-up counts in the weight lifted (%s)' % tot)
         c.close()
         # a marked warm-up last time is left out of today's target; an unmarked lighter set is not
         st = log(sess(1, 2, [('incline-dumbbell-press', [(20, 10), (20, 10), (20, 10)]), ('chest-supported-row', [(14, 12), (30, 9), (30, 8)])], warm=[(10, 12)]))
