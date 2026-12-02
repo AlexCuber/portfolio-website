@@ -13,6 +13,8 @@
   --green: #1aa858; --green-ink: #0d7a3c; --green-soft: #dff5e7;
   --lime: #b6ff1a; --lime-ink: #0c1a08; --lime-glow: rgba(140, 205, 10, 0.4);
   --hot: #f26a2e; --hot-ink: #b4461a; --hot-soft: #ffe9dd;
+  /* in a workout, a set that is a best is gold since 3 Dec 2026 (his request): its tick, its star and its fields. Records elsewhere stay the orange of --hot */
+  --gold: #e8ad0c; --gold-ink: #7d5800; --gold-soft: #fff2c9; --gold-on: #3a2900;
   --series-1: #3f1a98; --series-1b: #9a4fe8; --series-2: #7d898c; --line-lo: #3f1a98; --line-mid: #6c33c4; --line-hi: #9a4fe8; --line-top: #9a4fe8; --chart-dot: #6c33c4;
   --ring-mid: var(--teal); --ring-end: var(--accent); --mark: var(--green); --bar-card: var(--surface); --bar-btn: var(--surface-2);
   --s0-soft: var(--accent-soft); --s0-ink: var(--accent-ink); --s1-soft: var(--teal-soft); --s1-ink: var(--teal-ink); --s2-soft: var(--rose-soft); --s2-ink: var(--rose-ink);
@@ -47,6 +49,7 @@
   --green: #2fbf68; --green-ink: #5fe092; --green-soft: #0f2e1e;
   --lime: #b6ff1a; --lime-ink: #0c1a08; --lime-glow: rgba(182, 255, 26, 0.22);
   --hot: #ff8a4c; --hot-ink: #ffb38a; --hot-soft: #3b2010;
+  --gold: #f6c744; --gold-ink: #ffdc7a; --gold-soft: #3a2e0c; --gold-on: #2e2100;
   --series-1: #7a52ea; --series-1b: #c39bff; --series-2: #7b8a8d; --line-lo: #7a52ea; --line-mid: #9d76f5; --line-hi: #c39bff; --line-top: #c39bff; --chart-dot: #a783f8;
   --mark: var(--lime); --bar-card: var(--surface-2); --bar-btn: var(--line-strong);
   --violet: #9a85ff; --violet-ink: #b9a9ff; --violet-soft: #221b4d;
@@ -272,18 +275,18 @@ main { flex: 1; padding: 8px 16px 28px; display: flex; flex-direction: column; g
 .field input::placeholder { color: var(--muted); opacity: 0.5; }
 .field span { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: var(--t-cap); color: var(--muted); font-weight: 600; pointer-events: none; }
 .set.done .field input { background: var(--green-soft); border-color: transparent; }
-.set.pr .field input { background: var(--hot-soft); }
+.set.pr .field input { background: var(--gold-soft); }
 .tick { appearance: none; width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; padding: 0; }
 .tick svg { width: 24px; height: 24px; stroke: var(--line-strong); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .set.done .tick { background: var(--green); border-color: var(--green); }
 .set.done .tick svg { stroke: #fff; }
-.set.pr .tick { background: var(--hot); border-color: var(--hot); }
-.set.pr .tick svg { fill: #fff; stroke: #fff; stroke-width: 1.5; }
+.set.pr .tick { background: var(--gold); border-color: var(--gold); }
+.set.pr .tick svg { fill: var(--gold-on); stroke: var(--gold-on); stroke-width: 1.5; }
 .tick.pop { animation: pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes pop { 0% { transform: scale(0.72); } 100% { transform: scale(1); } }
 .recs { display: flex; flex-wrap: wrap; gap: 6px; }
-.rec-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--hot-soft); color: var(--hot-ink); font-weight: 700; font-size: var(--t-label); padding: 5px 11px 5px 8px; border-radius: 999px; line-height: 1.2; }
-.rec-chip svg { width: 15px; height: 15px; fill: var(--hot); flex: none; }
+.rec-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; font-size: var(--t-label); padding: 5px 11px 5px 8px; border-radius: 999px; line-height: 1.2; }
+.rec-chip svg { width: 15px; height: 15px; fill: var(--gold); flex: none; }
 .rec-chip.new { animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .note-in, .notes-in { width: 100%; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface); padding: 10px 12px; font-size: var(--t-lead); }
 .notes-in { min-height: 72px; resize: vertical; }
@@ -975,7 +978,7 @@ button.link { appearance: none; background: none; border: 0; padding: 12px 8px; 
 .fold-t small { font-size: var(--t-label); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .exc.fold.done .fold-t b { color: var(--ink-2); }
 .fold-star { display: inline-block; margin-left: 5px; }
-.fold-star svg { width: 13px; height: 13px; fill: var(--hot); vertical-align: -1px; }
+.fold-star svg { width: 13px; height: 13px; fill: var(--gold); vertical-align: -1px; }
 .fold-go { flex: none; display: grid; }
 .fold-go svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .exc.cur { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), var(--card-shadow); }

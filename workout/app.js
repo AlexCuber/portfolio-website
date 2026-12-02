@@ -3556,11 +3556,11 @@ var LIBRARY = (function () {
      bests link opens Personal bests. ui.liftAt is '' (home), 'mus' (ui.liftGrp), 'one' (ui.ex), 'all' or 'pb'.
      Every statement on these pages carries a number and, where there is one, the next thing to do.
 
-     The words. A lift is NEW until it has four sessions. After that its strength in the last P weeks (ui.liftPer: 4, 8
+     The words. A lift is NEW until it has three sessions (four until 3 Dec 2026). After that its strength in the last P weeks (ui.liftPer: 4, 8
      or 12) is compared with the P weeks before: CLIMBING from +1.75 %, SLIPPING from -1.75 %, STUCK when its last three
      sessions did not beat the one before them (stallOf), otherwise HOLDING. A lift not trained in the last P weeks is
      left out of the counts. A muscle group is on target at 10 to 20 hard sets a week. */
-  var SETS_LO = 10, SETS_HI = 20, TREND_MIN = 4, TREND_PCT = 1.75, PERIODS = [4, 8, 12], IDX_WEEKS = 12;
+  var SETS_LO = 10, SETS_HI = 20, TREND_MIN = 3, TREND_PCT = 1.75, PERIODS = [4, 8, 12], IDX_WEEKS = 12;
   var ST = { climb: ['Climbing', 'stUp'], hold: ['Holding', 'stEq'], stuck: ['Stuck', 'stPause'], slip: ['Slipping', 'stDn'], 'new': ['New lift', 'plus'], idle: ['Resting', 'stEq'] };
   IC.stUp = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
   IC.stDn = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"/></svg>';
@@ -3906,7 +3906,7 @@ var LIBRARY = (function () {
     if (o.n < TREND_MIN) {
       /* no trend yet: the last session, how far to a trend, the last two sessions set by set */
       h += '<section class="card xhead"><div class="xh-top"><div><p class="cap">Last session · ' + dateY(last.date) + '</p><p class="xh-big num">' + bigTop + '</p></div>' + stChip('new') + '</div><p class="xh-line">' + esc(vsLine(o)) + '</p>' +
-        '<div class="segs" role="img" aria-label="' + o.n + ' of ' + TREND_MIN + ' sessions logged">' + [0, 1, 2, 3].map(function (i) { return '<i' + (i < o.n ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p class="cap">' + o.n + ' of ' + TREND_MIN + ' sessions logged. Your trend line starts after ' + TREND_MIN + '.</p></section>';
+        '<div class="segs" role="img" aria-label="' + o.n + ' of ' + TREND_MIN + ' sessions logged">' + PERIODS.slice(0, TREND_MIN).map(function (x, i) { return '<i' + (i < o.n ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p class="cap">' + o.n + ' of ' + TREND_MIN + ' sessions logged. Your trend line starts after ' + TREND_MIN + '.</p></section>';
       if (o.n >= 2) h += vsCard(o);
       return h + '<section class="nextp solo"><h3>Next session</h3><p>' + esc(nx.text) + '</p></section>';
     }
