@@ -154,10 +154,10 @@ try:
             js('.bd-ctl [data-act="lift-menu"]'); js('.mlist [data-v="att"]')
             sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways'); shot('board')
 
-            # ---- a lift with under four sessions
+            # ---- a lift with under three sessions (four until 3 Dec 2026)
             js('.brow[data-ex="cable-lateral-raise"]')
             ok(T('.lv-back') == 'All lifts' and T('.xh-top .stc') == 'New lift' and T('.xh-big') == '10 kg × 13' and T('.xh-line') == '3 reps more than last time.', 'a new lift compares its two sessions in a sentence: %s' % T('.xh-line'))
-            ok(pg.locator('.segs i').count() == 4 and pg.locator('.segs i.on').count() == 2 and T('.xhead > .cap') == '2 of 4 sessions logged. Your trend line starts after 4.', 'and shows how far it is from a trend: %s' % T('.xhead > .cap'))
+            ok(pg.locator('.segs i').count() == 3 and pg.locator('.segs i.on').count() == 2 and T('.xhead > .cap') == '2 of 3 sessions logged. Your trend line starts after 3.', 'and shows how far it is from a trend: %s' % T('.xhead > .cap'))
             ok(pg.locator('.vs-set').count() == 3 and A('.vs-top b') == ['Set 1 · 10 kg', 'Set 2 · 10 kg', 'Set 3 · 10 kg'] and A('.vs-top .dtag') == ['+1 rep'] * 3 and A('.vs-bar b') == ['12', '13'] * 3, 'This session vs last: each set as two bars with the difference: %s' % A('.vs-top .dtag'))
             wd = pg.evaluate("[].map.call(document.querySelector('.vs-set').querySelectorAll('.vs-bar i'), function (i) { return i.getBoundingClientRect().width; })"); ok(abs(wd[0] / wd[1] - 12 / 13) < 0.02, 'the bars are as long as the reps: %s' % [round(x) for x in wd])
             ok(pg.locator('.nextp.solo').count() == 1 and pg.locator('[data-act="lift-lens"], [data-chart="exc"], .bests3, .srow').count() == 0, 'it has a Next session and no trend graph yet')
