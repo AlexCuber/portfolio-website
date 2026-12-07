@@ -55,8 +55,7 @@ async def main():
                 await pg.evaluate("document.getElementById('x-%s').scrollIntoView({block:'start'}); window.scrollBy(0, -90)" % u); await pg.wait_for_timeout(250); await pg.screenshot(path=os.path.join(SH, 'W-%s%d.png' % (scheme[0], w)))
                 await pg.fill('#w-%s-0' % u, '60'); await pg.fill('#r-%s-0' % u, '8'); await pg.click('[data-act="tick"][data-u="%s"][data-i="0"]' % u); await pg.wait_for_timeout(300)
                 await pg.reload(); await pg.wait_for_timeout(600); ok(await pg.locator('#x-%s .set.warm.done' % u).count() == 2, 'they survive a reload')
-                await pg.click('#wbar-fin'); await pg.wait_for_timeout(200)
-                if await pg.locator('#wbar-fin:has-text("Sure")').count(): await pg.click('#wbar-fin')
+                await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(200)
                 await pg.wait_for_timeout(700); tiles = (await pg.locator('.sheet .tiles').inner_text()).replace('\n', ' ')
                 s = await pg.evaluate("Object.values(" + LS + ".sessions).find(x => x.id === '%s')" % d['id']); en = s['entries'][0]
                 ok(len(en['sets']) == 1 and len(en.get('warm', [])) == 2 and en['warm'][1]['r'] == 6 and en['sets'][0]['w'] == 60, 'saved as warm-up beside the one working set: %s' % en.get('warm'))

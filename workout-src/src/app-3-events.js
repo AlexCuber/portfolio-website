@@ -56,7 +56,7 @@
     document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock(elapsed(d));
     document.getElementById('wmini-s').textContent = (next ? exi(next.ex).name + ' · ' : '') + p.done + ' of ' + p.all + ' sets done';
   }
-  function drawRest() { drawRestCore(); drawMini(); }
+  function drawRest() { drawRestCore(); drawMini(); drawState(); }
   function drawRestCore() {
     var tm = state.draft && state.draft.timer;
     if (tm) { drawTimer(tm); return; }

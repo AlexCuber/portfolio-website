@@ -34,7 +34,7 @@ async def main():
                 tg = await pg.evaluate("[...document.querySelectorAll('.exc-target')].map(e => [e.innerText, e.scrollWidth <= e.clientWidth, Math.round(e.getBoundingClientRect().height)])")
                 ok(len(tg) >= 1 and all(t[1] and t[2] <= 26 and '\u2013' not in t[0] for t in tg), 'the line under the open exercise\'s name is one line, not cut, with short dashes: %s' % tg[0])
                 rr = await pg.evaluate("['#rest', '#wmini'].map(q => parseFloat(getComputedStyle(document.querySelector(q)).borderTopLeftRadius))"); ok(all(r >= 30 for r in rr), 'the countdown bar and the minimised bar have round ends: %s' % rr)
-                br = await pg.evaluate("['#wbar-fin', '.seg', '.seg button', '.btn', '.icon-btn'].map(q => { const e = document.querySelector(q); return e ? [q, parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2 - 1] : [q, true] })")
+                br = await pg.evaluate("['#wbar-state', '.seg', '.seg button', '.btn', '.icon-btn'].map(q => { const e = document.querySelector(q); return e ? [q, parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2 - 1] : [q, true] })")
                 ok(all(x[1] for x in br), 'buttons and segmented controls have fully round ends: %s' % br)
                 await fits('workout open'); nm = await pg.evaluate("[document.getElementById('wbar-name').scrollWidth, document.getElementById('wbar-name').clientWidth]"); ok(nm[0] <= nm[1], 'the session name fits beside the minimise button: %s' % nm)
                 d = await pg.evaluate(LS + ".draft"); u = d['items'][0]['u']
@@ -62,8 +62,7 @@ async def main():
                 await pg.click('.next [data-act="go-workout"]'); await pg.wait_for_timeout(400); ok(not await tabs(), 'Back to the workout on Train opens it too')
                 await pg.evaluate("location.hash = 'exercises'"); await pg.wait_for_timeout(600); ok(await tabs() and await pg.is_visible('#wmini'), 'leaving by the address minimises instead of losing the tabs')
                 await pg.click('#wmini'); await pg.wait_for_timeout(400); await pg.reload(); await pg.wait_for_timeout(700); ok(not await tabs() and await pg.is_visible('#wbar'), 'an open workout is still open after a reload')
-                await pg.click('#wbar-fin'); await pg.wait_for_timeout(200)
-                if await pg.locator('#wbar-fin:has-text("Sure")').count(): await pg.click('#wbar-fin')
+                await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(200)
                 await pg.wait_for_timeout(700); await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(300)
                 ok(await tabs() and not await pg.is_visible('#wmini') and await pg.evaluate(LS + ".draft") is None, 'after finishing, the tabs are back and the bar is gone')
                 # ---- editing a saved workout keeps the tabs

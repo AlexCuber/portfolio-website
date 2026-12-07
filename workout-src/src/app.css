@@ -1457,3 +1457,10 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 }
 /* on the narrowest phones the status of a muscle is its icon alone; the word is still read out */
 @media (max-width: 340px) { .mr-a .stc { width: 24px; padding: 0; justify-content: center; gap: 0; } .mr-a .stc span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+
+/* ---------- the Rest / Go pill on a running workout's bar (7 Dec 2026) ---------- */
+.wbar-state { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 40px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); font-family: var(--font-display); font-weight: 700; font-size: var(--t-lead); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 0.25s, color 0.25s; }
+.wbar-state.rest { background: var(--accent-soft); color: var(--accent-ink); }
+.wbar-state[hidden], .wbar-fin[hidden] { display: none; }
+:root[data-palette="rainbow"] .wbar-state:not(.rest) { background-image: var(--rb-grad); color: var(--rb-btn-ink); }
+@media (prefers-reduced-motion: reduce) { .wbar-state { transition: none; } }

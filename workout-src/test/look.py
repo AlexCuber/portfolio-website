@@ -55,7 +55,7 @@ async def main(only=None):
                 await pg.wait_for_timeout(3300); await pg.fill('#w-%s-2' % us[0], '95'); await pg.fill('#r-%s-2' % us[0], '9'); await pg.click('[data-act="tick"][data-u="%s"][data-i="2"]' % us[0]); await pg.wait_for_timeout(500); await shot('work-rec2')
                 await pg.wait_for_timeout(3200); await shot('work-quiet')
                 await scroll(520); await shot('work-chips'); await scroll(0)
-                await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await pg.click('#wbar-fin'); await pg.wait_for_timeout(900); await shot('summary')
+                await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(900); await shot('summary')
                 await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(300)
                 await pg.click('[data-act="settings"]'); await pg.wait_for_timeout(400); await shot('settings')
                 await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200); await scroll(560)

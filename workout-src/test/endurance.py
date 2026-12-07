@@ -19,8 +19,7 @@ async def page(b, state, errs, scheme='light', w=390):
     await pg.goto('http://127.0.0.1:%d/index.html' % PORT); await pg.wait_for_timeout(700)
     return c, pg
 async def finish(pg):
-    await pg.click('#wbar-fin'); await pg.wait_for_timeout(200)
-    if await pg.locator('#wbar-fin:has-text("Sure")').count(): await pg.click('#wbar-fin')
+    await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(200)
     await pg.wait_for_timeout(700)
 async def main():
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=os.path.join(ROOT, '..', 'dist', 'pwa'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8); errs = []

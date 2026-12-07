@@ -67,13 +67,22 @@
     }
     progSeen = { key: key, done: p.done, prs: prs };
   }
+  /* The pill at the right of a running workout's bar says Rest while the rest countdown runs and Go otherwise (7 Dec 2026,
+     his request; Finish was there before and is now only the button at the end of the workout). It has one width and two
+     colours, and is drawn again with the countdown, four times a second. */
+  function drawState() {
+    var el = document.getElementById('wbar-state'), d = state.draft; if (!el || el.hidden || !d) return;
+    var r = !d.timer && !d.pauseAt && rest.until && rest.until > Date.now(), t = r ? 'Rest' : 'Go';
+    if (el.textContent !== t) el.textContent = t;
+    el.classList.toggle('rest', !!r);
+  }
   function chrome() {
     var d = state.draft, live = wLive() && !state.ui.wmin && state.ui.tab === 'log' && !editor, bar = document.getElementById('bar'), wbar = document.getElementById('wbar'), tab = state.ui.tab, now = new Date();
     var pre = !live && preOn() && !document.body.classList.contains('setup'), fin = document.getElementById('wbar-fin'), mn = wbar.querySelector('.wbar-min');
     var lv = tab === 'progress' && state.ui.prog === 'lifts' && !document.body.classList.contains('setup'), deep = lv && document.body.classList.contains('lv-deep'), bx = document.getElementById('bar-x');
     bar.hidden = !!(live || pre || deep); wbar.hidden = !(live || pre); wbar.classList.toggle('pre', pre);
     bx.innerHTML = lv && !deep && view.querySelector('.lsum') ? perMenu() : ''; bar.classList.toggle('has-x', !!bx.innerHTML);
-    fin.dataset.act = pre ? 'start' : 'finish'; fin.dataset.key = pre ? preKey : ''; mn.dataset.act = pre ? 'pre-close' : 'wmin';
+    fin.dataset.act = 'start'; fin.dataset.key = pre ? preKey : ''; fin.hidden = !pre; document.getElementById('wbar-state').hidden = !live; mn.dataset.act = pre ? 'pre-close' : 'wmin';
     mn.setAttribute('aria-label', pre ? 'Back without starting' : 'Minimise the workout and go to the rest of the app');
     if (pre) {
       var pr = getRoutine(preKey), ps = rStats(pr);
@@ -87,8 +96,7 @@
     var p = draftProgress();
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
     document.getElementById('wbar-sub').textContent = d.pauseAt ? 'Paused' : p.done + ' of ' + p.all + ' sets done';
-    drawProg(d, p);
-    fin.disabled = !draftCount(); fin.textContent = armed === 'finish' ? 'Sure?' : 'Finish';
+    drawState(); drawProg(d, p);
     tickClock();
   }
   function tickClock() {

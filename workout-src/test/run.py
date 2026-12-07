@@ -59,7 +59,7 @@ async def flow_basic(ctx, shot):
     await pg.click('[data-act="lib"][data-key="mine"]'); await pg.wait_for_timeout(300); await shot(pg, 't-lib-mine', full=False)
     await pg.click('#wmini'); await pg.wait_for_timeout(300)
     # finish (armed)
-    await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await pg.click('#wbar-fin'); await pg.wait_for_timeout(700)
+    await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(700)
     await shot(pg, 't-summary', full=False)
     await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(300); await shot(pg, 't-home2')
     print(await pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('workout-log-v1'));return JSON.stringify({n:Object.keys(s.sessions).length,draft:s.draft,keys:Object.values(s.sessions).map(x=>[x.key,x.dur,x.entries.length])})})()"))
