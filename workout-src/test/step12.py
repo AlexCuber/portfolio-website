@@ -89,8 +89,7 @@ async def main(only=None):
                 ok(await pg.locator('[data-act="clock"]:has-text("Change the date")').count() == 1, 'the end of the workout also links to the date and time')
                 # ---- comparison
                 await pg.evaluate("(()=>{const s=%s; s.draft.startedAt=Date.now()-61*60000; localStorage.setItem('workout-log-v1', JSON.stringify(s))})()" % LS); await pg.reload(); await pg.wait_for_timeout(500)
-                await pg.click('#wbar-fin'); await pg.wait_for_timeout(200)
-                if await pg.locator('#wbar-fin:has-text("Sure")').count(): await pg.click('#wbar-fin')
+                await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(200)
                 await pg.wait_for_timeout(900)
                 txt = await pg.locator('.sheet').inner_text(); print('   summary:', txt.replace('\n', ' | ')[:700])
                 ok('compared with last time' in txt.lower() and 'Your last Upper A was on' in txt, 'the summary compares with the last Upper A')

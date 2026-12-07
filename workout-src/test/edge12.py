@@ -91,7 +91,7 @@ async def main():
             await pg.click('[data-act="pre"][data-key="lowerA"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400)
             it = await pg.evaluate(LS + ".draft.items[0]"); u = it['u']
             for i in range(it['sets']): await pg.fill('#w-%s-%d' % (u, i), '100'); await pg.fill('#r-%s-%d' % (u, i), str(it['hi'])); await pg.click('[data-act="tick"][data-u="%s"][data-i="%d"]' % (u, i)); await pg.wait_for_timeout(60)
-            await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await pg.click('#wbar-fin'); await pg.wait_for_timeout(700)
+            await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(700)
             t = await pg.locator('.sheet .note').inner_text(); ok('goes up to 102.5 kg for %d reps' % it['lo'] in t, 'top of the range on every set: "%s"' % t)
             await pg.screenshot(path=os.path.join(SH, 'E-summary-up.png'))
             await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)

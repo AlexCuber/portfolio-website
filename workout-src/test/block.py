@@ -60,8 +60,7 @@ try:
         ok(ph == lastw, 'the weight is last time\'s (%s) and nothing goes up' % ph)
         d = pg.evaluate(LS + '.draft'); u = d['items'][0]['u']
         for i in range(len(d['items'][0]['rows'])): pg.click('[data-act="tick"][data-u="%s"][data-i="%d"]' % (u, i)); pg.wait_for_timeout(250)
-        pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(300)
-        if pg.locator('#wbar-fin').count() and pg.locator('#wbar-fin').is_visible(): pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(500)
+        pg.evaluate("document.getElementById('finish-btn').click()"); pg.wait_for_timeout(500)
         saved = pg.evaluate("(function () { var s = " + LS + ".sessions; return Object.keys(s).map(function (k) { return s[k]; }).filter(function (x) { return x.easy; }).length; })()")
         ok(saved == 1, 'the saved workout is marked as an easy-week one')
         pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(500)

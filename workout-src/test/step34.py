@@ -52,7 +52,7 @@ async def main():
             txt = await pg.locator('#view').inner_text(); ok('lb' in txt.split() and 'kg' not in txt.split(), 'the workout screen says lb, never kg')
             u = await pg.evaluate(LS + ".draft.items.map(i=>i.u)")
             for i in range(3): await pg.fill('#w-%s-%d' % (u[0], i), '135'); await pg.fill('#r-%s-%d' % (u[0], i), '10'); await pg.click('[data-act="tick"][data-u="%s"][data-i="%d"]' % (u[0], i)); await pg.wait_for_timeout(60)
-            await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await pg.click('#wbar-fin'); await pg.wait_for_timeout(600); await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)
+            await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(600); await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)
             await pg.click('[data-act="pre"][data-key="tpl-fb-a"]'); await pg.click('#wbar-fin'); await pg.wait_for_timeout(400); u = await pg.evaluate(LS + ".draft.items.map(i=>i.u)")
             ok(await pg.get_attribute('#w-%s-0' % u[0], 'placeholder') == '140' and 'goes up by 5 lb' in await pg.locator('#x-%s .last-hint' % u[0]).last.inner_text(), 'in pounds the next step up is 5 lb (135 -> 140)')
             await openhelp(pg, u[0]); await pg.wait_for_timeout(300)
@@ -152,7 +152,7 @@ async def main():
                 it = await pg.evaluate(LS + ".draft.items[1]"); ok(it['ex'] == pick and it['sets'] == items[1]['sets'] and it['lo'] == items[1]['lo'] and it['hi'] == items[1]['hi'] and len(it['rows']) >= items[1]['sets'], 'picking one puts it in the same slot with the same sets and rep range')
                 await pg.click('#x-%s [data-act="ex-menu"]' % it['u']); await pg.wait_for_timeout(200); ok(await pg.locator('.sheet [data-act="swap-open"]').count() == 1, 'the exercise menu has the swap too'); await pg.evaluate("document.querySelector('#scrim').click()"); await pg.wait_for_timeout(150)
                 # finish: reps left are saved and feed the next target
-                await pg.click('#wbar-fin'); await pg.wait_for_timeout(200); await pg.click('#wbar-fin'); await pg.wait_for_timeout(700)
+                await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(700)
                 sess = [s for s in (await pg.evaluate(LS + ".sessions")).values() if s['date'] == datetime.date.today().isoformat()][0]
                 ok([x.get('rir') for x in sess['entries'][0]['sets']] == [3] * items[0]['sets'], 'reps left are saved with each set')
                 await pg.click('[data-act="sheet-x"]'); await pg.wait_for_timeout(200)

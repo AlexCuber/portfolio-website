@@ -60,7 +60,7 @@ try:
         pg.evaluate("(function () { var s = %s; s.draft.startedAt = Date.now() - 3600000; s.draft.paused = 1500000; delete s.draft.pauseAt; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % LS)
         pg.reload(); pg.wait_for_timeout(700); tc = secs(pg.locator('#wbar-clock-t').inner_text()); ok(2100 <= tc <= 2106, 'an hour since the start with 25 minutes paused reads 35:00 (%s)' % pg.locator('#wbar-clock-t').inner_text())
         pg.locator('#wbar-clock').tap(); pg.wait_for_timeout(1500)       # finish while paused: the pause that is on is left out too
-        pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(300); pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(900)
+        pg.evaluate("document.getElementById('finish-btn').click()"); pg.wait_for_timeout(900)
         docs = [x for x in pg.evaluate("Object.values(%s.sessions)" % LS) if x['id'] != 's1']
         ok(len(docs) == 1 and 2100 <= docs[0]['dur'] <= 2108 and pg.evaluate(LS + '.draft') is None, 'the saved workout is 35 minutes long, not 60 (%s s)' % (docs[0]['dur'] if docs else None))
         c.close()
@@ -92,7 +92,7 @@ try:
         ok(pg.locator(X + '.set:not(.warm)').count() == 1 and 'has to count' in pg.locator('#toast').inner_text(), 'the last set cannot become a warm-up')
         # 10 x 12 as warm-up (ticked), one set of 20 x 8: 120 + 160 lifted, one set, top weight 20
         pg.fill('#w-%s-0' % u, '20'); pg.fill('#r-%s-0' % u, '8'); pg.locator(X + '.set:not(.warm) [data-act="tick"]').tap(); pg.wait_for_timeout(500)
-        pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(300); pg.locator('#wbar-fin').tap(); pg.wait_for_timeout(900)
+        pg.evaluate("document.getElementById('finish-btn').click()"); pg.wait_for_timeout(900)
         doc = [x for x in pg.evaluate("Object.values(%s.sessions)" % LS) if x['id'] != 's1'][0]; en = doc['entries'][0]
         ok(en['sets'] == [{'w': 20, 'r': 8}] and en.get('warm') == [{'w': 10, 'r': 12}], 'saved as one set with the marked warm-up beside it (the unticked one is not saved): %s' % en)
         txt = pg.locator('.sheet .tiles').inner_text().replace('\n', ' ').replace(',', '')

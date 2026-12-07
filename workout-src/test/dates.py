@@ -18,7 +18,7 @@ async def tick_first(pg):
     u = await pg.evaluate(JS_DRAFT + ".items[0].u")
     await pg.fill('#w-%s-0' % u, '20'); await pg.fill('#r-%s-0' % u, '10'); await pg.click('[data-act="tick"][data-u="%s"][data-i="0"]' % u); await pg.wait_for_timeout(250)
 async def finish(pg):
-    await pg.click('#wbar-fin'); await pg.wait_for_timeout(150); await pg.click('#wbar-fin'); await pg.wait_for_timeout(500)
+    await pg.evaluate("document.getElementById('finish-btn').click()"); await pg.wait_for_timeout(500)
     return await pg.evaluate("Object.values(JSON.parse(localStorage.getItem('workout-log-v1')).sessions)[0]")
 async def main():
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=os.path.join(ROOT, '..', 'dist', 'pwa'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)

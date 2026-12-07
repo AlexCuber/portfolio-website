@@ -23,7 +23,8 @@
     <button class="wbar-min" type="button" data-act="wmin" aria-label="Minimise the workout and go to the rest of the app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
     <button class="wbar-main" type="button" data-act="go-workout"><span class="wbar-name" id="wbar-name">Workout</span><span class="wbar-sub" id="wbar-sub"></span></button>
     <button class="wbar-clock" type="button" id="wbar-clock" data-act="pause" aria-pressed="false" aria-label="Workout time. Tap to pause."><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wc-pause" d="M8 5.5v13M16 5.5v13"/><path class="wc-play" d="M8.5 5.2v13.6L19 12z"/></svg><span id="wbar-clock-t">0:00</span></button>
-    <button class="wbar-fin" type="button" id="wbar-fin" data-act="finish">Finish</button>
+    <span class="wbar-state" id="wbar-state" role="status" hidden>Go</span>
+    <button class="wbar-fin" type="button" id="wbar-fin" data-act="start">Start</button>
     <div class="wbar-prog" id="wbar-prog" aria-hidden="true"></div>
   </header>
   <main id="view"></main>
