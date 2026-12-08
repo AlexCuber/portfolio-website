@@ -70,8 +70,8 @@ try:
         # ---- the strip sits above Next up, and Your plan follows Next up
         c, pg = page(state())
         yw = pg.locator('.weigh').bounding_box()['y']; ys = pg.locator('.btn.start').bounding_box()['y']; yp = pg.locator('.plan-head').first.bounding_box()['y']
-        between = pg.evaluate("(function () { var a = document.querySelector('.btn.start').closest('.card'), n = a.nextElementSibling; return n && n.querySelector('.plan-head') ? 'plan' : n ? n.className : 'none'; })()")
-        ok(yw < ys < yp and between == 'plan', 'Log weight is above Next up, and Your plan comes straight after it (%d < %d < %d)' % (yw, ys, yp))
+        between = pg.evaluate("(function () { var a = document.querySelector('.btn.start').closest('.card'), n = a.nextElementSibling, m = n && n.nextElementSibling; return [n ? n.className : 'none', m && m.querySelector('.plan-head') ? 'plan' : m ? m.className : 'none']; })()")
+        ok(yw < ys < yp and between == ['train-more', 'plan'], 'Log weight is above Next up; after it come the two pills (since 8 Dec) and then Your plan (%d < %d < %d, %s)' % (yw, ys, yp, between))
         ok(pg.locator('.plan-head [data-act="plan-open"]').inner_text().strip() == 'Open' and pg.locator('.plan-head h3').first.inner_text().lower() == 'your plan' and pg.locator('[data-act="plan-edit"]').count() == 0, 'the card is "Your plan" with Open in place of Edit')
         # ---- the page header scrolls away; only a workout's bar stays
         top = lambda sel: pg.evaluate("document.querySelector('%s').getBoundingClientRect().bottom" % sel)

@@ -43,6 +43,7 @@ try:
         sb = pg.locator('.btn.start').bounding_box(); ok(sb['y'] + sb['height'] < 844 - 90, 'with the recap closed, Start is on the first screen (its bottom at %d px)' % (sb['y'] + sb['height']))
         hgt = pg.evaluate("document.documentElement.scrollHeight"); ok(hgt < 1300, 'Train is %d px tall (it was about 1,500)' % hgt)
         ok(pg.locator('.train-more .act').all_inner_texts() == ['New session', 'Empty workout'], 'New session and Empty workout are two pills')
+        ys = pg.evaluate("['.card.next', '.train-more', '.sess-row'].map(function (s) { return Math.round(document.querySelector(s).getBoundingClientRect().top); })"); ok(ys[0] < ys[1] < ys[2], 'and they come straight after Next up, before Your plan: %s' % ys)
         pg.screenshot(path=os.path.join(SH, 'TR-train.png'), full_page=True)
         pg.locator('.sess').nth(1).tap(); pg.wait_for_timeout(400)
         ok(pg.evaluate(LS + '.draft') is None and pg.locator('#wbar-fin').get_attribute('data-key') == keys[1], 'tapping a tile opens that session without starting it')
