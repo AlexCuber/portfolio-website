@@ -339,7 +339,7 @@
   /* warm-up sets count toward Total, and only there: Oleksandr asked for that on 25 Nov */
   function liftVal(e, sets, mode, warm) {
     if (!sets || !sets.length) return null;
-    if (mode === 'tot') return sets.concat(e.log === 'wr' && warm ? warm : []).reduce(function (a, x) { return a + (e.log === 'wr' ? (x.w || 0) * (x.r || 0) : (x.r || 0)); }, 0);
+    if (mode === 'tot') return sets.concat(e.log === 'wr' && warm ? warm : []).reduce(function (a, x) { return a + (e.log === 'wr' ? (x.w || 0) * (x.r || 0) : (x.r || 0)); }, 0) * (e.id && perSide(e.id) ? 2 : 1);
     if (e.log === 'wr' && mode !== 'e1rm') return Math.max.apply(null, sets.map(function (s) { return s.w || 0; }));
     return metric(e, sets);
   }
@@ -440,7 +440,13 @@
   function lastDone(key) { var f = finished(); for (var i = f.length - 1; i >= 0; i--) if (f[i].key === key) return f[i]; return null; }
   function countSets(s) { return (s.entries || []).reduce(function (a, en) { return a + (exi(en.ex).log === 'cardio' ? 0 : en.sets.length); }, 0); }
   /* weight lifted in a workout: every set, warm-up sets included (they count here and in an exercise's Total, nowhere else) */
-  function volOf(s) { var v = 0, bw = null; (s.entries || []).forEach(function (en) { var e = exi(en.ex); if (e.log !== 'wr' && e.log !== 'bw') return; var add = 0; if (BW_LIFTS[en.ex]) { if (bw == null) bw = bwAt(s.date || today()); add = bw; } en.sets.concat(en.warm || []).forEach(function (x) { v += ((x.w || 0) + add) * x.r; }); }); return v; }
+  /* "Weight is per side" (8 Dec 2026, his request): for an exercise done with a dumbbell in each hand, or one arm or leg at a
+     time, the weight typed is one side's. settings.perSide[exerciseId] marks it; it is set once, when the exercise is created,
+     in the session editor or in the exercise's menu, and stays. Only the weight lifted doubles (a workout's total, the weekly
+     chart, the tile, the tonnes milestone, Volume on Lifts): targets, steps, records, strength and graphs stay one side's. */
+  function perSide(id) { return !!(state.settings.perSide && state.settings.perSide[id]) && exi(id).log === 'wr'; }
+  function setPerSide(id, on) { var m = state.settings.perSide = state.settings.perSide || {}; if (on) m[id] = true; else delete m[id]; saveSettings(); }
+  function volOf(s) { var v = 0, bw = null; (s.entries || []).forEach(function (en) { var e = exi(en.ex); if (e.log !== 'wr' && e.log !== 'bw') return; var add = 0, k = perSide(en.ex) ? 2 : 1; if (BW_LIFTS[en.ex]) { if (bw == null) bw = bwAt(s.date || today()); add = bw; } en.sets.concat(en.warm || []).forEach(function (x) { v += ((x.w || 0) + add) * x.r * k; }); }); return v; }
   function durOf(s) { if (s.dur != null) return s.dur; if (!s.startedAt || !s.finishedAt) return null; var d = (s.finishedAt - s.startedAt) / 1000; return d >= 300 && d <= 18000 ? d : null; }
   function weeksWith(list) { var w = {}; list.forEach(function (s) { var k = weekStart(s.date); (w[k] = w[k] || []).push(s); }); return w; }
   function streakWeeks(list) {

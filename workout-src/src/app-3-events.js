@@ -429,6 +429,9 @@
       case 'pick-group': if (picker) { picker.group = a.dataset.key; pickerSheet(); } break;
       case 'pick': pickExercise(a.dataset.ex); break;
       case 'create-ex': picker = { mode: 'create', creating: true, q: libQ, group: GROUPS.indexOf(state.ui.lib) >= 0 ? state.ui.lib : 'Chest' }; pickerSheet(); break;
+      case 'cx-side': a.setAttribute('aria-checked', a.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); break;
+      case 'ed-side': if (editor) { setPerSide(a.dataset.ex, !perSide(a.dataset.ex)); render(); } break;
+      case 'side-toggle': it = findItem(u); if (it) { setPerSide(it.ex, !perSide(it.ex)); closeSheet(); render(); toast(perSide(it.ex) ? 'Weight counts per side' : 'Weight counts once'); } break;
       case 'cx-new': if (picker) { picker.creating = true; if (GROUPS.indexOf(picker.group) < 0) picker.group = 'Chest'; pickerSheet(); } break;
       case 'cx-back': if (picker && picker.mode !== 'create') { picker.creating = false; picker.group = 'all'; pickerSheet(); } else closeSheet(); break;
       case 'cx-save': {
@@ -436,6 +439,7 @@
         var cid = 'c' + uid(), mode = picker && picker.mode;
         state.custom[cid] = { id: cid, name: nm, group: document.getElementById('cx-group').value, kind: document.getElementById('cx-kind').value, cue: (document.getElementById('cx-cue').value || '').trim(), createdAt: Date.now(), updatedAt: Date.now() };
         CAT = null; mark('exercises/' + cid);
+        if (state.custom[cid].kind === 'M' && document.getElementById('cx-side').getAttribute('aria-checked') === 'true') setPerSide(cid, true);
         if (mode && mode !== 'create') { picker.creating = false; pickExercise(cid); if (picker && picker.mode === 'editor') { picker.q = ''; picker.group = 'all'; pickerSheet(); } }
         else { closeSheet(); libQ = ''; render(); toast('Exercise saved'); }
         break;
@@ -562,6 +566,7 @@
   });
   document.addEventListener('change', function (ev) {
     var el = ev.target;
+    if (el.id === 'cx-kind') { var sr = document.getElementById('cx-side-row'); if (sr) sr.hidden = el.value !== 'M'; return; }
     if (el.id === 'block-start' && el.value && el.value <= today()) { state.settings.block = Object.assign({}, state.settings.block, { start: weekStart(el.value), easy: null }); saveSettings(); render(); blockSheet(); return; }
     if (el.id === 'draft-date' && state.draft && el.value) { state.draft.date = el.value; state.draft.dateSet = true; touchDraft(); }
     if (el.id === 'draft-dur' && state.draft && state.draft.editing) { var mins = num(el.value); state.draft.dur = mins > 0 ? Math.round(Math.min(600, mins) * 60) : null; touchDraft(); }

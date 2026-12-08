@@ -3244,3 +3244,9 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 .wbar-state[hidden], .wbar-fin[hidden] { display: none; }
 :root[data-palette="rainbow"] .wbar-state:not(.rest) { background-image: var(--rb-grad); color: var(--rb-btn-ink); }
 @media (prefers-reduced-motion: reduce) { .wbar-state { transition: none; } }
+
+/* ---------- "Weight is per side" (8 Dec 2026): the switch in the create form and under an exercise in the session editor ---------- */
+.setting.cx-side, .setting.ed-side { padding: 4px 0; }
+.setting.ed-side { margin-top: 8px; }
+.setting.ed-side b { font-weight: 600; font-size: var(--t-body); }
+.setting[hidden] { display: none; }
