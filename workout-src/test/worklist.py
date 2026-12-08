@@ -112,6 +112,16 @@ try:
         pg.locator('#wbar-clock').tap(); pg.wait_for_timeout(300)
         ok(pg.locator('#finish-btn').count() == 1 and pg.locator('#finish-btn').inner_text().strip().lower() == 'finish workout', 'Finish workout is the button at the end of the list')
         pg.screenshot(path=os.path.join(SH, 'WL-state.png')); c.close()
+        # ---- a superset made during the workout (8 Dec 2026)
+        c, pg = page(full); its = draft(pg)['items']; U = [x['u'] for x in its]; r0 = its[0]['restSec']
+        menu = lambda u: (pg.evaluate("document.querySelector('[data-act=\"ex-menu\"][data-u=\"%s\"]').click()" % u), pg.wait_for_timeout(300))
+        menu(U[0]); ok(pg.locator('#sheet [data-act="ss-toggle"]').inner_text().strip() == 'Superset with the next exercise', 'the menu of an exercise offers "Superset with the next exercise"')
+        pg.locator('#sheet [data-act="ss-toggle"]').tap(); pg.wait_for_timeout(400); d2 = draft(pg)['items']
+        ok(d2[0]['link'] is True and d2[0]['restSec'] == 10 and pg.locator('.group-tag').first.inner_text().startswith('Superset') and pg.locator('.exc.cur').count() == 2, 'it links the two: a Superset label, and both open together')
+        tick(pg, U[0], 0); pg.wait_for_timeout(400); ok(not pg.locator('#rest').is_visible() and pg.evaluate("document.getElementById('wbar-state').textContent") == 'Go', 'after the first exercise of the pair there is no rest: straight to the second')
+        menu(U[0]); ok(pg.locator('#sheet [data-act="ss-toggle"]').inner_text().strip() == 'End the superset', 'the same place ends it'); pg.locator('#sheet [data-act="ss-toggle"]').tap(); pg.wait_for_timeout(400); d3 = draft(pg)['items']
+        ok(not d3[0]['link'] and d3[0]['restSec'] == r0 and pg.locator('.exc.cur').count() == 1, 'and the rest of %d s is back' % r0)
+        pg.evaluate("document.querySelector('[data-act=\"ex-open\"][data-u=\"%s\"]').click()" % U[-1]); pg.wait_for_timeout(300); menu(U[-1]); ok(pg.locator('#sheet [data-act="ss-toggle"]').count() == 0, 'the last exercise has nothing to pair with'); c.close()
 
         # ---- tips show once, in a log that is new
         few = dict(full); keep = sorted([k for k, v in full['sessions'].items() if v['key'] == 'upperB'])[-2:]; few['sessions'] = {k: full['sessions'][k] for k in keep}

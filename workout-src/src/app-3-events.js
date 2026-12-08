@@ -430,6 +430,8 @@
       case 'pick': pickExercise(a.dataset.ex); break;
       case 'create-ex': picker = { mode: 'create', creating: true, q: libQ, group: GROUPS.indexOf(state.ui.lib) >= 0 ? state.ui.lib : 'Chest' }; pickerSheet(); break;
       case 'cx-side': a.setAttribute('aria-checked', a.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); break;
+      case 'ed-link': if (editor && editor.items[+a.dataset.i]) { editor.items[+a.dataset.i].link = !editor.items[+a.dataset.i].link; render(); } break;
+      case 'ss-toggle': it = findItem(u); if (it && d) { if (it.link) { it.link = false; it.restSec = it.restWas >= 30 ? it.restWas : exi(it.ex).restSec; } else { it.restWas = it.restSec; it.link = true; it.restSec = 10; } touchDraft(); closeSheet(); render(); toast(it.link ? 'Superset: back to back with the next exercise' : 'Superset ended'); } break;
       case 'ed-side': if (editor) { setPerSide(a.dataset.ex, !perSide(a.dataset.ex)); render(); } break;
       case 'side-toggle': it = findItem(u); if (it) { setPerSide(it.ex, !perSide(it.ex)); closeSheet(); render(); toast(perSide(it.ex) ? 'Weight counts per side' : 'Weight counts once'); } break;
       case 'cx-new': if (picker) { picker.creating = true; if (GROUPS.indexOf(picker.group) < 0) picker.group = 'Chest'; pickerSheet(); } break;

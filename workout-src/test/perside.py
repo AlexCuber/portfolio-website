@@ -39,11 +39,16 @@ try:
         js('[data-act="ex-menu"][data-u="%s"]' % u); ok(pg.locator('#sheet [data-act="side-toggle"]').inner_text().strip() == 'Weight is per side · off', 'the menu of a weighted exercise has "Weight is per side", off to begin with')
         js('#sheet [data-act="side-toggle"]')
         ok(pg.evaluate(LS + ".settings.perSide")[IP] is True and hd()[1] == 'kg each', 'one tap turns it on, it is kept in settings, and the column now says "kg each": %s' % hd())
+        tagc = lambda: pg.evaluate("(function () { var t = document.querySelector('#x-%s .side-tag'); return t ? [t.textContent, Math.round(parseFloat(getComputedStyle(t).fontSize))] : null; })()" % u)
+        ok(tagc() == ['per side', 12], 'and a small grey "per side" follows the name of the exercise: %s' % tagc())
         tg = pg.locator('#w-%s-0' % u).get_attribute('placeholder'); ok(tg == '22', 'the target is still worked out on one side: 20 kg goes up one dumbbell step to 22, not to 44 (%s)' % tg)
         sm = pg.evaluate("(function () { var s = document.getElementById('w-%s-0').closest('.exc').querySelector('.set-cols'); return s.scrollWidth <= s.clientWidth + 1; })()" % u + ""); ok(sm, 'and the header still fits its row')
         pg.screenshot(path=os.path.join(SH, 'PS-workout.png'))
         js('[data-act="ex-menu"][data-u="%s"]' % u); ok(pg.locator('#sheet [data-act="side-toggle"]').inner_text().strip() == 'Weight is per side · on', 'the menu shows it is on'); js('[data-act="sheet-x"]')
+        other = pg.evaluate(LS + ".draft.items[1].u"); js('[data-act="ex-open"][data-u="%s"]' % other); ok(tagc() == ['per side', 12] and pg.locator('.side-tag').count() == 1, 'folded to a line it still says so, and no other exercise does')
         js('[data-act="discard"]'); pg.wait_for_timeout(300)
+        js('[data-act="pre"][data-key="upperA"]'); ok(pg.locator('.exc.pre .side-tag').count() == 1, 'the session shows it before starting too'); js('[data-act="pre-close"]')
+        js('[data-act="plan-open"]'); ok(pg.locator('.pl-list .side-tag').count() >= 1 and pg.evaluate("document.documentElement.scrollWidth") <= 390, 'and so does the plan page'); pg.screenshot(path=os.path.join(SH, 'PS-plan.png')); js('[data-act="plan-close"]')
 
         # ---- what doubles and what does not
         h1 = hist(); ok('1.6 t lifted' in h1, 'the same workout now counts 2 x 600 + 400 = 1,600 kg, older workouts included: %s' % h1)
@@ -60,7 +65,9 @@ try:
         js('.ed-side [data-ex="pec-deck"]'); ok(sw('pec-deck') == 'true' and pg.evaluate(LS + ".settings.perSide")['pec-deck'] is True, 'a tap there turns it on for that exercise')
         js('.ed-side [data-ex="pec-deck"]'); ok(sw('pec-deck') == 'false' and 'pec-deck' not in pg.evaluate(LS + ".settings.perSide"), 'and off again')
         tall = pg.evaluate("[].every.call(document.querySelectorAll('.ed-side .switch'), function (b) { b.scrollIntoView({ block: 'center' }); var r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2 + 21), f = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2 - 21); return (e === b || b.contains(e)) && (f === b || b.contains(f)); })")
-        ok(tall, 'each switch takes a tap 44 px high'); pg.screenshot(path=os.path.join(SH, 'PS-editor.png')); js('[data-act="ed-cancel"]')
+        ok(tall, 'each switch takes a tap 44 px high')
+        nl = pg.locator('.ed-link').count(); n_it = pg.locator('.ed-item').count(); ok(nl == n_it - 1 and pg.locator('.ed-link b').first.inner_text() == 'Superset with the next exercise', 'every exercise but the last has a switch "Superset with the next exercise" (%d of %d)' % (nl, n_it))
+        was = pg.locator('.ed-link .switch').first.get_attribute('aria-checked'); js('.ed-link .switch'); now_ = pg.locator('.ed-link .switch').first.get_attribute('aria-checked'); ok(was != now_ and (pg.locator('.ed-item.linked').count() >= 2) == (now_ == 'true') or pg.locator('.ed-item.linked').count() >= 2, 'a tap links it to the next one (%s to %s)' % (was, now_)); js('.ed-link .switch'); pg.screenshot(path=os.path.join(SH, 'PS-editor.png')); js('[data-act="ed-cancel"]')
 
         # ---- a new exercise of your own
         pg.goto('http://127.0.0.1:%d/index.html#exercises' % PORT); pg.wait_for_timeout(400); js('[data-act="lib3"][data-v="exercises"]'); js('[data-act="create-ex"]')

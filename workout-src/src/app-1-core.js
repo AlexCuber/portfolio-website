@@ -445,6 +445,8 @@
      in the session editor or in the exercise's menu, and stays. Only the weight lifted doubles (a workout's total, the weekly
      chart, the tile, the tonnes milestone, Volume on Lifts): targets, steps, records, strength and graphs stay one side's. */
   function perSide(id) { return !!(state.settings.perSide && state.settings.perSide[id]) && exi(id).log === 'wr'; }
+  /* a small grey "per side" after the name of such an exercise, wherever a workout or the plan lists it (8 Dec, his request) */
+  function sideTag(id) { return perSide(id) ? '<i class="side-tag">per side</i>' : ''; }
   function setPerSide(id, on) { var m = state.settings.perSide = state.settings.perSide || {}; if (on) m[id] = true; else delete m[id]; saveSettings(); }
   function volOf(s) { var v = 0, bw = null; (s.entries || []).forEach(function (en) { var e = exi(en.ex); if (e.log !== 'wr' && e.log !== 'bw') return; var add = 0, k = perSide(en.ex) ? 2 : 1; if (BW_LIFTS[en.ex]) { if (bw == null) bw = bwAt(s.date || today()); add = bw; } en.sets.concat(en.warm || []).forEach(function (x) { v += ((x.w || 0) + add) * x.r * k; }); }); return v; }
   function durOf(s) { if (s.dur != null) return s.dur; if (!s.startedAt || !s.finishedAt) return null; var d = (s.finishedAt - s.startedAt) / 1000; return d >= 300 && d <= 18000 ? d : null; }

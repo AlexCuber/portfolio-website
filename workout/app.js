@@ -1344,6 +1344,8 @@ var LIBRARY = (function () {
      in the session editor or in the exercise's menu, and stays. Only the weight lifted doubles (a workout's total, the weekly
      chart, the tile, the tonnes milestone, Volume on Lifts): targets, steps, records, strength and graphs stay one side's. */
   function perSide(id) { return !!(state.settings.perSide && state.settings.perSide[id]) && exi(id).log === 'wr'; }
+  /* a small grey "per side" after the name of such an exercise, wherever a workout or the plan lists it (8 Dec, his request) */
+  function sideTag(id) { return perSide(id) ? '<i class="side-tag">per side</i>' : ''; }
   function setPerSide(id, on) { var m = state.settings.perSide = state.settings.perSide || {}; if (on) m[id] = true; else delete m[id]; saveSettings(); }
   function volOf(s) { var v = 0, bw = null; (s.entries || []).forEach(function (en) { var e = exi(en.ex); if (e.log !== 'wr' && e.log !== 'bw') return; var add = 0, k = perSide(en.ex) ? 2 : 1; if (BW_LIFTS[en.ex]) { if (bw == null) bw = bwAt(s.date || today()); add = bw; } en.sets.concat(en.warm || []).forEach(function (x) { v += ((x.w || 0) + add) * x.r * k; }); }); return v; }
   function durOf(s) { if (s.dur != null) return s.dur; if (!s.startedAt || !s.finishedAt) return null; var d = (s.finishedAt - s.startedAt) / 1000; return d >= 300 && d <= 18000 ? d : null; }
@@ -2218,7 +2220,7 @@ var LIBRARY = (function () {
         var first = it.group ? (idx === 0 || d.items[idx - 1].group !== it.group) : (linked && !(idx > 0 && d.items[idx - 1].link));
         var plan = e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-');
         if (grouped && first) h += '<div class="group-tag">' + esc(it.group || 'Superset') + '</div>';
-        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo) + '</span><span class="fold-t"><b>' + esc(e.name) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
+        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo) + '</span><span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
       });
     } finally { state.draft = keep; histMemo = null; }
     return h || '<p class="empty">This session has no exercises yet.</p>';
@@ -2233,7 +2235,7 @@ var LIBRARY = (function () {
       var st = rStats(x), k = esc(x.id), nm = esc(shortName(x.name));
       h += '<section class="card pl"><div class="pl-head"><span class="avatar av' + (i % 5) + '" aria-hidden="true">' + esc(ini[x.id] || initials(x.name)) + '</span><span class="txt"><b>' + nm + '</b><small>' + plural(st.n, 'exercise') + (st.sets ? '<i> · ' + st.sets + ' sets</i>' : '') + (x.core === false ? ' · extra' : '') + '</small></span>' +
         '<button class="act" type="button" data-act="pre" data-key="' + k + '">Start</button><button class="icon-btn" type="button" data-act="ed-open" data-key="' + k + '" aria-label="Edit ' + nm + '">' + IC.edit + '</button></div>';
-      if (x.items.length) h += '<ul class="pl-list">' + x.items.map(function (it, j) { var e = exi(it.ex); return '<li><span>' + esc(it.n || String(j + 1)) + '</span><b>' + esc(e.name) + '</b><em>' + esc(e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-')) + '</em></li>'; }).join('') + '</ul>';
+      if (x.items.length) h += '<ul class="pl-list">' + x.items.map(function (it, j) { var e = exi(it.ex); return '<li><span>' + esc(it.n || String(j + 1)) + '</span><b>' + esc(e.name) + sideTag(it.ex) + '</b><em>' + esc(e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-')) + '</em></li>'; }).join('') + '</ul>';
       else h += '<p class="empty">No exercises yet.</p>';
       h += '</section>';
     });
@@ -2297,11 +2299,12 @@ var LIBRARY = (function () {
         '<p class="next-meta">' + plural(st.n, 'exercise') + (st.sets ? ' · ' + st.sets + ' sets' : '') + ' · about ' + st.minutes + ' min</p>' +
         '<button class="btn start block" type="button" data-act="pre" data-key="' + esc(key) + '">' + IC.play + 'Start ' + esc(shortName(r.name)) + '</button></section>';
     }
+    /* New session and Empty workout come straight after Next up (8 Dec 2026, his request; they were at the end of the page) */
+    h += '<div class="train-more"><button class="act" type="button" data-act="ed-new">' + IC.plus + 'New session</button><button class="act" type="button" data-act="start" data-key="free">' + IC.bolt + 'Empty workout</button></div>';
     var bk = STANDALONE ? backupState() : null;
     if (bk && bk.due) h += '<section class="card backup-card"><div><h3>Back up your log</h3><p class="sub">' + (bk.at ? plural(bk.fresh, 'workout') + ' since your last backup on ' + fmtDate(iso(new Date(bk.at))) + '.' : 'Your ' + plural(bk.n, 'workout') + ' are stored on this phone only.') + '</p></div>' +
       '<div class="row"><button class="btn sm primary-sm" type="button" data-act="backup-save">Save backup file</button><button class="btn sm quiet" type="button" data-act="backup-later">Later</button></div></section>';
     h += planCard() + outCard(f);
-    h += '<div class="train-more"><button class="act" type="button" data-act="ed-new">' + IC.plus + 'New session</button><button class="act" type="button" data-act="start" data-key="free">' + IC.bolt + 'Empty workout</button></div>';
     return h;
   }
   /* ================= log tab: session editor ================= */
@@ -2323,7 +2326,7 @@ var LIBRARY = (function () {
       h += e.log === 'cardio' ? '<span></span>' : '<label class="fld">Rest<select id="ed-rest-' + i + '" data-ed="restSec" data-i="' + i + '"' + (it.link ? ' disabled' : '') + '>' + RESTS.map(function (s) { return '<option value="' + s + '"' + (s === it.restSec ? ' selected' : '') + '>' + (s ? restText(s) : 'None') + '</option>'; }).join('') + (RESTS.indexOf(it.restSec) < 0 ? '<option value="' + it.restSec + '" selected>' + restText(it.restSec) + '</option>' : '') + '</select></label>';
       h += '</div>';
       if (e.log === 'wr') h += '<div class="setting ed-side"><div><b>Weight is per side</b></div><button class="switch" type="button" role="switch" data-act="ed-side" data-ex="' + esc(it.ex) + '" aria-checked="' + (perSide(it.ex) ? 'true' : 'false') + '" aria-label="Weight of ' + esc(e.name) + ' is per side"></button></div>';
-      if (i < ed.items.length - 1 && e.log !== 'cardio') h += '<label class="check"><input type="checkbox" data-ed="link" data-i="' + i + '"' + (it.link ? ' checked' : '') + '> Superset with the next exercise</label>';
+      if (i < ed.items.length - 1 && e.log !== 'cardio') h += '<div class="setting ed-side ed-link"><div><b>Superset with the next exercise</b></div><button class="switch" type="button" role="switch" data-act="ed-link" data-i="' + i + '" aria-checked="' + (it.link ? 'true' : 'false') + '" aria-label="Superset ' + esc(e.name) + ' with the next exercise"></button></div>';
       h += '</div>';
     });
     h += '<button class="add-ex" type="button" data-act="ed-add">+ Add exercise</button>' +
@@ -2386,6 +2389,7 @@ var LIBRARY = (function () {
     var anyPr = false, anyTarget = false, hintTip = '', cur = curItem(d), open = cur ? mates(d, cur) : [];
     histMemo = null;
     nextSet = '';
+    var lastIt = d.items[d.items.length - 1]; if (lastIt && lastIt.link && !lastIt.group) { lastIt.link = false; lastIt.restSec = lastIt.restWas >= 30 ? lastIt.restWas : exi(lastIt.ex).restSec; }
     d.items.forEach(function (it, idx) {
       var e = exi(it.ex), last = lastEntry(d.key, it.ex, d.id), tg = d.editing ? null : targetFor(it, e, last, exHist(it.ex)), hi = tg ? { t: tg.text, s: tg.short, up: tg.up } : hint(it, e, last), showT = !!(tg && tg.sets && e.log !== 'cardio'), linked = isLinked(d.items, idx), grouped = it.group || linked;
       var first = it.group ? (idx === 0 || d.items[idx - 1].group !== it.group) : (linked && !(idx > 0 && d.items[idx - 1].link));
@@ -2400,13 +2404,13 @@ var LIBRARY = (function () {
         var sub = allDone ? did : nDone ? nDone + ' of ' + it.rows.length + ' sets · ' + did : plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '');
         h += '<button class="card exc fold' + (grouped ? ' in-group' : '') + (allDone ? ' done' : '') + '" type="button" id="x-' + it.u + '" data-act="ex-open" data-u="' + it.u + '" aria-expanded="false" aria-label="' + esc(e.name) + ', ' + (allDone ? 'done' : nDone ? nDone + ' of ' + it.rows.length + ' sets done' : 'to do') + '. Open">' +
           (allDone ? '<span class="fold-ck">' + IC.check + '</span>' : '<span class="fold-th">' + illoSvg(e.illo) + '</span>') +
-          '<span class="fold-t"><b>' + esc(e.name) + (star ? '<i class="fold-star">' + IC.star + '</i>' : '') + '</b><small>' + esc(sub) + '</small></span><span class="fold-go">' + IC.right + '</span></button>';
+          '<span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + (star ? '<i class="fold-star">' + IC.star + '</i>' : '') + '</b><small>' + esc(sub) + '</small></span><span class="fold-go">' + IC.right + '</span></button>';
         it.rows.forEach(function (x) { x.pop = false; }); it.recNew = null;
         return;
       }
       h += '<section class="card exc' + (d.editing ? '' : ' cur') + (grouped ? ' in-group' : '') + (allDone ? ' all-done' : '') + '" id="x-' + it.u + '"><div class="exc-head">' +
         '<button class="thumb" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-u="' + it.u + '" aria-label="How to do ' + esc(e.name) + '">' + illoSvg(e.illo) + '</button>' +
-        '<div><div class="exc-name">' + (it.n && it.n.charAt(0) !== 'x' ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + '</div><div class="exc-target">' + targetHtml(it, e) + '</div></div>' +
+        '<div><div class="exc-name">' + (it.n && it.n.charAt(0) !== 'x' ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + sideTag(it.ex) + '</div><div class="exc-target">' + targetHtml(it, e) + '</div></div>' +
         '<button class="icon-btn" type="button" data-act="ex-menu" data-u="' + it.u + '" aria-label="More options for ' + esc(e.name) + '">' + IC.more + '</button></div>';
       if (!d.editing && (hi.s || hi.t)) h += '<p class="why' + (hi.up ? ' up' : '') + '">' + esc(hi.s || hi.t) + (it.plus ? ' · +1 set, push weeks' : '') + '</p>';
       if (last && last.note) h += '<p class="last-note">Last note: ' + esc(last.note) + '</p>';
@@ -2963,6 +2967,7 @@ var LIBRARY = (function () {
       (e.log === 'wr' && !d.editing ? '<button type="button" data-act="help-open" data-u="' + u + '">' + (isBar(e) ? 'Plates and warm-up weights' : 'Warm-up weights') + '</button>' : '') +
       (e.log === 'wr' ? '<button type="button" data-act="step-open" data-u="' + u + '">Weight step</button>' : '') +
       (e.log === 'wr' ? '<button type="button" data-act="side-toggle" data-u="' + u + '">' + (perSide(it.ex) ? 'Weight is per side · on' : 'Weight is per side · off') + '</button>' : '') +
+      (!d.editing && !it.group && e.log !== 'cardio' && i < d.items.length - 1 && !d.items[i + 1].group && exi(d.items[i + 1].ex).log !== 'cardio' ? '<button type="button" data-act="ss-toggle" data-u="' + u + '">' + (it.link ? 'End the superset' : 'Superset with the next exercise') + '</button>' : '') +
       '<button type="button" data-act="' + (d.editing ? 'ex-replace' : 'swap-open') + '" data-u="' + u + '">Swap for another exercise</button>' +
       (it.rows.length > 1 || (it.warm && it.warm.length) ? '<button type="button" data-act="del-set" data-u="' + u + '">Remove set</button>' : '') +
       '<button type="button" data-act="ex-up" data-u="' + u + '"' + (i ? '' : ' disabled') + '>Move up</button><button type="button" data-act="ex-down" data-u="' + u + '"' + (i < d.items.length - 1 ? '' : ' disabled') + '>Move down</button>' +
@@ -3944,7 +3949,7 @@ var LIBRARY = (function () {
     var V = ix.map(val), first = V[0], lastV = V[V.length - 1], prevV = V[V.length - 2], span = rg.opts.length > 1 && rg.cur[3] ? rg.cur[3] : 'since ' + dateY(o.h[ix[0]].date), u = e.log === 'time' ? ' s' : '';
     var head = lk === 'wt' ? [fmt(lastV) + kg, wr ? 'working weight' : 'added weight', signed(lastV - first, kg) + ' ' + span, 'The weight on your working sets. The flat stretches are where your reps were building.']
       : lk === 'reps' ? [big(lastV) + u, e.log === 'time' ? 'held across ' + plural(last.sets.length, 'set') : 'reps across ' + plural(last.sets.length, 'set'), signed(lastV - prevV, u) + ' vs last session', e.log === 'time' ? 'Total time held in each session.' : 'Total reps in each session. They climb at one weight, then reset when you move up.']
-      : lk === 'vol' ? [big(lastV) + kg, 'lifted in the session', signed(lastV - prevV, kg) + ' vs last session', 'Weight × reps across all sets, marked warm-ups included, shown from zero.']
+      : lk === 'vol' ? [big(lastV) + kg, 'lifted in the session', signed(lastV - prevV, kg) + ' vs last session', 'Weight × reps across all sets, marked warm-ups included, shown from zero.' + (perSide(o.id) ? ' Both sides are counted.' : '')]
       : est ? [big(Math.round(lastV)) + kg, wr ? 'estimated 1-rep max' : 'estimated 1-rep max, body weight included', signPct((lastV / first - 1) * 100) + ' ' + span, 'What you could lift once, ' + (wr ? '' : 'your body weight included, ') + 'estimated from your best set. It rises when you add reps or weight. Ticks under the line mark each weight increase.']
       : [big(lastV) + (e.log === 'time' ? ' s' : ''), e.log === 'time' ? 'longest hold' : 'reps in your best set', signed(lastV - first, u) + ' ' + span, e.log === 'time' ? 'Your longest hold in each session.' : 'The most reps you did in one set in each session.'];
     var recOn = {}, marks = [], wticks = [];
@@ -4459,6 +4464,8 @@ var LIBRARY = (function () {
       case 'pick': pickExercise(a.dataset.ex); break;
       case 'create-ex': picker = { mode: 'create', creating: true, q: libQ, group: GROUPS.indexOf(state.ui.lib) >= 0 ? state.ui.lib : 'Chest' }; pickerSheet(); break;
       case 'cx-side': a.setAttribute('aria-checked', a.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); break;
+      case 'ed-link': if (editor && editor.items[+a.dataset.i]) { editor.items[+a.dataset.i].link = !editor.items[+a.dataset.i].link; render(); } break;
+      case 'ss-toggle': it = findItem(u); if (it && d) { if (it.link) { it.link = false; it.restSec = it.restWas >= 30 ? it.restWas : exi(it.ex).restSec; } else { it.restWas = it.restSec; it.link = true; it.restSec = 10; } touchDraft(); closeSheet(); render(); toast(it.link ? 'Superset: back to back with the next exercise' : 'Superset ended'); } break;
       case 'ed-side': if (editor) { setPerSide(a.dataset.ex, !perSide(a.dataset.ex)); render(); } break;
       case 'side-toggle': it = findItem(u); if (it) { setPerSide(it.ex, !perSide(it.ex)); closeSheet(); render(); toast(perSide(it.ex) ? 'Weight counts per side' : 'Weight counts once'); } break;
       case 'cx-new': if (picker) { picker.creating = true; if (GROUPS.indexOf(picker.group) < 0) picker.group = 'Chest'; pickerSheet(); } break;

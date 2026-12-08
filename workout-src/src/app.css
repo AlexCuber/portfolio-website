@@ -1470,3 +1470,7 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 .setting.ed-side { margin-top: 8px; }
 .setting.ed-side b { font-weight: 600; font-size: var(--t-body); }
 .setting[hidden] { display: none; }
+
+/* ---------- "per side" after an exercise's name, and the superset switch in the session editor (8 Dec 2026) ---------- */
+.side-tag { font-style: normal; display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-family: var(--font-body); font-size: var(--t-cap); font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: 2px; }
+.setting.ed-link { margin-top: 0; }
