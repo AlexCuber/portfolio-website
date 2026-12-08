@@ -273,6 +273,7 @@
       h += '<div class="fld"><span>' + unit + '</span><div class="range"><input id="ed-lo-' + i + '" type="text" inputmode="numeric" data-ed="lo" data-i="' + i + '" value="' + it.lo + '" aria-label="Lowest ' + unit.toLowerCase() + '"><span>–</span><input id="ed-hi-' + i + '" type="text" inputmode="numeric" data-ed="hi" data-i="' + i + '" value="' + it.hi + '" aria-label="Highest ' + unit.toLowerCase() + '"></div></div>';
       h += e.log === 'cardio' ? '<span></span>' : '<label class="fld">Rest<select id="ed-rest-' + i + '" data-ed="restSec" data-i="' + i + '"' + (it.link ? ' disabled' : '') + '>' + RESTS.map(function (s) { return '<option value="' + s + '"' + (s === it.restSec ? ' selected' : '') + '>' + (s ? restText(s) : 'None') + '</option>'; }).join('') + (RESTS.indexOf(it.restSec) < 0 ? '<option value="' + it.restSec + '" selected>' + restText(it.restSec) + '</option>' : '') + '</select></label>';
       h += '</div>';
+      if (e.log === 'wr') h += '<div class="setting ed-side"><div><b>Weight is per side</b></div><button class="switch" type="button" role="switch" data-act="ed-side" data-ex="' + esc(it.ex) + '" aria-checked="' + (perSide(it.ex) ? 'true' : 'false') + '" aria-label="Weight of ' + esc(e.name) + ' is per side"></button></div>';
       if (i < ed.items.length - 1 && e.log !== 'cardio') h += '<label class="check"><input type="checkbox" data-ed="link" data-i="' + i + '"' + (it.link ? ' checked' : '') + '> Superset with the next exercise</label>';
       h += '</div>';
     });
@@ -362,7 +363,7 @@
       if (last && last.note) h += '<p class="last-note">Last note: ' + esc(last.note) + '</p>';
       var prev = last && !e.sport && e.log !== 'cardio' ? last.sets : null;
       var one1 = e.log === 'time';
-      if (prev) h += '<div class="set-cols' + (one1 ? ' one' : '') + (one1 && !d.editing && undone(it) ? ' tm' : '') + '" aria-hidden="true"><span>Last · ' + fmtDate(last.date, true) + '</span>' + (one1 ? '' : '<span>' + UW() + '</span><span></span>') + '<span>' + esc(e.unit) + '</span><span></span></div>';
+      if (prev) h += '<div class="set-cols' + (one1 ? ' one' : '') + (one1 && !d.editing && undone(it) ? ' tm' : '') + '" aria-hidden="true"><span>Last · ' + fmtDate(last.date, true) + '</span>' + (one1 ? '' : '<span>' + UW() + (perSide(it.ex) ? ' each' : '') + '</span><span></span>') + '<span>' + esc(e.unit) + '</span><span></span></div>';
       else if (last && e.sport) h += '<p class="last-note">Last time · ' + fmtDate(last.date) + ': ' + esc(setsText(e, last.sets)) + '</p>';
       h += '<div class="sets' + (prev ? ' hp' : '') + '">';
       if (it.warm && it.warm.length) it.warm.forEach(function (s, i) { h += warmRow(it, i, s, prev); });
@@ -912,6 +913,7 @@
     openSheet(head(e.name) + '<div class="menu"><button type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-u="' + u + '">How to do it</button>' +
       (e.log === 'wr' && !d.editing ? '<button type="button" data-act="help-open" data-u="' + u + '">' + (isBar(e) ? 'Plates and warm-up weights' : 'Warm-up weights') + '</button>' : '') +
       (e.log === 'wr' ? '<button type="button" data-act="step-open" data-u="' + u + '">Weight step</button>' : '') +
+      (e.log === 'wr' ? '<button type="button" data-act="side-toggle" data-u="' + u + '">' + (perSide(it.ex) ? 'Weight is per side · on' : 'Weight is per side · off') + '</button>' : '') +
       '<button type="button" data-act="' + (d.editing ? 'ex-replace' : 'swap-open') + '" data-u="' + u + '">Swap for another exercise</button>' +
       (it.rows.length > 1 || (it.warm && it.warm.length) ? '<button type="button" data-act="del-set" data-u="' + u + '">Remove set</button>' : '') +
       '<button type="button" data-act="ex-up" data-u="' + u + '"' + (i ? '' : ' disabled') + '>Move up</button><button type="button" data-act="ex-down" data-u="' + u + '"' + (i < d.items.length - 1 ? '' : ' disabled') + '>Move down</button>' +
@@ -931,6 +933,7 @@
       h = head('Your own exercise') + '<label class="fld">Name<input id="cx-name" type="text" maxlength="50" autocomplete="off" value="' + esc(p.q || '') + '"></label>' +
         '<label class="fld">Muscle group<select id="cx-group">' + GROUPS.map(function (g) { return '<option' + (g === p.group ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></label>' +
         '<label class="fld">What you log<select id="cx-kind"><option value="M">Weight and reps</option><option value="B">Reps with body weight (plus optional added weight)</option><option value="T">Seconds held</option><option value="K">Minutes of cardio</option></select></label>' +
+        '<div class="setting cx-side" id="cx-side-row"><div><b>Weight is per side</b><small>A dumbbell in each hand, or one arm at a time. Counts double in weight lifted.</small></div><button class="switch" type="button" role="switch" id="cx-side" data-act="cx-side" aria-checked="false" aria-label="Weight is per side"></button></div>' +
         '<label class="fld">Cue to remember (optional)<input id="cx-cue" type="text" maxlength="140" autocomplete="off"></label>' +
         '<div class="row"><button class="btn primary" type="button" data-act="cx-save">Save exercise</button><button class="btn quiet" type="button" data-act="cx-back">Back</button></div>';
       openSheet(h); return;
