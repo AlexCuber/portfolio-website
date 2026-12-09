@@ -1,6 +1,6 @@
 // usage: node test/sheet.js out.svg [dark] [filter]
 global.ILLO = require('../src/illo-engine.js');
-require('../src/illo-poses.js'); require('../src/illo-poses2.js');
+require('../src/illo-poses.js'); require('../src/illo-poses2.js'); require('../src/illo-poses3.js'); require('../src/illo-poses4.js');
 const fs = require('fs');
 const out = process.argv[2], dark = process.argv[3] === 'dark', filt = process.argv[4];
 let keys = ILLO.keys(); if (filt) keys = keys.filter(k => filt.split(',').some(f => k.includes(f)));

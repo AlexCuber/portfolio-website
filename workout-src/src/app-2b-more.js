@@ -141,9 +141,10 @@
     return h;
   }
   function thirdView() {
-    var ex = state.ui.lib3 === 'exercises';
-    var h = '<div class="seg" role="group" aria-label="History or exercises"><button type="button" data-act="lib3" data-v="history" aria-pressed="' + !ex + '">History</button><button type="button" data-act="lib3" data-v="exercises" aria-pressed="' + ex + '">Exercises</button></div>';
+    var ex = state.ui.lib3 === 'exercises', mob = state.ui.lib3 === 'mobility';
+    var h = '<div class="seg" role="group" aria-label="History, exercises or mobility"><button type="button" data-act="lib3" data-v="history" aria-pressed="' + !(ex || mob) + '">History</button><button type="button" data-act="lib3" data-v="exercises" aria-pressed="' + ex + '">Exercises</button><button type="button" data-act="lib3" data-v="mobility" aria-pressed="' + mob + '">Mobility</button></div>';
     if (ex) return h + libraryView();
+    if (mob) return h + mobilityView();
     h = '<div class="hist-top">' + h + '<button class="hist-sb' + (histSearch ? ' on' : '') + '" type="button" data-act="hist-search" aria-label="' + (histSearch ? 'Close search' : 'Search workouts') + '" aria-expanded="' + histSearch + '">' + (histSearch ? IC.x : IC.search) + '</button></div>';
     if (histSearch) h += '<div class="search">' + IC.search + '<input id="hist-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search workouts by exercise" value="' + esc(histQ) + '" aria-label="Search workouts by exercise or session name"></div>';
     return h + '<div class="contents" id="hist-body">' + histBody() + '</div>';

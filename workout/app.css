@@ -3254,3 +3254,18 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 /* ---------- "per side" after an exercise's name, and the superset switch in the session editor (8 Dec 2026) ---------- */
 .side-tag { font-style: normal; display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-family: var(--font-body); font-size: var(--t-cap); font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: 2px; }
 .setting.ed-link { margin-top: 0; }
+
+/* ---------- warm-up and stretching: the two switches, the two cards, the Mobility list (9 Dec 2026) ---------- */
+.prep-pre { padding-top: 4px; padding-bottom: 4px; gap: 0; }
+.prep-name { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; min-width: 0; }
+.prep-name b { font-weight: 600; }
+.prep-name small { color: var(--ink-2); font-size: var(--t-label); }
+.prep-card { gap: 6px; }
+.prep-rows, .prep-sheet { display: flex; flex-direction: column; }
+.prep-row { grid-template-columns: 52px minmax(0, 1fr); }
+.prep-rows > .prep-row:first-child, .prep-rows > .prep-hold-row:first-child, .prep-sheet > .prep-row:first-child { border-top: 0; }
+.prep-hold-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border-top: 1px solid var(--line); }
+.prep-hold-row .prep-row { border-top: 0; }
+.prep-hold { min-width: 62px; justify-content: center; font-variant-numeric: tabular-nums; }
+.prep-hold-row.done .prep-hold { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+.prep-ramp { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--t-label); color: var(--ink-2); }

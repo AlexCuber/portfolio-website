@@ -28,8 +28,10 @@
       });
     } catch (e) {}
   }
-  function startRest(sec) { rest.until = Date.now() + sec * 1000; rest.total = sec; rest.beeped = false; drawRest(); }
-  function stopRest() { rest.until = 0; rest.beeped = true; if (restEl) restEl.hidden = true; }
+  function startRest(sec) { rest.until = Date.now() + sec * 1000; rest.total = sec; rest.beeped = false; rest.hold = ''; drawRest(); }
+  /* a stretch is held against the same countdown as a rest, under the stretch's name */
+  function startHold(sec, name) { startRest(sec); rest.hold = name; drawRest(); }
+  function stopRest() { rest.until = 0; rest.beeped = true; rest.hold = ''; if (restEl) restEl.hidden = true; }
   function drawTimer(t) {
     var it = findItem(t.u), now = Date.now(); if (!it) { delete state.draft.timer; return; }
     var e = exi(it.ex), full = RC.toFixed(1);
@@ -52,7 +54,7 @@
     next = curItem(d); if (next && !undone(next)) next = null;
     if (!next) d.items.some(function (it) { if (undone(it)) { next = it; return true; } return false; });
     document.getElementById('wmini-dot').hidden = !busy;
-    document.getElementById('wmini-a').textContent = busy ? (d.timer ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.pauseAt ? 'Paused · ' : '') + (d.name || 'Workout');
+    document.getElementById('wmini-a').textContent = busy ? (d.timer || rest.hold ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.pauseAt ? 'Paused · ' : '') + (d.name || 'Workout');
     document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock(elapsed(d));
     document.getElementById('wmini-s').textContent = (next ? exi(next.ex).name + ' · ' : '') + p.done + ' of ' + p.all + ' sets done';
   }
@@ -65,8 +67,10 @@
     var left = (rest.until - Date.now()) / 1000;
     if (left <= -8) { stopRest(); return; }
     restEl.hidden = false; restEl.classList.toggle('over', left <= 0);
-    restL.textContent = left > 0 ? (nextSet ? 'Next ' + nextSet : 'Rest') : 'Rest is over';
-    restT.textContent = left > 0 ? fmtClock(Math.ceil(left)) : 'Go';
+    /* a hold has nothing to add or take away, so its name gets the stepper's room */
+    restStep.hidden = !!rest.hold;
+    restL.textContent = rest.hold ? rest.hold : left > 0 ? (nextSet ? 'Next ' + nextSet : 'Rest') : 'Rest is over';
+    restT.textContent = left > 0 ? fmtClock(Math.ceil(left)) : rest.hold ? 'Done' : 'Go';
     restArc.setAttribute('stroke-dasharray', RC.toFixed(1));
     restArc.setAttribute('stroke-dashoffset', (RC * (1 - Math.max(0, Math.min(1, left / rest.total)))).toFixed(1));
     if (left <= 0 && !rest.beeped) { rest.beeped = true; beep(); }
@@ -261,7 +265,22 @@
     if (['discard', 'delete-session', 'finish', 'ed-reset', 'plan-del', 'custom-del', 'unit', 'copy-restore'].indexOf(act) < 0) armed = null;
     if (d && d.pauseAt && (act === 'tick' || act === 'wtick' || act === 'timer')) pauseDraft(false);
     switch (act) {
-      case 'start': if (!state.draft) { preKey = null; planOpen = false; startDraft(a.dataset.key); } else toast('Finish or discard the workout in progress first.'); break;
+      case 'start': if (!state.draft) {
+        var pp0 = preKey && preKey === a.dataset.key ? prepPre() : null, pp = pp0 ? { w: pp0.w, s: pp0.s } : null;
+        preKey = null; planOpen = false; startDraft(a.dataset.key);
+        /* what was switched on on the session page: the cards, and with the warm-up the marked ramp-up rows */
+        if (pp && (pp.w || pp.s) && state.draft) { state.draft.prep = { w: pp.w ? 1 : 0, s: pp.s ? 1 : 0 }; if (pp.w) prepRamp(state.draft); touchDraft(true); render(); }
+      } else toast('Finish or discard the workout in progress first.'); break;
+      case 'prep-tog': { var pk = a.dataset.k === 'w' ? 'w' : 's';
+        if (d) { var dp = d.prep || (d.prep = { w: 0, s: 0 }); dp[pk] = dp[pk] ? 0 : 1; if (pk === 'w' && dp.w) { dp.wd = 0; dp.wl = prepAnyDone(d) ? 1 : 0; prepRamp(d); } touchDraft(); render(); openSheet(prepOptSheet(d)); }
+        else if (preOn()) { var pq = prepPre(); pq[pk] = !pq[pk]; render(); } break; }
+      case 'prep-list': { var pd = d || (preKey ? makeDraft(preKey) : null); histMemo = null; if (pd) openSheet(prepListSheet(a.dataset.k, pd), true); break; }
+      case 'prep-move': if (PREP.byId[a.dataset.id]) { openSheet(prepMoveSheet(a.dataset.id)); observe(); } break;
+      case 'prep-open': if (d) openSheet(prepOptSheet(d)); break;
+      case 'prep-done': if (d && d.prep) { d.prep.wd = 1; touchDraft(); render(); } break;
+      case 'prep-hold': if (d && d.prep) { var pm = PREP.byId[a.dataset.id]; if (pm) { var sd = d.prep.sd || (d.prep.sd = {}), ptot = PREP.HOLDS * pm.sides;
+        if ((sd[pm.id] || 0) >= ptot) sd[pm.id] = 0; else { sd[pm.id] = (sd[pm.id] || 0) + 1; startHold(PREP.HOLD, pm.name); } touchDraft(); render(); } } break;
+      case 'mob': state.ui.mob = a.dataset.key; saveLocal(); render(); break;
       case 'pre': if (state.draft) toast('Finish or discard the workout in progress first.'); else { preKey = a.dataset.key; render(); window.scrollTo(0, 0); } break;
       case 'pre-close': preKey = null; render(); window.scrollTo(0, 0); break;
       case 'plan-open': planOpen = true; planEdit = false; render(); window.scrollTo(0, 0); break;
@@ -318,7 +337,6 @@
       case 'del-set': delMode = delMode === u ? null : u; if (!scrim.hidden) closeSheet(); render(); break;
       case 'ex-open': it = findItem(u); if (it && d) { d.cur = u; delMode = null; noteOpen = null; touchDraft(); render(); showItem(u); } break;
       case 'note-open': noteOpen = u; render(); var ni = document.getElementById('note-' + u); if (ni) ni.focus(); break;
-      case 'warm-plan': { var wr = d && d.key !== 'free' ? getRoutine(d.key) : null; if (wr && wr.warmup) openSheet(head('Warm-up') + (wr.focus ? '<p class="sub">' + esc(wr.focus) + '</p>' : '') + '<p class="sheet-p">' + esc(wr.warmup) + '</p>'); break; }
       case 'notes-go': { var dn = document.getElementById('draft-notes'); if (dn) { dn.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); dn.focus({ preventScroll: true }); } break; }
       case 'del-row': it = findItem(u); if (it) {
         var gone = null, wasW = !!a.dataset.w;

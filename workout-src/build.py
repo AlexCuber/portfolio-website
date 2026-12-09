@@ -5,8 +5,8 @@ R = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(R, 'src'); D = 
 def rd(n): return open(os.path.join(S, n), encoding='utf-8').read()
 plan = json.load(open(os.path.join(S, 'plan.json'), encoding='utf-8'))
 js = 'window.PLAN_DATA = ' + json.dumps(plan, ensure_ascii=False, separators=(',', ':')) + ';\n'
-for n in ['illo-engine.js', 'illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'library.js', 'app-1-core.js', 'app-1b-coach.js', 'app-1c-setup.js', 'app-1d-endurance.js', 'app-2-views.js', 'app-2b-more.js', 'app-2c-helpers.js', 'app-2d-endurance.js', 'app-2e-lifts.js', 'app-3-events.js']:
-    js += rd(n).replace("if (typeof module !== 'undefined') module.exports = ILLO;", '').replace("if (typeof module !== 'undefined') module.exports = LIBRARY;", '') + '\n'
+for n in ['illo-engine.js', 'illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'illo-poses4.js', 'library.js', 'prep.js', 'app-1-core.js', 'app-1b-coach.js', 'app-1c-setup.js', 'app-1d-endurance.js', 'app-2-views.js', 'app-2b-more.js', 'app-2c-helpers.js', 'app-2d-endurance.js', 'app-2e-lifts.js', 'app-2f-prep.js', 'app-3-events.js']:
+    js += rd(n).replace("if (typeof module !== 'undefined') module.exports = ILLO;", '').replace("if (typeof module !== 'undefined') module.exports = LIBRARY;", '').replace("if (typeof module !== 'undefined') module.exports = PREP;", '') + '\n'
 css = rd('app.css')
 m = re.search(r'/\*@DARK\{\*/(.*?)/\*\}@DARK\*/', css, re.S); dark = m.group(1).strip('\n')
 blocks = ('@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]):not([data-app-theme="light"]) {\n' + dark + '\n  }\n}\n'

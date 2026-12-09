@@ -38,8 +38,8 @@ try:
         ok(pg.locator('.exc.cur .set-prev').count() == len(its[0]['rows']) and all(re.search(r'\d', t) for t in pg.locator('.exc.cur .set-prev').all_inner_texts()), 'every set row shows what was done last time: %s' % pg.locator('.exc.cur .set-prev').all_inner_texts())
         ok(pg.locator('.exc.cur .field span').evaluate_all("els => els.every(e => getComputedStyle(e).display === 'none')"), 'the units are in the header, not inside the fields')
         f1 = pg.locator('button.exc.fold').first.inner_text(); ok(re.search(r'\d × \d+-\d+ · ', f1) is not None, 'a folded exercise shows its plan and today\'s target: %s' % f1.replace('\n', ' | '))
-        ok(pg.locator('.wtop .act').all_inner_texts() == ['Warm-up plan', 'Workout notes'] and pg.locator('p.warm').count() == 0, 'the warm-up text is behind a pill at the top')
-        pg.locator('[data-act="warm-plan"]').tap(); pg.wait_for_timeout(250); ok('ramp-up' in pg.locator('#sheet').inner_text(), 'the pill opens the warm-up text'); pg.keyboard.press('Escape'); pg.evaluate("document.getElementById('scrim').click()"); pg.wait_for_timeout(250)
+        ok(pg.locator('.wtop .act').all_inner_texts() == ['Warm-up and stretch', 'Workout notes'] and pg.locator('p.warm').count() == 0, 'warm-up and stretching are behind a pill at the top')
+        pg.locator('[data-act="prep-open"]').tap(); pg.wait_for_timeout(250); pg.locator('#sheet .prep-name').first.tap(); pg.wait_for_timeout(250); ok('Easy cardio' in pg.locator('#sheet').inner_text() and 'easy sets of Pull-up' in pg.locator('#sheet').inner_text(), 'the pill leads to the warm-up for this session'); pg.keyboard.press('Escape'); pg.evaluate("document.getElementById('scrim').click()"); pg.wait_for_timeout(250)
         ok(pg.locator('p.note, .unit-hint, p.foot').count() == 0, 'a log with history shows no standing tips')
         pg.screenshot(path=os.path.join(SH, 'WL-start.png'), full_page=True)
 

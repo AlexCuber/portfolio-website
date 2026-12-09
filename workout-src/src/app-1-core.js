@@ -611,6 +611,7 @@
     var doc = { v: 2, id: d.id, key: d.key, name: d.name || (r ? shortName(r.name) : 'Workout'), date: d.date, startedAt: d.startedAt, finishedAt: d.editing ? (state.sessions[d.id] || {}).finishedAt || now : now,
       dur: dur, core: r ? r.core !== false : true, notes: d.notes || '', entries: entries, updatedAt: now };
     if (d.easy || (d.editing && (state.sessions[d.id] || {}).easy)) doc.easy = true;
+    var pr0 = d.editing ? (state.sessions[d.id] || {}).prep : (d.prep && (d.prep.w || d.prep.s) ? { w: d.prep.w ? 1 : 0, s: d.prep.s ? 1 : 0 } : null); if (pr0) doc.prep = pr0;
     var sameKey = before.filter(function (x) { return x.key === d.key; }), volRec = !d.editing && d.key !== 'free' && sameKey.length > 0 && volOf(doc) > Math.max.apply(null, sameKey.map(volOf)) + 1e-9;
     var wasFirst = !before.length, msBefore = milestones(before).filter(function (m) { return m.got; }).map(function (m) { return m.label + m.show; });
     state.sessions[d.id] = doc;
