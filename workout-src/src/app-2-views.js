@@ -72,7 +72,7 @@
      colours, and is drawn again with the countdown, four times a second. */
   function drawState() {
     var el = document.getElementById('wbar-state'), d = state.draft; if (!el || el.hidden || !d) return;
-    var r = !d.timer && !d.pauseAt && rest.until && rest.until > Date.now(), t = r ? 'Rest' : 'Go';
+    var r = !d.timer && !d.pauseAt && rest.until && rest.until > Date.now(), t = r ? (rest.hold ? 'Hold' : 'Rest') : 'Go';
     if (el.textContent !== t) el.textContent = t;
     el.classList.toggle('rest', !!r);
   }
@@ -90,8 +90,8 @@
       fin.disabled = false; fin.textContent = 'Start'; return;
     }
     if (document.body.classList.contains('setup')) { document.getElementById('bar-title').textContent = 'Hitit'; document.getElementById('bar-date').textContent = loadFail != null && syncSettled ? '' : 'Welcome'; return; }
-    document.getElementById('bar-title').textContent = tab === 'progress' ? 'Progress' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? 'Exercises' : 'History') : DAYS_FULL[now.getDay()];
-    document.getElementById('bar-date').textContent = tab === 'progress' ? plural(Object.keys(state.sessions).length, 'workout') + ' logged' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? allEx().length + ' exercises' : plural(Object.keys(state.sessions).length, 'workout')) : now.getDate() + ' ' + MONTHS_FULL[now.getMonth()];
+    document.getElementById('bar-title').textContent = tab === 'progress' ? 'Progress' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? 'Exercises' : state.ui.lib3 === 'mobility' ? 'Mobility' : 'History') : DAYS_FULL[now.getDay()];
+    document.getElementById('bar-date').textContent = tab === 'progress' ? plural(Object.keys(state.sessions).length, 'workout') + ' logged' : tab === 'exercises' ? (state.ui.lib3 === 'exercises' ? allEx().length + ' exercises' : state.ui.lib3 === 'mobility' ? (PREP.WARM.length + PREP.STRETCH.length) + ' moves' : plural(Object.keys(state.sessions).length, 'workout')) : now.getDate() + ' ' + MONTHS_FULL[now.getMonth()];
     if (!live) return;
     var p = draftProgress();
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
@@ -164,6 +164,7 @@
     state.draft = d; /* targets read the easy week from the draft; nothing is saved while it sits here */
     try {
       if (d.easy) h += '<div class="wtop"><span class="pill blk easy">Easy week · half the sets</span></div>';
+      h += prepPreRows(d);
       d.items.forEach(function (it, idx) {
         var e = exi(it.ex), last = lastEntry(d.key, it.ex, d.id), tg = targetFor(it, e, last, exHist(it.ex)), ph = tg && tg.sets ? tg.sets : (last ? last.sets : null), linked = isLinked(d.items, idx), grouped = it.group || linked;
         var first = it.group ? (idx === 0 || d.items[idx - 1].group !== it.group) : (linked && !(idx > 0 && d.items[idx - 1].link));
@@ -333,7 +334,8 @@
     else if (lead) h += '<p class="sub">' + esc(lead) + '</p>';
     h +=
       (d.editing ? '<label class="dur-row">How long it took<span><input class="text-in" id="draft-dur" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="–" value="' + (d.dur ? Math.round(d.dur / 60) : '') + '">minutes</span></label>' : '') + '</section>';
-    if (!d.editing && d.items.length) h += '<div class="wtop">' + (d.easy ? '<span class="pill blk easy">Easy week · half the sets</span>' : '') + (r && r.warmup ? '<button class="act" type="button" data-act="warm-plan">Warm-up plan</button>' : '') + '<button class="act" type="button" data-act="notes-go">Workout notes</button></div>';
+    if (!d.editing && d.items.length) h += '<div class="wtop">' + (d.easy ? '<span class="pill blk easy">Easy week · half the sets</span>' : '') + (prepOpts(d, d.prep || {}) ? '<button class="act" type="button" data-act="prep-open">Warm-up and stretch</button>' : '') + '<button class="act" type="button" data-act="notes-go">Workout notes</button></div>';
+    h += prepWarmCard(d);
     h += '<!--T-->';
     var anyPr = false, anyTarget = false, hintTip = '', cur = curItem(d), open = cur ? mates(d, cur) : [];
     histMemo = null;
@@ -407,6 +409,7 @@
     if (anyPr && !d.editing && !tipSeen('s')) { h += '<p class="foot">A star marks a set that beats your best set for that exercise so far.</p>'; tipShown.s = 1; }
     var tTip = anyTarget && !draftProgress().done && !tipSeen('t'); if (tTip) tipShown.t = 1;
     h = h.replace('<!--T-->', tTip ? '<p class="note">The grey numbers in each set are today’s target. Tick a set to log it as written, or type what you did.</p>' : '');
+    h += prepStretchCard(d);
     h += '<section class="card"><label class="label" for="draft-notes">Workout notes</label><textarea class="notes-in" id="draft-notes" data-f="notes" placeholder="Sleep, energy, anything worth remembering">' + esc(d.notes) + '</textarea>' +
       '<button class="btn primary block" type="button" data-act="finish-now" id="finish-btn"' + (draftCount() ? '' : ' disabled') + '>' + (d.editing ? 'Save changes' : 'Finish workout') + '</button>' +
       (d.editing ? '' : '<button class="btn quiet" type="button" data-act="clock">Change the date or start time</button>') +

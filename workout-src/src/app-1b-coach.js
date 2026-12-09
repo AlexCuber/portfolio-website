@@ -327,6 +327,7 @@
   function warmups(W, e, full) {
     var lb = isLb(), bar = isBar(e) ? barFor(e) : 0, step = W < (lb ? 45 : 20) ? (lb ? 2.5 : 1) : /dumbbell/i.test(e.equip || '') ? (lb ? 5 : 2) : (lb ? 5 : 2.5), out = [], seen = {};
     function add(p, reps) { var w = Math.max(bar, roundTo(W * p, step)); if (w <= 0 || w >= W - 1e-9 || seen[w]) return; seen[w] = 1; out.push({ w: w, r: reps }); }
+    if (full === 2) { add(0.6, 5); add(0.8, 3); return out; }
     if (!full) { add(0.6, 5); return out; }
     if (bar > 0 && W * 0.5 > bar * 1.3) { seen[bar] = 1; out.push({ w: bar, r: 10, bar: true }); }
     add(0.5, 8); add(0.7, 5); add(0.85, 2);
