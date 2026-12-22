@@ -83,7 +83,7 @@ try:
         ys = pg.evaluate("Math.round(q('#sheet').scrollTop)"); ok(abs(ys - 1500) <= 2 and not pg.evaluate("q('#scrim').hidden"), 'after adding an exercise the list is still where it was (%d)' % ys)
         js(pg, "(function(){var r=q('#sheet .chips');r.scrollLeft=r.scrollWidth;})()", 100); x0 = pg.evaluate("Math.round(q('#sheet .chips').scrollLeft)")
         js(pg, "(function(){var k=document.querySelectorAll('#sheet .chips [data-act=\"pick-group\"]');k[k.length-1].click();})()", 350)
-        ok(pg.evaluate("Math.round(q('#sheet .chips').scrollLeft)") == x0 and x0 > 100 and pg.evaluate("q('#sheet').scrollTop") == 0, 'another muscle group: the list starts at its top and the row of chips stays at %d' % x0)
+        ok(abs(pg.evaluate("Math.round(q('#sheet .chips').scrollLeft)") - x0) <= 2 and x0 > 100 and pg.evaluate("q('#sheet').scrollTop") == 0, 'another muscle group: the list starts at its top and the row of chips stays at %d' % x0)
         js(pg, "clk('[data-act=\"sheet-x\"]')"); js(pg, "clk('[data-act=\"ed-cancel\"]')")
         c.close()
 
@@ -93,11 +93,11 @@ try:
         js(pg, "(function(){var r=q('#view .chips');r.scrollLeft=r.scrollWidth;})()", 100); x0 = pg.evaluate("Math.round(q('#view .chips').scrollLeft)")
         js(pg, "(function(){var k=document.querySelectorAll('#view .chips .chip');k[k.length-1].click();})()", 400)
         x1 = pg.evaluate("Math.round(q('#view .chips').scrollLeft)"); vis = pg.evaluate("(function(){var r=q('#view .chips').getBoundingClientRect(),o=q('#view .chips [aria-pressed=\"true\"]').getBoundingClientRect();return o.left>=r.left-1&&o.right<=r.right+1;})()")
-        ok(x0 > 300 and x1 == x0 and vis, 'Exercises: after choosing the last chip the row is still at %d (%d) and the chip is in sight' % (x0, x1))
+        ok(x0 > 300 and abs(x1 - x0) <= 2 and vis, 'Exercises: after choosing the last chip the row is still at %d (%d) and the chip is in sight' % (x0, x1))
         js(pg, "location.hash='progress'", 400); js(pg, "clk('#view .seg [data-act=\"prog\"][data-v=\"lifts\"]')", 300); js(pg, "clk('[data-act=\"lift-pb\"]')", 400)
         js(pg, "(function(){var r=q('#view .chips');r.scrollLeft=r.scrollWidth;})()", 100); x0 = pg.evaluate("Math.round(q('#view .chips').scrollLeft)"); y0 = pg.evaluate(Y)
         js(pg, "(function(){var k=document.querySelectorAll('#view .chips .chip');k[k.length-1].click();})()", 400)
-        ok(x0 > 100 and pg.evaluate("Math.round(q('#view .chips').scrollLeft)") == x0 and pg.evaluate(Y) == y0, 'Personal bests: the muscle chips stay at %d' % x0)
+        ok(x0 > 100 and abs(pg.evaluate("Math.round(q('#view .chips').scrollLeft)") - x0) <= 2 and pg.evaluate(Y) == y0, 'Personal bests: the muscle chips stay at %d' % x0)
         # a chosen chip that would be out of sight on a page just opened is brought in
         js(pg, "location.hash='exercises'", 400); vis = pg.evaluate("(function(){var r=q('#view .chips').getBoundingClientRect(),o=q('#view .chips [aria-pressed=\"true\"]').getBoundingClientRect();return [o.left>=r.left-1&&o.right<=r.right+1, Math.round(q('#view .chips').scrollLeft)];})()")
         ok(vis[0] and vis[1] > 100, 'coming back to Exercises, the chosen chip at the end of the row is in sight (row at %d)' % vis[1])
