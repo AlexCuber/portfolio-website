@@ -55,6 +55,11 @@ try:
             rc = pg.evaluate(CELLS + "('#rest-t')"); ok(len(rc) >= 3 and len(set(rc)) == 1, 'the countdown has digits of one width too: %s' % rc)
             x1 = pg.evaluate("[q('#rest-step').getBoundingClientRect().left, q('[data-act=\"rest-skip\"]').getBoundingClientRect().left]"); pg.wait_for_timeout(1300)
             ok(pg.evaluate("[q('#rest-step').getBoundingClientRect().left, q('[data-act=\"rest-skip\"]').getBoundingClientRect().left]") == x1, 'its buttons do not move while it counts')
+            # at the end of the page the countdown bar coming and going moves nothing
+            js(pg, "clk('[data-act=\"rest-skip\"]')", 400); js(pg, "window.scrollTo(0, 99999)", 200); e0 = pg.evaluate("[document.documentElement.scrollHeight, Math.round(q('#finish-btn').getBoundingClientRect().top)]")
+            js(pg, "clk('#view .set:not(.done) [data-act=\"tick\"]')", 900); js(pg, "window.scrollTo(0, 99999)", 250); e1 = pg.evaluate("[document.documentElement.scrollHeight, Math.round(q('#finish-btn').getBoundingClientRect().top)]"); gap = pg.evaluate("Math.round(q('#rest').getBoundingClientRect().top - q('#view').lastElementChild.getBoundingClientRect().bottom)")
+            js(pg, "clk('[data-act=\"rest-skip\"]')", 400); e2 = pg.evaluate("[document.documentElement.scrollHeight, Math.round(q('#finish-btn').getBoundingClientRect().top)]")
+            ok(e1 == e2 and gap >= 0, 'at the end of the workout the page is as long with the countdown as without, and the bar covers nothing (%s then %s, %d px clear)' % (e1, e2, gap))
             js(pg, "clk('[data-act=\"wmin\"]')", 400); mc = pg.evaluate(CELLS + "('#wmini-t')"); ok(len(mc) >= 3 and len(set(mc)) == 1, 'and so has the minimised bar: %s' % mc)
             if w == 390: pg.screenshot(path=os.path.join(SH, 'ST-bar.png'))
             c.close()

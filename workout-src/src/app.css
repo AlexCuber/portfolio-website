@@ -1500,3 +1500,6 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 @media (max-width: 350px) { .wbar-clock { width: 88px; } .wbar-clock.hr span { font-size: var(--t-title); } }
 /* A sheet scrolled to its end does not pass the movement on to the page under it. */
 .sheet { overscroll-behavior: contain; }
+/* In a workout the countdown bar floats over the page and takes no room in it, so the page is not 60 px longer
+   while it shows and nothing shifts when it comes or goes (the room under the last button is always there). */
+body.in-workout .rest { position: fixed; left: max(16px, calc(50% - 304px)); right: max(16px, calc(50% - 304px)); margin: 0; }
