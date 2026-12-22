@@ -403,7 +403,7 @@
     var rows = (sessAll ? o.h.slice() : o.h.slice(-5)).reverse(), off = o.n - 1;
     h += secHead('Recent sessions', (e.log === 'time' ? 'seconds' : 'reps') + ' vs the session before') + '<section class="card flush">' + rows.map(function (x, k) {
       var i = off - k; return '<div class="srow"><span>' + dateY(x.date) + '</span><b>' + esc(setsLine(e, x.sets)) + '</b>' + deltaTag(sessDelta(o, nx.it, x, i > 0 ? o.h[i - 1] : null)) + '</div>';
-    }).join('') + (o.n > 5 ? '<button class="more-row" type="button" data-act="sess-all" aria-expanded="' + sessAll + '">' + (sessAll ? 'Show the last 5' : 'All ' + o.n + ' sessions') + IC.right + '</button>' : '') + '</section>';
+    }).join('') + (o.n > 5 ? '<button class="more-row" type="button" data-act="sess-all" aria-expanded="' + sessAll + '">' + (sessAll ? 'Show fewer' : 'Show all ' + o.n + ' sessions') + '</button>' : '') + '</section>';
     return h;
   }
 

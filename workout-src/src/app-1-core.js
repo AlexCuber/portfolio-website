@@ -21,6 +21,10 @@
   function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s); }
+  /* The display typeface has no digits of one width, so a running clock wobbles as a narrow 1 takes the place of a wide 0.
+     Every digit of the three running clocks (workout, countdown, minimised bar) sits in a cell one "0" wide. */
+  function tnum(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\d/g, '<i>$&</i>'); }
+  function setTn(el, s) { if (el && el._tn !== s) { el._tn = s; el.innerHTML = tnum(s); } }
   function fmtDur(sec) { var m = Math.round(sec / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min'; }
   function shortNum(n) { n = Math.round(n); return n >= 1e5 && n < 999500 ? Math.round(n / 1000) + 'K' : compact(n); }
   function compact(n) { n = Math.round(n); if (n < 10000) return n.toLocaleString('en-GB'); if (n < 1e6) return (Math.round(n / 100) / 10) + 'K'; return (Math.round(n / 1e5) / 10) + 'M'; }

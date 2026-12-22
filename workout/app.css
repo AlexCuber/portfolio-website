@@ -3240,9 +3240,9 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 
 /* ---------- the Rest / Go pill on a running workout's bar (7 Dec 2026) ---------- */
 .wbar-state { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 40px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); font-family: var(--font-display); font-weight: 700; font-size: var(--t-lead); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 0.25s, color 0.25s; }
-.wbar-state.rest { background: var(--accent-soft); color: var(--accent-ink); }
+.wbar-state.resting { background: var(--accent-soft); color: var(--accent-ink); }
 .wbar-state[hidden], .wbar-fin[hidden] { display: none; }
-:root[data-palette="rainbow"] .wbar-state:not(.rest) { background-image: var(--rb-grad); color: var(--rb-btn-ink); }
+:root[data-palette="rainbow"] .wbar-state:not(.resting) { background-image: var(--rb-grad); color: var(--rb-btn-ink); }
 @media (prefers-reduced-motion: reduce) { .wbar-state { transition: none; } }
 
 /* ---------- "Weight is per side" (8 Dec 2026): the switch in the create form and under an exercise in the session editor ---------- */
@@ -3269,3 +3269,14 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 .prep-hold { min-width: 62px; justify-content: center; font-variant-numeric: tabular-nums; }
 .prep-hold-row.done .prep-hold { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
 .prep-ramp { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--t-label); color: var(--ink-2); }
+
+/* ---- things that must not move (22 Dec 2026) ----
+   Digits of a running clock: one cell per digit, each as wide as a 0 of the same typeface. */
+#wbar-clock-t i, #rest-t i, #wmini-t i { display: inline-block; width: 1ch; text-align: center; font-style: normal; }
+/* The workout clock keeps one width whatever it shows, so the name before it and the pill after it stay put.
+   From one hour it steps down a size, and h:mm:ss fits the same space. */
+.wbar-clock { width: 114px; min-width: 0; }
+.wbar-clock.hr span { font-size: var(--t-num); }
+@media (max-width: 350px) { .wbar-clock { width: 88px; } .wbar-clock.hr span { font-size: var(--t-title); } }
+/* A sheet scrolled to its end does not pass the movement on to the page under it. */
+.sheet { overscroll-behavior: contain; }

@@ -39,11 +39,11 @@
     var by = t.mul === 60 ? '1 min' : '10 s', words = t.mul === 60 ? '1 minute' : '10 seconds';
     restStep.hidden = !t.total; restBy.textContent = by; restAdd.setAttribute('aria-label', words + ' more'); restSub.setAttribute('aria-label', words + ' less'); restSkip.textContent = 'Stop';
     restArc.setAttribute('stroke-dasharray', full);
-    if (now < t.start) { restL.textContent = 'Get ready'; restT.textContent = String(Math.ceil((t.start - now) / 1000)); restArc.setAttribute('stroke-dashoffset', '0'); return; }
+    if (now < t.start) { restL.textContent = 'Get ready'; setTn(restT, String(Math.ceil((t.start - now) / 1000))); restArc.setAttribute('stroke-dashoffset', '0'); return; }
     if (!t.go) { t.go = true; beep(); }
     var el = (now - t.start) / 1000, left = t.total - el;
     restL.textContent = e.name + (e.log === 'time' ? ', set ' + (t.i + 1) : '');
-    restT.textContent = t.total ? fmtClock(Math.ceil(Math.max(0, left))) : fmtClock(el);
+    setTn(restT, t.total ? fmtClock(Math.ceil(Math.max(0, left))) : fmtClock(el));
     restArc.setAttribute('stroke-dashoffset', (t.total ? RC * (1 - Math.max(0, Math.min(1, left / t.total))) : 0).toFixed(1));
     if (t.total && left <= 0) { beep(); timerStop(true); }
   }
@@ -55,7 +55,7 @@
     if (!next) d.items.some(function (it) { if (undone(it)) { next = it; return true; } return false; });
     document.getElementById('wmini-dot').hidden = !busy;
     document.getElementById('wmini-a').textContent = busy ? (d.timer || rest.hold ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.pauseAt ? 'Paused · ' : '') + (d.name || 'Workout');
-    document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock(elapsed(d));
+    setTn(document.getElementById('wmini-t'), busy ? restT.textContent : fmtClock(elapsed(d)));
     document.getElementById('wmini-s').textContent = (next ? exi(next.ex).name + ' · ' : '') + p.done + ' of ' + p.all + ' sets done';
   }
   function drawRest() { drawRestCore(); drawMini(); drawState(); }
@@ -70,7 +70,7 @@
     /* a hold has nothing to add or take away, so its name gets the stepper's room */
     restStep.hidden = !!rest.hold;
     restL.textContent = rest.hold ? rest.hold : left > 0 ? (nextSet ? 'Next ' + nextSet : 'Rest') : 'Rest is over';
-    restT.textContent = left > 0 ? fmtClock(Math.ceil(left)) : rest.hold ? 'Done' : 'Go';
+    setTn(restT, left > 0 ? fmtClock(Math.ceil(left)) : rest.hold ? 'Done' : 'Go');
     restArc.setAttribute('stroke-dasharray', RC.toFixed(1));
     restArc.setAttribute('stroke-dashoffset', (RC * (1 - Math.max(0, Math.min(1, left / rest.total)))).toFixed(1));
     if (left <= 0 && !rest.beeped) { rest.beeped = true; beep(); }
@@ -214,10 +214,10 @@
   /* ================= actions ================= */
   function scrollToItem(u) { var el = document.getElementById('x-' + u); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }
   /* brings the exercise that has just opened under the workout bar; the page does not move when it is already in view */
-  function showItem(u) {
+  function showItem(u, now) {
     var el = document.getElementById('x-' + u); if (!el) return;
     var r = el.getBoundingClientRect(), top = 104, vh = window.innerHeight;
-    if (r.top < top || r.top > vh * 0.45) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top), behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (r.top < top || r.top > vh * 0.45) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top), behavior: now || reduceMotion ? 'auto' : 'smooth' });
   }
   function pickExercise(exId) {
     var p = picker, d = state.draft, e = exi(exId); if (!p) return;
@@ -249,7 +249,7 @@
       return o;
     });
     saveRoutine({ id: ed.id, name: ed.name, focus: (ed.focus || '').trim(), core: !!ed.core, warmup: ed.warmup || '', createdAt: ed.createdAt || Date.now(), items: items });
-    editor = null; render(); window.scrollTo(0, 0); toast('Session saved');
+    editor = null; render(); scrollBack(); toast('Session saved');
   }
   function swapItems(arr, i, j) { if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
   function arm(key, redo) { if (armed !== key) { armed = key; redo(); setTimeout(function () { if (armed === key) { armed = null; redo(); } }, 3500); return false; } armed = null; return true; }
@@ -282,14 +282,14 @@
         if ((sd[pm.id] || 0) >= ptot) sd[pm.id] = 0; else { sd[pm.id] = (sd[pm.id] || 0) + 1; startHold(PREP.HOLD, pm.name); } touchDraft(); render(); } } break;
       case 'mob': state.ui.mob = a.dataset.key; saveLocal(); render(); break;
       case 'pre': if (state.draft) toast('Finish or discard the workout in progress first.'); else { preKey = a.dataset.key; render(); window.scrollTo(0, 0); } break;
-      case 'pre-close': preKey = null; render(); window.scrollTo(0, 0); break;
+      case 'pre-close': preKey = null; render(); scrollBack(); break;
       case 'plan-open': planOpen = true; planEdit = false; render(); window.scrollTo(0, 0); break;
-      case 'plan-close': planOpen = false; planEdit = false; render(); window.scrollTo(0, 0); break;
+      case 'plan-close': planOpen = false; planEdit = false; render(); scrollBack(); break;
       case 'supp-tick': { var sk = a.dataset.k, sn = SUPPS.filter(function (x) { return x[0] === sk; })[0]; if (!sn) break; suppTick(sk); render(); undoToast(sn[1] + ' ticked', function () { suppTick(sk, true); render(); }); break; }
       case 'supp-on': suppSet(a.dataset.k, { on: !suppOf(a.dataset.k).on }); render(); settingsSheet(); break;
       case 'supp-ev': suppSet(a.dataset.k, { every: Math.max(1, Math.min(7, suppOf(a.dataset.k).every + (+a.dataset.d))) }); render(); settingsSheet(); break;
-      case 'go-workout': state.ui.wmin = false; if (state.ui.tab !== 'log') go('log', true); else { saveLocal(); render(); window.scrollTo(0, 0); } break;
-      case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); window.scrollTo(0, 0); } break;
+      case 'go-workout': state.ui.wmin = false; if (state.ui.tab !== 'log') go('log', true); else { saveLocal(); render(); scrollBack(); } break;
+      case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); scrollBack(); } break;
       case 'palette': state.settings.palette = a.dataset.v; saveSettings(); applyTheme(); render(); settingsSheet(); break;
       case 'clock': clockSheet(); break;
       case 'clock-set': { var v = (document.getElementById('clock-t').value || '').split(':'); if (d && v.length === 2) { var st = new Date(); st.setHours(+v[0], +v[1], 0, 0); if (st.getTime() > Date.now()) st.setDate(st.getDate() - 1); restartClock(d, st.getTime()); touchDraft(true); } closeSheet(); chrome(); break; }
@@ -444,13 +444,14 @@
       case 'sum-all': sumAll = !sumAll; openSummary(); break;
       case 'body-del': delete state.body[a.dataset.id]; mark('body/' + a.dataset.id); render(); break;
       case 'lib': state.ui.lib = a.dataset.key; saveLocal(); render(); break;
-      case 'pick-group': if (picker) { picker.group = a.dataset.key; pickerSheet(); } break;
+      case 'pick-group': if (picker) { picker.group = a.dataset.key; pickerSheet(true); } break;
       case 'pick': pickExercise(a.dataset.ex); break;
       case 'create-ex': picker = { mode: 'create', creating: true, q: libQ, group: GROUPS.indexOf(state.ui.lib) >= 0 ? state.ui.lib : 'Chest' }; pickerSheet(); break;
       case 'cx-side': a.setAttribute('aria-checked', a.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); break;
       case 'ed-link': if (editor && editor.items[+a.dataset.i]) { editor.items[+a.dataset.i].link = !editor.items[+a.dataset.i].link; render(); } break;
       case 'ss-toggle': it = findItem(u); if (it && d) { if (it.link) { it.link = false; it.restSec = it.restWas >= 30 ? it.restWas : exi(it.ex).restSec; } else { it.restWas = it.restSec; it.link = true; it.restSec = 10; } touchDraft(); closeSheet(); render(); toast(it.link ? 'Superset: back to back with the next exercise' : 'Superset ended'); } break;
       case 'ed-side': if (editor) { setPerSide(a.dataset.ex, !perSide(a.dataset.ex)); render(); } break;
+      case 'ed-core': if (editor) { editor.core = !editor.core; render(); } break;
       case 'side-toggle': it = findItem(u); if (it) { setPerSide(it.ex, !perSide(it.ex)); closeSheet(); render(); toast(perSide(it.ex) ? 'Weight counts per side' : 'Weight counts once'); } break;
       case 'cx-new': if (picker) { picker.creating = true; if (GROUPS.indexOf(picker.group) < 0) picker.group = 'Chest'; pickerSheet(); } break;
       case 'cx-back': if (picker && picker.mode !== 'create') { picker.creating = false; picker.group = 'all'; pickerSheet(); } else closeSheet(); break;
@@ -467,7 +468,7 @@
       case 'custom-del': { var cx = a.dataset.ex; if (arm('cdel' + cx, function () { if (!scrim.hidden) exSheet(cx); })) { delete state.custom[cx]; CAT = null; mark('exercises/' + cx); closeSheet(); render(); } break; }
       case 'ed-new': openEditor(null); break;
       case 'ed-open': openEditor(a.dataset.key); break;
-      case 'ed-cancel': editor = null; render(); window.scrollTo(0, 0); break;
+      case 'ed-cancel': editor = null; render(); scrollBack(); break;
       case 'ed-add': openPicker('editor'); break;
       case 'ed-up': swapItems(editor.items, i, i - 1); render(); break;
       case 'ed-down': swapItems(editor.items, i, i + 1); render(); break;
@@ -489,7 +490,7 @@
       case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; state.ui.prog = 'lifts'; liftInfo = false; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-up':
         if (liftLevel() === 'one') { var lf = state.ui.liftFrom; if (lf === 'all' || lf === 'pb') state.ui.liftAt = lf; else if (lf === 'home') state.ui.liftAt = ''; else { state.ui.liftGrp = exi(state.ui.ex).group; state.ui.liftAt = 'mus'; } } else state.ui.liftAt = '';
-        liftInfo = false; sessAll = false; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+        liftInfo = false; sessAll = false; liftMenu = false; saveLocal(); render(); enter(); scrollBack(); break;
       case 'lift-range': state.ui.liftRange = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'pb-week': pbWeek = pbWeek === a.dataset.v ? null : a.dataset.v; render(); break;
       case 'pb-grp': state.ui.pbGrp = a.dataset.v; pbAll = false; saveLocal(); render(); break;
@@ -590,7 +591,7 @@
     if (el.id === 'block-start' && el.value && el.value <= today()) { state.settings.block = Object.assign({}, state.settings.block, { start: weekStart(el.value), easy: null }); saveSettings(); render(); blockSheet(); return; }
     if (el.id === 'draft-date' && state.draft && el.value) { state.draft.date = el.value; state.draft.dateSet = true; touchDraft(); }
     if (el.id === 'draft-dur' && state.draft && state.draft.editing) { var mins = num(el.value); state.draft.dur = mins > 0 ? Math.round(Math.min(600, mins) * 60) : null; touchDraft(); }
-    if (editor && el.id === 'ed-core') editor.core = el.checked;
+
     if (editor && el.dataset && el.dataset.ed === 'restSec') editor.items[+el.dataset.i].restSec = +el.value;
     if (editor && el.dataset && el.dataset.ed === 'link') { editor.items[+el.dataset.i].link = el.checked; render(); }
     if (el.id === 'set-goalw') { var g = num(el.value); state.settings.goalWeight = g != null && g >= (isLb() ? 66 : 30) && g <= (isLb() ? 550 : 250) ? g : null; saveSettings(); render(); }
@@ -629,6 +630,9 @@
   freshenDraft();
   render();
   enter();
+  /* A phone often closes the app while it is in the background. A workout that was open then comes back at the exercise
+     in hand, not at the top of the page. Not before the first set, when the top (and the warm-up card) is the place to be. */
+  if (state.draft && !state.draft.editing && wOpen() && state.ui.tab === 'log' && draftCount()) { var cur0 = curItem(state.draft); if (cur0) showItem(cur0.u, true); }
   refreshSync();
   if (syncSettled) weeklyCopy();
   connect();

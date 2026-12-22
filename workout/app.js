@@ -1235,6 +1235,10 @@ var PREP = (function () {
   function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s); }
+  /* The display typeface has no digits of one width, so a running clock wobbles as a narrow 1 takes the place of a wide 0.
+     Every digit of the three running clocks (workout, countdown, minimised bar) sits in a cell one "0" wide. */
+  function tnum(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\d/g, '<i>$&</i>'); }
+  function setTn(el, s) { if (el && el._tn !== s) { el._tn = s; el.innerHTML = tnum(s); } }
   function fmtDur(sec) { var m = Math.round(sec / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min'; }
   function shortNum(n) { n = Math.round(n); return n >= 1e5 && n < 999500 ? Math.round(n / 1000) + 'K' : compact(n); }
   function compact(n) { n = Math.round(n); if (n < 10000) return n.toLocaleString('en-GB'); if (n < 1e6) return (Math.round(n / 100) / 10) + 'K'; return (Math.round(n / 1e5) / 10) + 'M'; }
@@ -2442,7 +2446,7 @@ var PREP = (function () {
     var el = document.getElementById('wbar-state'), d = state.draft; if (!el || el.hidden || !d) return;
     var r = !d.timer && !d.pauseAt && rest.until && rest.until > Date.now(), t = r ? (rest.hold ? 'Hold' : 'Rest') : 'Go';
     if (el.textContent !== t) el.textContent = t;
-    el.classList.toggle('rest', !!r);
+    el.classList.toggle('resting', !!r);
   }
   function chrome() {
     var d = state.draft, live = wLive() && !state.ui.wmin && state.ui.tab === 'log' && !editor, bar = document.getElementById('bar'), wbar = document.getElementById('wbar'), tab = state.ui.tab, now = new Date();
@@ -2463,13 +2467,13 @@ var PREP = (function () {
     if (!live) return;
     var p = draftProgress();
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
-    document.getElementById('wbar-sub').textContent = d.pauseAt ? 'Paused' : p.done + ' of ' + p.all + ' sets done';
+    document.getElementById('wbar-sub').textContent = d.pauseAt ? 'Paused' : p.done + ' of ' + p.all + ' sets';
     drawState(); drawProg(d, p);
     tickClock();
   }
   function tickClock() {
     var d = state.draft, el = document.getElementById('wbar-clock'); if (!d || d.editing || !el) return;
-    document.getElementById('wbar-clock-t').textContent = fmtClock(elapsed(d));
+    var secs = elapsed(d); setTn(document.getElementById('wbar-clock-t'), fmtClock(secs)); el.classList.toggle('hr', secs >= 3600);
     if (el.classList.contains('paused') !== !!d.pauseAt) { el.classList.toggle('paused', !!d.pauseAt); el.setAttribute('aria-pressed', d.pauseAt ? 'true' : 'false'); el.setAttribute('aria-label', d.pauseAt ? 'Workout paused. Tap to carry on.' : 'Workout time. Tap to pause.'); }
   }
 
@@ -2631,7 +2635,7 @@ var PREP = (function () {
     var ed = editor, h = '<section class="draft-head"><div class="spread"><h2>' + (ed.isNew ? 'New session' : 'Edit session') + '</h2><button class="btn quiet" type="button" data-act="ed-cancel">Cancel</button></div>' +
       '<label class="fld">Name<input id="ed-name" type="text" maxlength="40" autocomplete="off" value="' + esc(ed.name) + '" placeholder="Push day, Arms, Full body…"></label>' +
       '<label class="fld">Focus or note (optional)<input id="ed-focus" type="text" maxlength="80" autocomplete="off" value="' + esc(ed.focus) + '"></label>' +
-      '<label class="check"><input type="checkbox" id="ed-core"' + (ed.core ? ' checked' : '') + '> Counts toward my weekly goal</label></section>';
+      '<div class="setting ed-side ed-core"><div><b>Counts toward my weekly goal</b></div><button class="switch" type="button" role="switch" id="ed-core" data-act="ed-core" aria-checked="' + (ed.core ? 'true' : 'false') + '" aria-label="Counts toward my weekly goal"></button></div></section>';
     if (!ed.items.length) h += '<p class="empty">No exercises yet. Add the first one below.</p>';
     ed.items.forEach(function (it, i) {
       var e = exi(it.ex), unit = e.log === 'cardio' ? 'Minutes' : e.log === 'time' ? 'Seconds' : 'Reps';
@@ -3036,7 +3040,7 @@ var PREP = (function () {
     var mw = state.ui.musWin === 'four' || state.ui.musWin === 'tgt' ? state.ui.musWin : 'week';
     h += '<section class="card"><h3>Hard sets per muscle</h3>' +
       '<div class="seg mus3" role="group" aria-label="What to show">' + [['week', 'Last 7 days'], ['four', '4-week average'], ['tgt', 'On target']].map(function (o) { return '<button type="button" data-act="mus-win" data-v="' + o[0] + '" aria-pressed="' + (mw === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-      (mw === 'tgt' ? targetView(list) : muscleFigure(list) + (musAll ? muscleBars(list) : '') + (nMus ? '<button class="act more" type="button" data-act="mus-all" aria-expanded="' + musAll + '">' + (musAll ? 'Hide the list' : 'All ' + nMus + ' muscles') + '</button>' : '')) + '</section>';
+      (mw === 'tgt' ? targetView(list) : muscleFigure(list) + (musAll ? muscleBars(list) : '') + (nMus ? '<button class="act more" type="button" data-act="mus-all" aria-expanded="' + musAll + '">' + (musAll ? 'Show fewer' : 'Show all ' + nMus + ' muscles') + '</button>' : '')) + '</section>';
     var wk = lastWeeks(10), vw = lastWeeks(10);
     list.forEach(function (s) { var k = weekStart(s.date); wk.forEach(function (w) { if (w.start === k) { if (isCore(s)) w.a++; else w.b++; } }); vw.forEach(function (w) { if (w.start === k) w.a += volOf(s); }); });
     var durs = [], dayIx = {};
@@ -3172,7 +3176,7 @@ var PREP = (function () {
     var all = Object.keys(state.body).sort().reverse();
     if (all.length && !demo) {
       h += '<section class="card"><h3>Entries</h3><table class="hist"><tbody>';
-      all.slice(0, bodyAll ? 60 : 3).forEach(function (k) { var b = state.body[k], parts = []; MEASURES.forEach(function (m) { if (b[m[0]] != null) parts.push(m[1].toLowerCase() + ' ' + fmt(b[m[0]]) + ' ' + m[2]); }); h += '<tr><td>' + fmtDate(k) + '</td><td>' + esc(parts.join(' · ')) + '</td><td class="del"><button class="icon-btn" type="button" data-act="body-del" data-id="' + k + '" aria-label="Delete the entry for ' + fmtDate(k) + '">' + IC.x + '</button></td></tr>'; });
+      all.slice(0, bodyAll ? 60 : 3).forEach(function (k) { var b = state.body[k], parts = []; MEASURES.forEach(function (m) { if (b[m[0]] != null) parts.push((m[0] === 'weight' ? '' : m[1].toLowerCase() + ' ') + fmt(b[m[0]]) + ' ' + m[2]); }); h += '<tr><td>' + fmtDate(k) + '</td><td>' + esc(parts.join(' · ')) + '</td><td class="del"><button class="icon-btn" type="button" data-act="body-del" data-id="' + k + '" aria-label="Delete the entry for ' + fmtDate(k) + '">' + IC.x + '</button></td></tr>'; });
       h += '</tbody></table>' + (all.length > 3 ? '<button class="act" type="button" data-act="body-all">' + (bodyAll ? 'Show fewer' : 'Show all ' + all.length) + '</button>' : '') + '</section>';
     }
     h += '<section class="card"><h3>Add a measurement</h3><form class="body-form" id="body-form"><label class="wide">Date<input id="bw-d" type="date" value="' + today() + '" max="' + today() + '"></label>' +
@@ -3242,8 +3246,24 @@ var PREP = (function () {
 
   /* ================= sheets ================= */
   var scrim = document.getElementById('scrim'), sheet = document.getElementById('sheet');
-  function openSheet(html, tall) { sheet.className = 'sheet' + (tall ? ' tall' : ''); sheet.innerHTML = html; scrim.hidden = false; sheet.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; observe(); }
-  function closeSheet() { scrim.hidden = true; sheet.innerHTML = ''; armed = null; picker = null; help = null; document.documentElement.style.overflow = ''; observe(); }
+  /* A sheet that is drawn again while it is open (a switch in settings, one more exercise picked) stays where it was scrolled to,
+     and so do its rows of chips; "top" is for a sheet whose list has just changed (another muscle group in the chooser).
+     The page under a sheet is put back where it was if opening or closing the sheet moved it. */
+  var sheetAt = null;
+  function sheetTitle() { var h2 = sheet.querySelector('.sheet-head h2'); return h2 ? h2.textContent : null; }
+  function openSheet(html, tall, top) {
+    var was = !scrim.hidden, t0 = was ? sheetTitle() : null, y = sheet.scrollTop, xs = was ? rowsX(sheet) : null;
+    if (!was) sheetAt = { k: pageNow, y: window.scrollY };
+    sheet.className = 'sheet' + (tall ? ' tall' : ''); sheet.innerHTML = html; scrim.hidden = false;
+    var same = t0 != null && t0 === sheetTitle();
+    sheet.scrollTop = same && !top ? y : 0; if (same) rowsX(sheet, xs);
+    document.documentElement.style.overflow = 'hidden'; observe();
+  }
+  function closeSheet() {
+    var at = scrim.hidden ? null : sheetAt; sheetAt = null;
+    scrim.hidden = true; sheet.innerHTML = ''; armed = null; picker = null; help = null; document.documentElement.style.overflow = ''; observe();
+    if (at && at.k === pageNow && Math.abs(window.scrollY - at.y) > 1) window.scrollTo(0, at.y);
+  }
   function head(title, sub) { return '<div class="sheet-head"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div><button class="btn quiet" type="button" data-act="sheet-x">Close</button></div>'; }
   function exSheet(exId, ctx) {
     var e = exi(exId), it = null, d = state.draft;
@@ -3301,7 +3321,7 @@ var PREP = (function () {
       '<div class="row"><button class="btn" type="button" data-act="clock-set">Use this time</button><button class="btn" type="button" data-act="clock-now">Restart from now</button></div>' +
       '');
   }
-  function pickerSheet() {
+  function pickerSheet(top) {
     var p = picker, title = { draft: 'Add exercise', replace: 'Replace exercise', editor: 'Add exercise', lift: 'Choose exercise', tile: 'Choose a workout' }[p.mode], h = '';
     if (p.creating) {
       h = head('Your own exercise') + '<label class="fld">Name<input id="cx-name" type="text" maxlength="50" autocomplete="off" value="' + esc(p.q || '') + '"></label>' +
@@ -3314,7 +3334,7 @@ var PREP = (function () {
     }
     h = head(title, p.mode === 'editor' ? 'Tap to add. You can add several.' : '') + searchBox('pick-q', p.q) + chipsHtml(p.group, 'pick-group', p.mode === 'lift' ? [['logged', 'Logged']] : null, p.mode === 'tile' ? ['Endurance', 'Cardio'] : null) +
       '<div id="pick-list">' + libRows(p.group, p.q, p.mode) + '</div>' + (p.mode === 'lift' || p.mode === 'tile' ? '' : '<button class="add-ex" type="button" data-act="cx-new">+ Create your own exercise</button>');
-    openSheet(h, true);
+    openSheet(h, true, top);
   }
   function openPicker(mode, extra) { picker = Object.assign({ mode: mode, q: '', group: mode === 'lift' ? 'logged' : 'all', creating: false }, extra || {}); pickerSheet(); }
   /* the training block: twelve weeks as a strip, the four phases, and the two things you can do with it */
@@ -3397,8 +3417,34 @@ var PREP = (function () {
     if (!s.edited && !s.shown) { s.shown = true; if (s.prs.length || s.volRec || s.first || (s.fresh && s.fresh.length)) confetti(140); else confetti(40); }
   }
   /* ================= render and routing ================= */
+  /* ---- keeping your place (22 Dec 2026) ----
+     A page that is drawn again stays where it was scrolled to, and so do its rows that scroll sideways.
+     Leaving a page remembers where it was; coming back to it (Back, another tab, the minimised workout) returns there.
+     Going forward into a page starts at its top, which the handlers do themselves. */
+  var pageNow = null, scrollMem = {};
+  function pageKey() {
+    var tab = state.ui.tab, u = state.ui;
+    if (tab === 'progress') { var pv = u.prog || 'overview', lv = pv === 'lifts' ? liftLevel() : ''; return 'p:' + pv + ':' + lv + ':' + (lv === 'mus' ? u.liftGrp : lv === 'one' ? u.ex : ''); }
+    if (tab === 'exercises') return 'x:' + (u.lib3 || 'history');
+    return editor ? 'ed' : wOpen() ? 'w' : preOn() ? 'pre:' + preKey : planOpen ? 'plan' : 'train';
+  }
+  function rowsX(root, set) {
+    var rows = root.querySelectorAll('.chips, .sess-row, .pb-row');
+    function chosen(r) { var on = r.querySelector('[aria-pressed="true"]'); return on ? on.dataset.key || on.dataset.v || on.textContent : ''; }
+    if (!set) return [].map.call(rows, function (r) { return { x: r.scrollLeft, on: chosen(r) }; });
+    var same = set.length === rows.length;
+    [].forEach.call(rows, function (r, i) {
+      if (same && set[i].x) r.scrollLeft = set[i].x;
+      /* a newly chosen chip, or the chosen chip of a page just opened, is never left out of sight */
+      var on = r.querySelector('[aria-pressed="true"]'); if (!on || (same && set[i].on === chosen(r))) return;
+      var a = on.offsetLeft - r.offsetLeft, b = a + on.offsetWidth;
+      if (a < r.scrollLeft + 8) r.scrollLeft = Math.max(0, a - 16); else if (b > r.scrollLeft + r.clientWidth - 8) r.scrollLeft = b - r.clientWidth + 16;
+    });
+  }
+  function scrollBack() { window.scrollTo(0, scrollMem[pageKey()] || 0); }
   function render() {
     var tab = state.ui.tab; charts = {}; histMemo = null;
+    var k0 = pageNow, y0 = window.scrollY, x0 = k0 ? rowsX(view) : null;
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var lost = loadFail != null && syncSettled, su = !lost && syncSettled && needSetup(), wait = !syncSettled && (needSetup() || loadFail != null);
     document.body.classList.toggle('setup', !!(su || wait || lost));
@@ -3408,9 +3454,16 @@ var PREP = (function () {
     document.body.classList.toggle('in-workout', full); document.body.classList.toggle('has-mini', mini);
     document.getElementById('wmini').hidden = !mini;
     chrome(); observe(); if (mini) drawMini(); calPlace();
+    var k1 = su || wait || lost ? 'boot' : pageKey();
+    if (k1 === k0) { rowsX(view, x0); if (Math.abs(window.scrollY - y0) > 1) window.scrollTo(0, y0); }
+    else { if (k0) scrollMem[k0] = y0; rowsX(view, []); }
+    pageNow = k1;
   }
+  /* A tab opens where it was left. Tapping the tab you are on goes to its first page, at the top. */
   function go(tab, push) {
-    planEdit = false; planOpen = false; preKey = null; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter(); window.scrollTo(0, 0);
+    var again = tab === state.ui.tab;
+    planEdit = false; planOpen = false; preKey = null; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter();
+    if (again) window.scrollTo(0, 0); else scrollBack();
     if (push) { try { if (location.hash !== '#' + tab) location.hash = tab; } catch (e) {} }
   }
   function fromHash() { var h = (location.hash || '').replace('#', ''); if (h === 'log' || h === 'progress' || h === 'exercises') { if (h !== state.ui.tab) go(h, false); return true; } return false; }
@@ -4298,7 +4351,7 @@ var PREP = (function () {
     var rows = (sessAll ? o.h.slice() : o.h.slice(-5)).reverse(), off = o.n - 1;
     h += secHead('Recent sessions', (e.log === 'time' ? 'seconds' : 'reps') + ' vs the session before') + '<section class="card flush">' + rows.map(function (x, k) {
       var i = off - k; return '<div class="srow"><span>' + dateY(x.date) + '</span><b>' + esc(setsLine(e, x.sets)) + '</b>' + deltaTag(sessDelta(o, nx.it, x, i > 0 ? o.h[i - 1] : null)) + '</div>';
-    }).join('') + (o.n > 5 ? '<button class="more-row" type="button" data-act="sess-all" aria-expanded="' + sessAll + '">' + (sessAll ? 'Show the last 5' : 'All ' + o.n + ' sessions') + IC.right + '</button>' : '') + '</section>';
+    }).join('') + (o.n > 5 ? '<button class="more-row" type="button" data-act="sess-all" aria-expanded="' + sessAll + '">' + (sessAll ? 'Show fewer' : 'Show all ' + o.n + ' sessions') + '</button>' : '') + '</section>';
     return h;
   }
 
@@ -4476,11 +4529,11 @@ var PREP = (function () {
     var by = t.mul === 60 ? '1 min' : '10 s', words = t.mul === 60 ? '1 minute' : '10 seconds';
     restStep.hidden = !t.total; restBy.textContent = by; restAdd.setAttribute('aria-label', words + ' more'); restSub.setAttribute('aria-label', words + ' less'); restSkip.textContent = 'Stop';
     restArc.setAttribute('stroke-dasharray', full);
-    if (now < t.start) { restL.textContent = 'Get ready'; restT.textContent = String(Math.ceil((t.start - now) / 1000)); restArc.setAttribute('stroke-dashoffset', '0'); return; }
+    if (now < t.start) { restL.textContent = 'Get ready'; setTn(restT, String(Math.ceil((t.start - now) / 1000))); restArc.setAttribute('stroke-dashoffset', '0'); return; }
     if (!t.go) { t.go = true; beep(); }
     var el = (now - t.start) / 1000, left = t.total - el;
     restL.textContent = e.name + (e.log === 'time' ? ', set ' + (t.i + 1) : '');
-    restT.textContent = t.total ? fmtClock(Math.ceil(Math.max(0, left))) : fmtClock(el);
+    setTn(restT, t.total ? fmtClock(Math.ceil(Math.max(0, left))) : fmtClock(el));
     restArc.setAttribute('stroke-dashoffset', (t.total ? RC * (1 - Math.max(0, Math.min(1, left / t.total))) : 0).toFixed(1));
     if (t.total && left <= 0) { beep(); timerStop(true); }
   }
@@ -4492,7 +4545,7 @@ var PREP = (function () {
     if (!next) d.items.some(function (it) { if (undone(it)) { next = it; return true; } return false; });
     document.getElementById('wmini-dot').hidden = !busy;
     document.getElementById('wmini-a').textContent = busy ? (d.timer || rest.hold ? restL.textContent : restEl.classList.contains('over') ? 'Rest is over' : 'Rest') : (d.pauseAt ? 'Paused · ' : '') + (d.name || 'Workout');
-    document.getElementById('wmini-t').textContent = busy ? restT.textContent : fmtClock(elapsed(d));
+    setTn(document.getElementById('wmini-t'), busy ? restT.textContent : fmtClock(elapsed(d)));
     document.getElementById('wmini-s').textContent = (next ? exi(next.ex).name + ' · ' : '') + p.done + ' of ' + p.all + ' sets done';
   }
   function drawRest() { drawRestCore(); drawMini(); drawState(); }
@@ -4507,7 +4560,7 @@ var PREP = (function () {
     /* a hold has nothing to add or take away, so its name gets the stepper's room */
     restStep.hidden = !!rest.hold;
     restL.textContent = rest.hold ? rest.hold : left > 0 ? (nextSet ? 'Next ' + nextSet : 'Rest') : 'Rest is over';
-    restT.textContent = left > 0 ? fmtClock(Math.ceil(left)) : rest.hold ? 'Done' : 'Go';
+    setTn(restT, left > 0 ? fmtClock(Math.ceil(left)) : rest.hold ? 'Done' : 'Go');
     restArc.setAttribute('stroke-dasharray', RC.toFixed(1));
     restArc.setAttribute('stroke-dashoffset', (RC * (1 - Math.max(0, Math.min(1, left / rest.total)))).toFixed(1));
     if (left <= 0 && !rest.beeped) { rest.beeped = true; beep(); }
@@ -4651,10 +4704,10 @@ var PREP = (function () {
   /* ================= actions ================= */
   function scrollToItem(u) { var el = document.getElementById('x-' + u); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }
   /* brings the exercise that has just opened under the workout bar; the page does not move when it is already in view */
-  function showItem(u) {
+  function showItem(u, now) {
     var el = document.getElementById('x-' + u); if (!el) return;
     var r = el.getBoundingClientRect(), top = 104, vh = window.innerHeight;
-    if (r.top < top || r.top > vh * 0.45) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top), behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (r.top < top || r.top > vh * 0.45) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top), behavior: now || reduceMotion ? 'auto' : 'smooth' });
   }
   function pickExercise(exId) {
     var p = picker, d = state.draft, e = exi(exId); if (!p) return;
@@ -4686,7 +4739,7 @@ var PREP = (function () {
       return o;
     });
     saveRoutine({ id: ed.id, name: ed.name, focus: (ed.focus || '').trim(), core: !!ed.core, warmup: ed.warmup || '', createdAt: ed.createdAt || Date.now(), items: items });
-    editor = null; render(); window.scrollTo(0, 0); toast('Session saved');
+    editor = null; render(); scrollBack(); toast('Session saved');
   }
   function swapItems(arr, i, j) { if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
   function arm(key, redo) { if (armed !== key) { armed = key; redo(); setTimeout(function () { if (armed === key) { armed = null; redo(); } }, 3500); return false; } armed = null; return true; }
@@ -4719,14 +4772,14 @@ var PREP = (function () {
         if ((sd[pm.id] || 0) >= ptot) sd[pm.id] = 0; else { sd[pm.id] = (sd[pm.id] || 0) + 1; startHold(PREP.HOLD, pm.name); } touchDraft(); render(); } } break;
       case 'mob': state.ui.mob = a.dataset.key; saveLocal(); render(); break;
       case 'pre': if (state.draft) toast('Finish or discard the workout in progress first.'); else { preKey = a.dataset.key; render(); window.scrollTo(0, 0); } break;
-      case 'pre-close': preKey = null; render(); window.scrollTo(0, 0); break;
+      case 'pre-close': preKey = null; render(); scrollBack(); break;
       case 'plan-open': planOpen = true; planEdit = false; render(); window.scrollTo(0, 0); break;
-      case 'plan-close': planOpen = false; planEdit = false; render(); window.scrollTo(0, 0); break;
+      case 'plan-close': planOpen = false; planEdit = false; render(); scrollBack(); break;
       case 'supp-tick': { var sk = a.dataset.k, sn = SUPPS.filter(function (x) { return x[0] === sk; })[0]; if (!sn) break; suppTick(sk); render(); undoToast(sn[1] + ' ticked', function () { suppTick(sk, true); render(); }); break; }
       case 'supp-on': suppSet(a.dataset.k, { on: !suppOf(a.dataset.k).on }); render(); settingsSheet(); break;
       case 'supp-ev': suppSet(a.dataset.k, { every: Math.max(1, Math.min(7, suppOf(a.dataset.k).every + (+a.dataset.d))) }); render(); settingsSheet(); break;
-      case 'go-workout': state.ui.wmin = false; if (state.ui.tab !== 'log') go('log', true); else { saveLocal(); render(); window.scrollTo(0, 0); } break;
-      case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); window.scrollTo(0, 0); } break;
+      case 'go-workout': state.ui.wmin = false; if (state.ui.tab !== 'log') go('log', true); else { saveLocal(); render(); scrollBack(); } break;
+      case 'wmin': if (wLive()) { state.ui.wmin = true; saveLocal(); render(); scrollBack(); } break;
       case 'palette': state.settings.palette = a.dataset.v; saveSettings(); applyTheme(); render(); settingsSheet(); break;
       case 'clock': clockSheet(); break;
       case 'clock-set': { var v = (document.getElementById('clock-t').value || '').split(':'); if (d && v.length === 2) { var st = new Date(); st.setHours(+v[0], +v[1], 0, 0); if (st.getTime() > Date.now()) st.setDate(st.getDate() - 1); restartClock(d, st.getTime()); touchDraft(true); } closeSheet(); chrome(); break; }
@@ -4881,13 +4934,14 @@ var PREP = (function () {
       case 'sum-all': sumAll = !sumAll; openSummary(); break;
       case 'body-del': delete state.body[a.dataset.id]; mark('body/' + a.dataset.id); render(); break;
       case 'lib': state.ui.lib = a.dataset.key; saveLocal(); render(); break;
-      case 'pick-group': if (picker) { picker.group = a.dataset.key; pickerSheet(); } break;
+      case 'pick-group': if (picker) { picker.group = a.dataset.key; pickerSheet(true); } break;
       case 'pick': pickExercise(a.dataset.ex); break;
       case 'create-ex': picker = { mode: 'create', creating: true, q: libQ, group: GROUPS.indexOf(state.ui.lib) >= 0 ? state.ui.lib : 'Chest' }; pickerSheet(); break;
       case 'cx-side': a.setAttribute('aria-checked', a.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); break;
       case 'ed-link': if (editor && editor.items[+a.dataset.i]) { editor.items[+a.dataset.i].link = !editor.items[+a.dataset.i].link; render(); } break;
       case 'ss-toggle': it = findItem(u); if (it && d) { if (it.link) { it.link = false; it.restSec = it.restWas >= 30 ? it.restWas : exi(it.ex).restSec; } else { it.restWas = it.restSec; it.link = true; it.restSec = 10; } touchDraft(); closeSheet(); render(); toast(it.link ? 'Superset: back to back with the next exercise' : 'Superset ended'); } break;
       case 'ed-side': if (editor) { setPerSide(a.dataset.ex, !perSide(a.dataset.ex)); render(); } break;
+      case 'ed-core': if (editor) { editor.core = !editor.core; render(); } break;
       case 'side-toggle': it = findItem(u); if (it) { setPerSide(it.ex, !perSide(it.ex)); closeSheet(); render(); toast(perSide(it.ex) ? 'Weight counts per side' : 'Weight counts once'); } break;
       case 'cx-new': if (picker) { picker.creating = true; if (GROUPS.indexOf(picker.group) < 0) picker.group = 'Chest'; pickerSheet(); } break;
       case 'cx-back': if (picker && picker.mode !== 'create') { picker.creating = false; picker.group = 'all'; pickerSheet(); } else closeSheet(); break;
@@ -4904,7 +4958,7 @@ var PREP = (function () {
       case 'custom-del': { var cx = a.dataset.ex; if (arm('cdel' + cx, function () { if (!scrim.hidden) exSheet(cx); })) { delete state.custom[cx]; CAT = null; mark('exercises/' + cx); closeSheet(); render(); } break; }
       case 'ed-new': openEditor(null); break;
       case 'ed-open': openEditor(a.dataset.key); break;
-      case 'ed-cancel': editor = null; render(); window.scrollTo(0, 0); break;
+      case 'ed-cancel': editor = null; render(); scrollBack(); break;
       case 'ed-add': openPicker('editor'); break;
       case 'ed-up': swapItems(editor.items, i, i - 1); render(); break;
       case 'ed-down': swapItems(editor.items, i, i + 1); render(); break;
@@ -4926,7 +4980,7 @@ var PREP = (function () {
       case 'lift-grp': state.ui.liftGrp = a.dataset.v; state.ui.liftAt = 'mus'; state.ui.prog = 'lifts'; liftInfo = false; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
       case 'lift-up':
         if (liftLevel() === 'one') { var lf = state.ui.liftFrom; if (lf === 'all' || lf === 'pb') state.ui.liftAt = lf; else if (lf === 'home') state.ui.liftAt = ''; else { state.ui.liftGrp = exi(state.ui.ex).group; state.ui.liftAt = 'mus'; } } else state.ui.liftAt = '';
-        liftInfo = false; sessAll = false; liftMenu = false; saveLocal(); render(); enter(); window.scrollTo(0, 0); break;
+        liftInfo = false; sessAll = false; liftMenu = false; saveLocal(); render(); enter(); scrollBack(); break;
       case 'lift-range': state.ui.liftRange = a.dataset.v; saveLocal(); render(); enter(); break;
       case 'pb-week': pbWeek = pbWeek === a.dataset.v ? null : a.dataset.v; render(); break;
       case 'pb-grp': state.ui.pbGrp = a.dataset.v; pbAll = false; saveLocal(); render(); break;
@@ -5027,7 +5081,7 @@ var PREP = (function () {
     if (el.id === 'block-start' && el.value && el.value <= today()) { state.settings.block = Object.assign({}, state.settings.block, { start: weekStart(el.value), easy: null }); saveSettings(); render(); blockSheet(); return; }
     if (el.id === 'draft-date' && state.draft && el.value) { state.draft.date = el.value; state.draft.dateSet = true; touchDraft(); }
     if (el.id === 'draft-dur' && state.draft && state.draft.editing) { var mins = num(el.value); state.draft.dur = mins > 0 ? Math.round(Math.min(600, mins) * 60) : null; touchDraft(); }
-    if (editor && el.id === 'ed-core') editor.core = el.checked;
+
     if (editor && el.dataset && el.dataset.ed === 'restSec') editor.items[+el.dataset.i].restSec = +el.value;
     if (editor && el.dataset && el.dataset.ed === 'link') { editor.items[+el.dataset.i].link = el.checked; render(); }
     if (el.id === 'set-goalw') { var g = num(el.value); state.settings.goalWeight = g != null && g >= (isLb() ? 66 : 30) && g <= (isLb() ? 550 : 250) ? g : null; saveSettings(); render(); }
@@ -5066,6 +5120,9 @@ var PREP = (function () {
   freshenDraft();
   render();
   enter();
+  /* A phone often closes the app while it is in the background. A workout that was open then comes back at the exercise
+     in hand, not at the top of the page. Not before the first set, when the top (and the warm-up card) is the place to be. */
+  if (state.draft && !state.draft.editing && wOpen() && state.ui.tab === 'log' && draftCount()) { var cur0 = curItem(state.draft); if (cur0) showItem(cur0.u, true); }
   refreshSync();
   if (syncSettled) weeklyCopy();
   connect();

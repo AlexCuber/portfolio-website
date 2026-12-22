@@ -35,8 +35,8 @@ try:
         # ---- muscles
         seg = pg.locator('[data-act="mus-win"]').all_inner_texts(); ok(seg == ['Last 7 days', '4-week average', 'On target'], 'the muscle switch reads %s' % seg)
         ok(pg.locator('.mus').count() == 0 and pg.locator('.mm svg').count() == 1, 'the figure shows and the bars are folded away')
-        pill = pg.locator('[data-act="mus-all"]'); ok(re.match(r'All \d+ muscles', pill.inner_text()) is not None, 'behind a pill: %s' % pill.inner_text())
-        pill.tap(); pg.wait_for_timeout(250); ok(pg.locator('.mus .mus-track').count() >= 8 and pg.locator('[data-act="mus-all"]').inner_text() == 'Hide the list', 'the pill opens the bars for every muscle')
+        pill = pg.locator('[data-act="mus-all"]'); ok(re.match(r'Show all \d+ muscles', pill.inner_text()) is not None, 'behind a pill: %s' % pill.inner_text())
+        pill.tap(); pg.wait_for_timeout(250); ok(pg.locator('.mus .mus-track').count() >= 8 and pg.locator('[data-act="mus-all"]').inner_text() == 'Show fewer', 'the pill opens the bars for every muscle')
         pg.locator('[data-act="mus-all"]').tap(); pg.wait_for_timeout(200)
         # ---- trends
         ok(pg.locator('[data-act="trend"]').all_inner_texts() == ['Sessions', 'Kilograms', 'Length'] and pg.locator('[data-chart="wk"]').count() == 1 and pg.locator('[data-chart="vol"], [data-chart="dur"]').count() == 0, 'one Trends card with three views, Sessions first')
