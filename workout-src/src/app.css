@@ -1205,6 +1205,8 @@ button.set-n::before { content: ""; position: absolute; inset: -11px; }
 
 /* ---------- the deeper pages of Lifts: the way back and the title in place of the section switch ---------- */
 body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
+/* the way back and the heading under it, on the plan page and on Personal bests */
+.lv-top { display: flex; flex-direction: column; gap: 2px; }
 .lv-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: -4px 0 0 -8px; }
 .lv-back { appearance: none; border: 0; background: none; display: inline-flex; align-items: center; gap: 2px; height: 44px; min-width: 0; padding: 0 12px 0 2px; border-radius: 999px; color: var(--accent-ink); font-size: var(--t-lead); font-weight: 600; }
 .lf .lv-back { display: inline-flex; padding: 0 12px 0 2px; color: var(--accent-ink); font-size: var(--t-lead); font-weight: 600; }

@@ -40,7 +40,7 @@ def craft():
         add('leg-extension', 'Leg extension', 3, 60, 14 if i < 8 else 20 - i); add('seated-leg-curl', 'Seated leg curl', 3, 40, 12 + i % 2)
         if i >= 10: add('cable-lateral-raise', 'Cable lateral raise', 3, 10, 2 + i)
         if i <= 7: add('standing-calf-raise', 'Standing calf raise', 3, 80, 10)
-        t = int(time.mktime(d.timetuple())) * 1000 + 17 * 3600000
+        t = int(datetime.datetime(d.year, d.month, d.day, 17).timestamp()) * 1000
         S['c%02d' % i] = {'id': 'c%02d' % i, 'key': 'upperA', 'name': 'Upper A', 'date': d.isoformat(), 'startedAt': t, 'finishedAt': t + 3600000, 'dur': 3600, 'entries': ents, 'notes': '', 'updatedAt': t, 'v': 1}
     return {'sessions': S, 'body': {}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True, 'blockOff': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}}, L
 MON0 = T0 - TD.weekday(); WKS = len({(T0 - 3 - 7 * k - MON0) // 7 for k in range(12)} & set(range(-11, 1))); NOW = 1 if TD.weekday() >= 3 else 0   # calendar weeks in view with a workout, and whether this week has one
