@@ -67,6 +67,7 @@ try:
             t, cap = g.les('work'); ok(t == 'Muscles with ten or more sets a week gained %d%%, the others 0%%' % G and cap.endswith('Give the ones on the left more sets first.'), 'quads and back with 12 sets and a rep more each week, biceps and triceps with 3 sets and the same reps: %s' % t)
             ok(sorted(x for x in g.A('.les[data-k="work"] .lf-name')) == ['Back', 'Biceps', 'Quads', 'Triceps'] and g.wide(), 'one dot a muscle, each with its name')
         with Page(log([(d, {SQ: (12, 100, gain(i)), PD: (12, 80, 10), CU: (3, 30, 10), EX: (3, 20, gain(i))}) for i, d in enumerate(weekly(12))])) as g: ok(g.les('work')[1].endswith('Here the number of sets does not decide it.'), 'when both gained the same it says so: %s' % g.les('work')[0])
+        with Page(log([(d, {SQ: (12, 100, gain(i)), PD: (12, 80, gain(i)), CU: (3, 30, 5 + i), EX: (3, 20, 5 + i)}) for i, d in enumerate(weekly(12))])) as g: ok(g.les('work')[0].endswith('gained 32%, the others 31%') and g.les('work')[1].endswith('Here the number of sets does not decide it.'), 'and one point between them is no reason to do more: %s' % g.les('work')[0])
         with Page(log([(d, up(i)) for i, d in enumerate(weekly(12))])) as g: ok(g.les('work')[0] == 'No muscle had ten sets a week', 'and when there is nothing to compare: %s' % g.les('work')[0])
 
         # ---- how long a weight takes

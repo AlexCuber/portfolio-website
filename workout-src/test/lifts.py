@@ -40,7 +40,7 @@ def craft():
         add('leg-extension', 'Leg extension', 3, 60, 14 if i < 8 else 20 - i); add('seated-leg-curl', 'Seated leg curl', 3, 40, 12 + i % 2)
         if i >= 10: add('cable-lateral-raise', 'Cable lateral raise', 3, 10, 2 + i)
         if i <= 7: add('standing-calf-raise', 'Standing calf raise', 3, 80, 10)
-        t = int(time.mktime(d.timetuple())) * 1000 + 17 * 3600000
+        t = int(datetime.datetime(d.year, d.month, d.day, 17).timestamp()) * 1000
         S['c%02d' % i] = {'id': 'c%02d' % i, 'key': 'upperA', 'name': 'Upper A', 'date': d.isoformat(), 'startedAt': t, 'finishedAt': t + 3600000, 'dur': 3600, 'entries': ents, 'notes': '', 'updatedAt': t, 'v': 1}
     return {'sessions': S, 'body': {}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True, 'blockOff': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}}, L
 MON0 = T0 - TD.weekday(); WKS = len({(T0 - 3 - 7 * k - MON0) // 7 for k in range(12)} & set(range(-11, 1))); NOW = 1 if TD.weekday() >= 3 else 0   # calendar weeks in view with a workout, and whether this week has one
@@ -185,6 +185,18 @@ try:
         js('[data-act="lift-up"]'); js('[data-act="lift-up"]'); js('.lf-row[data-v="Other"]')
         ok(T('.lv-head h2').lower() == 'other lifts' and T('#lf-say') == 'From 10 reps to 13 reps.' and pg.locator('.lf-work').count() == 0, 'an exercise that was deleted is kept under Other lifts, and one logged without weight counts its reps: %s' % T('#lf-say'))
         js('[data-act="lift-up"]'); js('[data-act="lift-info"]'); ok('four seconds count as one rep' in T('#sheet dl') and 'Your body weight counts' in T('#sheet dl'), 'the i button explains holds and body weight when the log has them'); c.close()
+
+        # ---- sets that get heavier within a session: each row is called by its weight, and its dots stop before the number
+        ROW = "[].map.call(document.querySelectorAll('%s .lf-set'), function (q) { var d = q.querySelectorAll('.lf-dots i'), n = q.querySelector('b').getBoundingClientRect(), t = q.querySelector('span'); return [t.textContent, d.length, Math.round(n.left - d[d.length - 1].getBoundingClientRect().right), t.scrollWidth <= t.clientWidth + 1]; })"
+        S = {'r%d' % i: {'id': 'r%d' % i, 'key': 'lowerA', 'name': 'Lower A', 'date': D(3 + 7 * (3 - i)).isoformat(), 'startedAt': 1, 'finishedAt': 2, 'dur': 1800, 'notes': '', 'updatedAt': 1, 'v': 1, 'entries': [
+            {'n': '1', 'ex': 'leg-press', 'name': 'Leg press', 'note': '', 'sets': [{'w': 102.5, 'r': 19 + i}, {'w': 120, 'r': 9 + (i > 1)}, {'w': 120, 'r': 8 + (i > 2)}]}, {'n': '2', 'ex': 'pull-up', 'name': 'Pull-up', 'note': '', 'sets': [{'w': 0, 'r': 12}, {'w': 5, 'r': 7 + i}, {'w': 7.5, 'r': 6}]}]} for i in range(4)}
+        for w in (390, 320):
+            print('--- sets at different weights, %d' % w); c, pg = page({'sessions': S, 'body': {}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True, 'blockOff': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'liftAt': 'one', 'ex': 'leg-press', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}}, w)
+            T = lambda sel: re.sub(r'\s+', ' ', pg.locator(sel).first.inner_text()).strip(); js = lambda sel: (pg.evaluate("document.querySelector(%s).click()" % json.dumps(sel)), pg.wait_for_timeout(200))
+            r = pg.evaluate(ROW % '#view'); ok([q[0] for q in r] == ['102.5 kg', '120 kg', '120 kg'] and r[0][1] == 22 and all(q[2] >= 4 and q[3] for q in r), 'leg press at 102.5, 120 and 120 kg: %s' % r)
+            ok(T('.lf-ses b') == '102.5 kg × 22 · 120 kg × 10, 9' and pg.evaluate("[].every.call(document.querySelectorAll('.lf-ses b span'), function (s) { return s.getClientRects().length === 1; })") and pg.evaluate("document.documentElement.scrollWidth") <= w, 'the list of sessions breaks between two weights, not inside one: %s' % T('.lf-ses b'))
+            js('.lf-ses'); r = pg.evaluate(ROW % '#sheet'); ok([q[0] for q in r] == ['102.5 kg', '120 kg', '120 kg'] and all(q[2] >= 4 and q[3] for q in r) and pg.locator('#sheet .lf-dots i:not(.p):not(.o)').count() == 2 and T('.lf-sh').startswith('Two reps more than on '), 'the session compares each weight with the same one of last time: %s, %s' % (T('.lf-sh'), r)); js('#sheet [data-act="sheet-x"]')
+            js('[data-act="lift-up"]'); js('[data-act="lift-up"]'); js('[data-act="lift-all"]'); js('#lf-list [data-ex="pull-up"]'); r = pg.evaluate(ROW % '#view'); ok([q[0] for q in r] == ['Body', '+5 kg', '+7.5 kg'] and all(q[2] >= 4 and q[3] for q in r), 'pull-ups, the first set without extra weight: %s' % r); c.close()
         ok(not errs, 'no script errors: %s' % errs[:2]); b.close()
 finally:
     srv.terminate()

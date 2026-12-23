@@ -39,12 +39,12 @@
     }
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' + h + '</svg>';
   }
-  /* sets a week against the gain since the first workout, a dot a muscle */
+  /* sets a week against the gain since the first workout, a dot a muscle. The advice needs two points between the two sides */
   function lfWorkLesson(B, W) {
     var R = lfKey(B, 'all'), m = lfMap(B, R, W, 196), hi = m.pts.filter(function (q) { return q.s >= SETS_LO - 0.25; }), lo = m.pts.filter(function (q) { return q.s < SETS_LO - 0.25; }); if (m.pts.length < 3) return null;
     function avg(a) { return Math.round(mean(a.map(function (q) { return q.v; }))); } function did(v) { return v < 0 ? 'lost ' + -v + '%' : 'gained ' + v + '%'; }
     var a = hi.length ? avg(hi) : 0, b = lo.length ? avg(lo) : 0, both = hi.length && lo.length, t = 'One dot is one muscle, higher is stronger since your first workout.';
-    return { k: 'work', t: both ? 'Muscles with ten or more sets a week ' + did(a) + ', the others ' + (a >= 0 && b >= 0 ? b + '%' : did(b)) : hi.length ? 'Every muscle had ten or more sets a week' : 'No muscle had ten sets a week', cap: t + (both ? (a > b ? ' Give the ones on the left more sets first.' : ' Here the number of sets does not decide it.') : hi.length ? '' : ' Ten a week is a good next step.'), body: m.svg,
+    return { k: 'work', t: both ? 'Muscles with ten or more sets a week ' + did(a) + ', the others ' + (a >= 0 && b >= 0 ? b + '%' : did(b)) : hi.length ? 'Every muscle had ten or more sets a week' : 'No muscle had ten sets a week', cap: t + (both ? (a - b >= 2 ? ' Give the ones on the left more sets first.' : ' Here the number of sets does not decide it.') : hi.length ? '' : ' Ten a week is a good next step.'), body: m.svg,
       mini: lfMiniMap(m.pts) };
   }
   function lfMiniMap(pts) {
