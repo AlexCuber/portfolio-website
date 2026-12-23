@@ -92,7 +92,15 @@
    "nx-lime": "#ffffff",
    "nx-lime-ink": "#111310",
    "prog-a": "#8a9082",
-   "prog-b": "#1b1e19"
+   "prog-b": "#1b1e19",
+   "lf-lo": "#b3b8aa",
+   "lf-mid": "#676c61",
+   "lf-hi": "#1b1e19",
+   "lf-now": "#30342c",
+   "lf-past": "#858a7d",
+   "lf-open": "#83887b",
+   "lf-rule": "#b4b8ac",
+   "lf-rec": "#e2571a"
   },
   "dark": {
    "series-1b": "#f1f3ee",
@@ -185,7 +193,15 @@
    "nx-lime": "#f1f3ee",
    "nx-lime-ink": "#0c0d0b",
    "prog-a": "#8a9082",
-   "prog-b": "#ffffff"
+   "prog-b": "#ffffff",
+   "lf-lo": "#565b50",
+   "lf-mid": "#b4baab",
+   "lf-hi": "#f1f3ee",
+   "lf-now": "#e2e6dc",
+   "lf-past": "#838a7a",
+   "lf-open": "#787e6f",
+   "lf-rule": "#454a40",
+   "lf-rec": "#ff8a4c"
   }
  },
  "violet": {
@@ -270,7 +286,15 @@
    "tab-lime": "#5b3fe0",
    "mark": "#5b46f0",
    "prog-a": "#5b46f0",
-   "prog-b": "#5aa2ff"
+   "prog-b": "#5aa2ff",
+   "lf-lo": "#b3a3ff",
+   "lf-mid": "#5b3fe0",
+   "lf-hi": "#3a22a8",
+   "lf-now": "#4a30c4",
+   "lf-past": "#8a72f8",
+   "lf-open": "#7f7b93",
+   "lf-rule": "#b7b2c8",
+   "lf-rec": "#e2571a"
   },
   "dark": {
    "series-1b": "#b3a3ff",
@@ -352,7 +376,15 @@
    "tab-lime": "#b3a3ff",
    "mark": "#a794ff",
    "prog-a": "#7a63ee",
-   "prog-b": "#7fb8ff"
+   "prog-b": "#7fb8ff",
+   "lf-lo": "#4a3aa8",
+   "lf-mid": "#8f78f5",
+   "lf-hi": "#b9a9ff",
+   "lf-now": "#ab98ff",
+   "lf-past": "#6f58e0",
+   "lf-open": "#7d7799",
+   "lf-rule": "#454059",
+   "lf-rec": "#ff8a4c"
   }
  },
  "lime": {
@@ -431,7 +463,15 @@
    "ring-mid": "#5f9612",
    "ring-end": "#3a6305",
    "prog-a": "#3f9b25",
-   "prog-b": "#b6ff1a"
+   "prog-b": "#b6ff1a",
+   "lf-lo": "#93c244",
+   "lf-mid": "#5f9612",
+   "lf-hi": "#2f5204",
+   "lf-now": "#376203",
+   "lf-past": "#669520",
+   "lf-open": "#7b8570",
+   "lf-rule": "#b1baa5",
+   "lf-rec": "#e2571a"
   },
   "dark": {
    "series-1b": "#93d12c",
@@ -507,7 +547,15 @@
    "ring-mid": "#93d12c",
    "ring-end": "#6aa81a",
    "prog-a": "#6cc22e",
-   "prog-b": "#b6ff1a"
+   "prog-b": "#b6ff1a",
+   "lf-lo": "#4c7411",
+   "lf-mid": "#8fd01f",
+   "lf-hi": "#b6ff1a",
+   "lf-now": "#a6ee18",
+   "lf-past": "#66941a",
+   "lf-open": "#76806a",
+   "lf-rule": "#434a38",
+   "lf-rec": "#ff8a4c"
   }
  },
  "blossom": {
@@ -591,7 +639,15 @@
    "s4-soft": "#fff3c4",
    "s4-ink": "#8a6200",
    "prog-a": "#f0508f",
-   "prog-b": "#ffb1d2"
+   "prog-b": "#ffb1d2",
+   "lf-lo": "#fa93ba",
+   "lf-mid": "#d6336c",
+   "lf-hi": "#97104f",
+   "lf-now": "#b81554",
+   "lf-past": "#e4568f",
+   "lf-open": "#94788a",
+   "lf-rule": "#d3bac6",
+   "lf-rec": "#e2571a"
   },
   "dark": {
    "bg": "#110a0e",
@@ -672,7 +728,15 @@
    "s4-soft": "#3a3008",
    "s4-ink": "#f5d76a",
    "prog-a": "#f0508f",
-   "prog-b": "#ffb1d2"
+   "prog-b": "#ffb1d2",
+   "lf-lo": "#8f2a5c",
+   "lf-mid": "#ff6fae",
+   "lf-hi": "#ffa3cb",
+   "lf-now": "#ff8fbf",
+   "lf-past": "#c93d7a",
+   "lf-open": "#977a8b",
+   "lf-rule": "#574050",
+   "lf-rec": "#ffa04c"
   }
  },
  "rainbow": {
@@ -769,7 +833,15 @@
    "rb-grad": "linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%)",
    "rb-btn-ink": "#1b1730",
    "s5-soft": "#ffe0ee",
-   "s5-ink": "#b0245f"
+   "s5-ink": "#b0245f",
+   "lf-lo": "#22b8cf",
+   "lf-mid": "#4263eb",
+   "lf-hi": "#7b2cbf",
+   "lf-now": "#6741d9",
+   "lf-past": "#2f94e0",
+   "lf-open": "#807d96",
+   "lf-rule": "#b9b7cb",
+   "lf-rec": "#e8590c"
   },
   "dark": {
    "bg": "#100f17",
@@ -863,7 +935,15 @@
    "rb-grad": "linear-gradient(100deg, #ff6b9d 0%, #ffa23f 100%)",
    "rb-btn-ink": "#1b1730",
    "s5-soft": "#47152c",
-   "s5-ink": "#ffa8cb"
+   "s5-ink": "#ffa8cb",
+   "lf-lo": "#2a86c9",
+   "lf-mid": "#8f7bff",
+   "lf-hi": "#e5a0ff",
+   "lf-now": "#b59cff",
+   "lf-past": "#3c7fe0",
+   "lf-open": "#7f7b98",
+   "lf-rule": "#464358",
+   "lf-rec": "#ff922b"
   }
  }
 }

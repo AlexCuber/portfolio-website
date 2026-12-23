@@ -320,14 +320,6 @@
      Past 12 the estimate stops growing, and more reps count only as a tie-break at the same weight. */
   var EST_REPS = 12;
   function est1(s) { var r = s.r || 0; return (s.w || 0) * (1 + Math.min(r, EST_REPS) / 30) + (r > EST_REPS ? (r - EST_REPS) * 1e-4 : 0); }
-  /* an exercise trained past 12 reps: its plan range goes over 12, or, outside the plan, its usual range does */
-  function hiRep(e) {
-    if (e.log !== 'wr') return false; var hi = null;
-    routineList().forEach(function (r) { r.items.forEach(function (it) { if (it.ex === e.id && it.hi != null) hi = Math.max(hi || 0, it.hi); }); });
-    return (hi != null ? hi : e.hi || 0) > EST_REPS;
-  }
-  /* most reps at the day's heaviest weight */
-  function topReps(sets) { var w = Math.max.apply(null, sets.map(function (s) { return s.w || 0; })); return Math.max.apply(null, sets.filter(function (s) { return (s.w || 0) === w; }).map(function (s) { return s.r || 0; })); }
   /* ---- C10: a set logged with three or more reps left counts as half a hard set ---- */
   function hardN(sets) { return (sets || []).reduce(function (a, x) { return a + (x.rir === 3 ? 0.5 : 1); }, 0); }
   /* ---- C8: body weight counts in the weight lifted for pull-ups, chin-ups and dips ---- */
@@ -347,15 +339,12 @@
     if (e.log === 'wr' && mode !== 'e1rm') return Math.max.apply(null, sets.map(function (s) { return s.w || 0; }));
     return metric(e, sets);
   }
-  function liftModeNow() { var m = state.ui.liftMode; return m === 'e1rm' || m === 'tot' ? m : 'max'; }
   /* numbers on the lifts screens: one decimal, and a thousands separator or K once totals get large */
   function big(v) { return v >= 1000 ? compact(v) : fmt(Math.round(v * 10) / 10); }
-  function liftLabel(e, mode) { return e.log === 'wr' && mode !== 'e1rm' ? 'Top weight (' + UW() + ')' : metricLabel(e); }
   function bestSet(e, sets, mode) {
     if (e.log === 'wr' && mode !== 'e1rm') return sets.reduce(function (a, x) { return x.w > a.w || (x.w === a.w && x.r > a.r) ? x : a; });
     return sets.reduce(function (a, x) { return metric(e, [x]) > metric(e, [a]) ? x : a; });
   }
-  function metricLabel(e) { return e.sport ? 'Distance (' + UD(e) + ')' : e.log === 'cardio' ? 'Minutes' : e.log === 'time' ? 'Longest hold (s)' : e.log === 'bw' ? 'Most reps in a set' : 'Estimated 1-rep max (' + UW() + ')'; }
   function metricUnit(e) { return e.sport ? UD(e) : e.log === 'cardio' ? 'min' : e.log === 'time' ? 's' : e.log === 'bw' ? 'reps' : UW(); }
   function setsText(e, sets) {
     if (!sets || !sets.length) return '—';

@@ -1,16 +1,18 @@
-"""Progress, Lifts, as of December 2026: what the pages say about a log whose answers can be worked out by hand.
+"""Progress, Lifts, as of 23 Dec 2026: what the pages say about a log whose answers can be worked out by hand.
 
-The log is twelve weekly workouts. Six lifts, one for each thing a lift can be doing:
-  Pec deck             40 kg, 12 sets, one rep more every week (4 ... 15)   climbing, and ready to go up
-  Chest-supported row  50 kg x 10, 10, 10 every week                        stuck
-  Leg extension        60 kg x 14, then 12, 11, 10, 9 in the last four      slipping
-  Seated leg curl      40 kg x 12 and 13 in turn                            holding
-  Cable lateral raise  only the last two workouts                           new
+The log is twelve weekly workouts. Seven lifts, one for each thing a lift can be doing:
+  Pec deck             40 kg, 12 sets, one rep more every week (4 ... 15)   climbs, and every set hit the top of its range
+  Lat pulldown         50 kg, 9 sets, the same reps                         climbs
+  Chest-supported row  50 kg x 10, 10, 10 every week                        flat, in a muscle with enough work: go lighter
+  Leg extension        60 kg x 14, then 12, 11, 10, 9 in the last four      down, in a muscle with little work: more sets first
+  Seated leg curl      40 kg x 12 and 13 in turn                            stands still
+  Cable lateral raise  only the last two workouts                           no line yet
   Standing calf raise  only the first eight workouts                        not trained in the last four weeks
-Strength is weight x (1 + reps / 30) of the best set. The workouts are 3, 10, 17 ... days ago, so a run that passes
-midnight still has four of them in the last 28 days."""
+Every number on the pages is also worked out a second time in _lifts.py. The workouts are 3, 10, 17 ... days ago, so a run
+that passes midnight still has four of them in the last 28 days."""
 import json, sys, os, subprocess, time, datetime, re
 from playwright.sync_api import sync_playwright
+from _lifts import E, pct, ranges, day
 ROOT = os.path.dirname(os.path.abspath(__file__)); SH = os.path.join(ROOT, '..', 'shots'); PORT = 8769
 fails = []
 def ok(c, m):
@@ -18,204 +20,172 @@ def ok(c, m):
     if not c: fails.append(m)
 UI = "JSON.parse(localStorage.getItem('workout-log-v1')).ui"
 # a control is too small when it is under 44 px and a tap 21 px from its middle lands on something else
-SMALL = """[].filter.call(document.querySelectorAll('#view button, #view a, #view input, #view select, #bar button'), function (b) {
+SMALL = """[].filter.call(document.querySelectorAll(!document.getElementById('scrim').hidden ? '#sheet button' : '#view button, #view a, #view input, #view select, #bar button'), function (b) {
   var r = b.getBoundingClientRect(); if (!r.width || b.disabled || b.closest('[hidden]') || b.hidden) return false;
   b.scrollIntoView({ block: 'center' }); r = b.getBoundingClientRect(); var x = r.left + r.width / 2, y = r.top + r.height / 2;
   function hit(dx, dy) { var e = document.elementFromPoint(x + dx, y + dy); return !!e && (e === b || b.contains(e)); }
   return (r.height < 44 && !(hit(0, -21) && hit(0, 21))) || (r.width < 44 && !(hit(-21, 0) && hit(21, 0)));
 }).map(function (b) { var r = b.getBoundingClientRect(); return (b.dataset.act || b.id || b.className || b.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); })"""
+TD = datetime.date.today(); D = lambda n: TD - datetime.timedelta(days=n); T0 = TD.toordinal()
+MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+def dm(n): d = D(n); return '%d %s' % (d.day, MON[d.month - 1]) + (' %02d' % (d.year % 100) if d.year != TD.year else '')
+GROUP = {'pec-deck': 'Chest', 'lat-pulldown': 'Back', 'chest-supported-row': 'Back', 'leg-extension': 'Quads', 'seated-leg-curl': 'Hamstrings', 'cable-lateral-raise': 'Shoulders', 'standing-calf-raise': 'Calves'}
 def craft():
-    td = datetime.date.today(); S = {}
+    S = {}; L = {}
     for i in range(12):                                   # i = 0 is the oldest workout, 80 days ago; i = 11 was 3 days ago
-        d = td - datetime.timedelta(days=3 + 7 * (11 - i)); ents = []
-        def add(ex, name, sets): ents.append({'n': str(len(ents) + 1), 'ex': ex, 'name': name, 'note': '', 'sets': sets})
-        add('pec-deck', 'Pec deck', [{'w': 40, 'r': 4 + i} for _ in range(12)])
-        add('chest-supported-row', 'Chest-supported row', [{'w': 50, 'r': 10} for _ in range(3)])
-        add('leg-extension', 'Leg extension', [{'w': 60, 'r': 14 if i < 8 else 20 - i} for _ in range(3)])
-        add('seated-leg-curl', 'Seated leg curl', [{'w': 40, 'r': 12 + i % 2} for _ in range(3)])
-        if i >= 10: add('cable-lateral-raise', 'Cable lateral raise', [{'w': 10, 'r': 2 + i} for _ in range(3)])
-        if i <= 7: add('standing-calf-raise', 'Standing calf raise', [{'w': 80, 'r': 10} for _ in range(3)])
+        ago = 3 + 7 * (11 - i); d = D(ago); ents = []
+        def add(ex, name, n, w, r):
+            ents.append({'n': str(len(ents) + 1), 'ex': ex, 'name': name, 'note': '', 'sets': [{'w': w, 'r': r} for _ in range(n)]}); L.setdefault(ex, (GROUP[ex], []))[1].append((T0 - ago, E(w, r)))
+        add('pec-deck', 'Pec deck', 12, 40, 4 + i); add('lat-pulldown', 'Lat pulldown', 9, 50, 4 + i); add('chest-supported-row', 'Chest-supported row', 3, 50, 10)
+        add('leg-extension', 'Leg extension', 3, 60, 14 if i < 8 else 20 - i); add('seated-leg-curl', 'Seated leg curl', 3, 40, 12 + i % 2)
+        if i >= 10: add('cable-lateral-raise', 'Cable lateral raise', 3, 10, 2 + i)
+        if i <= 7: add('standing-calf-raise', 'Standing calf raise', 3, 80, 10)
         t = int(time.mktime(d.timetuple())) * 1000 + 17 * 3600000
         S['c%02d' % i] = {'id': 'c%02d' % i, 'key': 'upperA', 'name': 'Upper A', 'date': d.isoformat(), 'startedAt': t, 'finishedAt': t + 3600000, 'dur': 3600, 'entries': ents, 'notes': '', 'updatedAt': t, 'v': 1}
-    return {'sessions': S, 'body': {}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}}
-pct = lambda now, base: (now / base - 1) * 100
-sp = lambda v: ('+' if round(v, 1) > 0 else '−' if round(v, 1) < 0 else '') + '%.1f%%' % abs(round(v, 1))
-E = lambda w, r: w * (1 + r / 30)
-PEC4 = pct(E(40, 13.5), E(40, 9.5)); PEC8 = pct(E(40, 11.5), E(40, 5.5)); LEG4 = pct(E(60, 10.5), E(60, 14)); LEG8 = pct(E(60, 12.25), E(60, 14))
+    return {'sessions': S, 'body': {}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True, 'blockOff': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}}, L
+MON0 = T0 - TD.weekday(); WKS = len({(T0 - 3 - 7 * k - MON0) // 7 for k in range(12)} & set(range(-11, 1))); NOW = 1 if TD.weekday() >= 3 else 0   # calendar weeks in view with a workout, and whether this week has one
+LOG, LIFTS = craft(); ALL = ranges(LIFTS, T0 - 80, T0, 0); W4 = ranges(LIFTS, T0 - 80, T0, 28)
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=os.path.join(ROOT, '..', 'dist', 'pwa'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8); errs = []
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=__import__('_env').CHROME, args=['--no-sandbox'])
-        for scheme, w in (('light', 390), ('dark', 390), ('light', 320)):
-            c = b.new_context(viewport={'width': w, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True, service_workers='block', color_scheme=scheme, locale='en-GB')
-            c.add_init_script("if(!localStorage.getItem('workout-log-v1')) localStorage.setItem('workout-log-v1', %s)" % json.dumps(json.dumps(craft())))
+        def page(st, w=390, scheme='light'):
+            c = b.new_context(viewport={'width': w, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True, service_workers='block', color_scheme=scheme, locale='en-GB', reduced_motion='reduce')
+            c.add_init_script("if(!localStorage.getItem('workout-log-v1')) localStorage.setItem('workout-log-v1', %s)" % json.dumps(json.dumps(st)))
             c.add_init_script("localStorage.setItem('hilo-backup-v1', JSON.stringify({ at: Date.now(), n: 9999, later: 0 }))")
-            pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(700)
+            pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(600); return c, pg
+        ok(abs(ALL['lift']['pec-deck'] - (E(40, 15) / E(40, 4) - 1) * 100) < 1e-6 and pct(ALL['lift']['pec-deck']) == '+32.4%', 'by hand: a lift that gains a rep a week has a straight line, so its change is last over first: 40 kg × 15 over 40 kg × 4 is +32.4%')
+        for scheme, w in (('light', 390), ('dark', 390), ('light', 320)):
+            c, pg = page(LOG, w, scheme)
             tag = '%s-%d' % (scheme, w); wide = lambda: pg.evaluate("document.documentElement.scrollWidth") <= w
-            js = lambda sel: (pg.evaluate("document.querySelector('%s').click()" % sel.replace("'", "\\'")), pg.wait_for_timeout(400))
+            js = lambda sel, wait=120: (pg.evaluate("(function (s) { var e = document.querySelector(s); if (!e) throw new Error('no ' + s); e.click(); })(%s)" % json.dumps(sel)), pg.wait_for_timeout(wait))
             small = lambda: sorted(set(pg.evaluate(SMALL)))
             T = lambda sel: re.sub(r'\s+', ' ', pg.locator(sel).first.inner_text()).strip()
+            X = lambda sel: pg.evaluate("document.querySelector(%s).textContent" % json.dumps(sel))          # words inside a graph
             A = lambda sel: [re.sub(r'\s+', ' ', t).strip() for t in pg.locator(sel).all_inner_texts()]
-            shot = lambda n: (pg.evaluate("window.scrollTo(0, 0)"), pg.wait_for_timeout(1300), pg.screenshot(path=os.path.join(SH, 'LF-%s-%s.png' % (tag, n)), full_page=True))
+            H = lambda: [t for t in A('.lf-h h3')]
+            shot = lambda n: (pg.evaluate("window.scrollTo(0, 0)"), pg.wait_for_timeout(150), pg.screenshot(path=os.path.join(SH, 'LF-%s-%s.png' % (tag, n)), full_page=True))
+            fine = lambda: (ok(not small(), 'every control takes a tap over 44 px: %s' % small()[:6]), ok(wide(), 'nothing sticks out sideways'))
             print('--- ' + tag)
 
-            # ---- Lifts home: the answer first
-            ok(T('.lsum .cap') == 'Last 4 weeks, compared with the 4 before' and T('.lsum h2') == 'Stronger on 1 of 5 lifts', 'the page opens on its answer: %s / %s' % (T('.lsum .cap'), T('.lsum h2')))
-            ok(A('.lsum-leg span') == ['1 climbing', '1 holding', '1 stuck', '1 slipping', '1 new'], 'under it, how the five trained lifts split: %s' % A('.lsum-leg span'))
-            segs = pg.evaluate("[].map.call(document.querySelectorAll('.lsum-bar i'), function (i) { return [i.className, Math.round(i.getBoundingClientRect().width)]; })")
-            ok([s[0] for s in segs] == ['st-climb', 'st-hold', 'st-stuck', 'st-slip', 'st-new'] and max(s[1] for s in segs) - min(s[1] for s in segs) <= 1 and segs[0][1] > 30, 'and one bar with a stretch for each, as wide as its share: %s' % segs)
-            ok(re.fullmatch(r'\d+ new bests? this month', T('.lsum-link')), 'the records of the month are one line that leads to Personal bests: %s' % T('.lsum-link'))
-            ok(pg.locator('#bar .mbtn').count() == 1 and T('#bar .mbtn') == '4 weeks' and not pg.evaluate("document.getElementById('bar').hidden"), 'the period is in the page header: %s' % T('#bar .mbtn'))
-            at = A('.arow .txt b'); asub = A('.arow .txt small')
-            ok(at == ['Pec deck is ready to move up', 'Chest-supported row is stuck', 'Leg extension is slipping'], 'Worth your attention leads with the lift about to go up, then the stuck one, then the slipping one: %s' % at)
-            ok(re.fullmatch(r'Hit 3 × 15 at 40 kg\. Next: [\d.]+ kg', asub[0]) and asub[1] == 'Flat for 11 sessions · 50 kg × 10' and asub[2] == 'Down %s in 4 weeks' % sp(LEG4)[1:], 'each with its number: %s' % asub)
-            ok(T('[data-act="att-all"]') == 'Show all 4', 'three are shown and the rest is one tap away'); js('[data-act="att-all"]')
-            ok(A('.arow .txt b')[3] == 'Quads are falling behind' and A('.arow .txt small')[3] == '3 sets a week, strength down %s' % sp(LEG4)[1:] and T('[data-act="att-all"]') == 'Show fewer', 'the fourth is the muscle group that is both under its sets and losing strength: %s' % A('.arow .txt small')[3])
-            js('[data-act="att-all"]')
-            rows = pg.evaluate("""[].map.call(document.querySelectorAll('.mrow'), function (r) { var c = r.querySelector('.stc'), f = r.querySelector('.bb-fill'), bd = r.querySelector('.bb-band'), bar = r.querySelector('.bbar');
-              return [r.querySelector('.mr-a > b').textContent, c ? c.textContent : '', r.querySelector('.dlt').textContent, r.querySelector('.mr-b small').textContent, bar.classList.contains('under'),
-                Math.round(f.getBoundingClientRect().width / bar.getBoundingClientRect().width * 24 * 2) / 2, Math.round(bd.getBoundingClientRect().left - bar.getBoundingClientRect().left) / bar.getBoundingClientRect().width * 24, r.querySelectorAll('.tsp path').length]; })""")
-            want = [['Chest', 'Climbing', sp(PEC4), '12 sets a week', False], ['Back', 'Holding', '0.0%', '3 sets a week', True], ['Shoulders', 'New', '', '3 sets a week', True],
-                    ['Quads', 'Slipping', sp(LEG4), '3 sets a week', True], ['Hamstrings', 'Holding', '0.0%', '3 sets a week', True], ['Calves', '', '', '0 sets a week', True]]
-            ok([r[:5] for r in rows] == want, 'Muscles: every group with a lift, what it is doing, its change and its sets a week: %s' % [r[:4] for r in rows])
-            ok([r[5] for r in rows] == [12, 3, 3, 3, 3, 0] and all(abs(r[6] - 10) < 0.6 for r in rows), 'the bar is that many sets long on a scale of 24, and the shaded band starts at 10: %s' % [r[5:7] for r in rows])
-            ok(all(r[7] == 1 for r in rows[:5]), 'each trained group has its small line')
-            ok(T('.bb-key') == 'Shaded band is your target of 10–20 sets a week' and T('[data-act="lift-all"]') == 'All 6 lifts', 'the band is explained once, and every lift is one button away')
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways'); shot('home')
+            # ---- Lifts home: one number, one sentence, one line
+            ok(T('#lf-num') == pct(ALL['all']) and T('#lf-when') == 'since ' + dm(80), 'the page opens on one number: %s %s' % (T('#lf-num'), T('#lf-when')))
+            r4 = W4['all']; ok(T('#lf-say') in ('Down %s in the last four weeks.' % pct(r4)[1:], 'Level for the last four weeks.') or T('#lf-say').endswith('with %s in the last four weeks.' % pct(r4)), 'one sentence says how it goes lately (%s in four weeks): %s' % (pct(r4), T('#lf-say')))
+            ok(A('.lf-pills button') == ['4 weeks', 'All'] and T('.lf-pills [aria-pressed="true"]') == 'All', 'eleven weeks offer 4 weeks and All; three months is longer than the log')
+            rows = [[a, v] for a, v in zip(A('.lf-row.m .lf-n'), A('.lf-row.m .lf-v'))]; want = sorted(([g, v] for g, v in ALL['grp'].items()), key=lambda x: -x[1])
+            ok(rows == [[g, pct(v)] for g, v in want] and [r[0] for r in rows][:2] == ['Chest', 'Back'] and dict(rows)['Chest'] == '+32.4%', 'the muscles, best first, each with its change: %s' % rows)
+            geo = pg.evaluate("""[].map.call(document.querySelectorAll('.lf-row.m'), function (r) { var t = r.querySelector('.lf-tr'), b = t.querySelector('b').getBoundingClientRect(), R = t.getBoundingClientRect(), i = t.querySelector('i').getBoundingClientRect(), z = parseFloat(getComputedStyle(t).getPropertyValue('--z'));
+              return [r.dataset.v, (b.left + b.width / 2 - R.left) / R.width * 100, z, i.width / R.width * 100, t.classList.contains('flat')]; })""")
+            hi = max(v for g, v in want); lo = min([v for g, v in want] + [-0.06 * hi]); at = lambda v: (v - lo) / (hi - lo) * 100
+            ok(all(abs(x - at(ALL['grp'][g])) < 0.6 and abs(z - at(0)) < 0.1 and abs(ln - abs(at(ALL['grp'][g]) - at(0))) < 0.6 for g, x, z, ln, f in geo), 'as bars from one zero, as long as the number says: %s' % [(g, round(x)) for g, x, z, ln, f in geo])
+            ok({g: f for g, x, z, ln, f in geo} == {g: v <= 0.95 for g, v in ALL['grp'].items()} and dict((g, f) for g, x, z, ln, f in geo)['Quads'], 'a hollow grey dot stands still or is down, a filled one is up')
+            ok(T('.lf-off .lf-row') == 'Shoulders 2 of 3 sessions' and pg.locator('.lf-off .lf-row').count() == 1, 'a muscle whose only lift is new has no number yet: %s' % T('.lf-off .lf-row'))
+            still = [g for g, v in want if abs(v) < 1.75]; ok(T('.lf-hr h3') == 'Chest leads. Quads are down.', 'the heading says what the bars show: %s' % T('.lf-hr h3'))
+            do = [[T_ for T_ in t.split('\n') if T_] for t in pg.locator('.lf-do').all_inner_texts()]
+            ok([x[:2] for x in do] == [['Every set hit 15', 'Pec deck'], ['Every set hit 12', 'Lat pulldown'], ['Flat for eleven sessions', 'Chest-supported row'], ['Little work, no change', 'Quads']], 'Do next: what goes up, then the flat lift, then the muscle with little work: %s' % [x[:2] for x in do])
+            ok([''.join(x[2:]) for x in do] == ['4042.5kgnext time', '5052.5kgnext time', '5045kgfor two weeks, then build back', '310setsa week, for the next month'], 'each from what to what: %s' % [' '.join(x[2:]) for x in do])
+            ok(A('.lf-links button') == ['All 7 lifts', 'Personal bests'], 'every lift and the records are one tap away')
+            ok(pg.locator('.lf-card.say, .lf-card.wait').count() == 1, 'What your log says has its card'); fine(); shot('home')
 
-            # ---- the period
-            js('#bar [data-act="lift-menu"]'); ok(A('.mlist [role="menuitemradio"]') == ['4 weeks', '8 weeks', '12 weeks'] and pg.locator('#bar .mbtn').get_attribute('aria-expanded') == 'true', 'the period opens a menu: 4, 8 or 12 weeks')
-            js('.lsum h2'); ok(pg.locator('.mlist').count() == 0, 'a tap anywhere else closes it')
-            js('#bar [data-act="lift-menu"]'); js('.mlist [data-v="8"]')
-            ok(pg.evaluate(UI + ".liftPer") == 8 and T('.lsum .cap') == 'Last 8 weeks, compared with the 8 before' and T('#bar .mbtn') == '8 weeks', '8 weeks is kept and the page says so')
-            ok(T('.lsum h2') == 'Stronger on 1 of 6 lifts' and A('.lsum-leg span') == ['1 climbing', '2 holding', '1 stuck', '1 slipping', '1 new'], 'over eight weeks the calf raise counts again, as holding: %s' % A('.lsum-leg span'))
-            d8 = A('.mrow .dlt'); ok(d8[0] == sp(PEC8) and d8[3] == sp(LEG8), 'and the changes are worked out over eight weeks: chest %s, quads %s' % (d8[0], d8[3]))
-            js('#bar [data-act="lift-menu"]'); js('.mlist [data-v="4"]')
+            # ---- the same page over four weeks
+            js('.lf-pills [data-v="4w"]')
+            ok(pg.evaluate(UI + ".liftRange") == '4w' and T('#lf-num') == pct(W4['all']) and T('#lf-when') == 'since ' + dm(28), 'four weeks counts from 28 days ago and is kept: %s %s' % (T('#lf-num'), T('#lf-when')))
+            rows = dict(zip(A('.lf-row.m .lf-n'), A('.lf-row.m .lf-v'))); ok(rows == {g: pct(v) for g, v in W4['grp'].items()} and rows['Chest'] == pct((E(40, 15) / E(40, 15 - 25 / 7) - 1) * 100), 'and the muscles are counted anew: chest %s, by hand 15 reps over 11.4' % rows['Chest'])
+            ok(sorted(A('.lf-off .lf-row')) == ['Calves Last ' + dm(31), 'Shoulders 2 of 3 sessions'], 'a muscle not trained in the range says when it was: %s' % A('.lf-off .lf-row')); js('.lf-pills [data-v="all"]')
 
-            # ---- one muscle group
-            js('.mrow[data-v="Chest"]')
-            ok(pg.evaluate("document.getElementById('bar').hidden") and pg.evaluate("document.body.classList.contains('lv-deep')") and pg.locator('[data-act="prog"]').count() == 0, 'a muscle group is its own page: no app header and no section switch')
-            ok(T('.lv-back') == 'Lifts' and T('.lv-head h2').lower() == 'chest' and T('.lv-top > .cap') == '1 lift · 12 hard sets a week' and T('.lv-bar .mbtn') == '4 weeks', 'its head: back to Lifts, the period, the name, lifts and sets')
-            ok(T('.story .stc') == 'Climbing' and T('.story h2') == 'Chest strength is up %s' % sp(PEC4)[1:] and T('.story p') == 'Pec deck is driving it.', 'the story is a headline with a number and a reason: %s. %s' % (T('.story h2'), T('.story p')))
-            ok(T('.ch-h') == 'Strength across the one lift' and re.fullmatch(r'Indexed: .+ = 100', A('.card .cap')[0]), 'the strength graph is an index that starts at 100')
-            lab = pg.locator('[data-chart="gix"] svg').get_attribute('aria-label'); ok(lab.endswith('latest %.1f' % (E(40, 14.5) / E(40, 4) * 100)), 'and ends at the two-week average now over the first one: %s' % lab)
-            nm = pg.locator('[data-chart="gix"] text.shade-t').all_text_contents(); ok(pg.locator('[data-chart="gix"] rect.shade').count() == 1 and nm == (['Last 4 weeks'] if w >= 390 else []), 'the compared weeks are shaded, and named where the name fits (not at 320 px): %s' % nm)
-            ok(A('.card .cap')[1] == '12 on average, inside your 10–20 target (shaded)' and pg.locator('[data-chart="gsw"] .sc-bar').count() == 12 and pg.locator('[data-chart="gsw"] .sc-bar.under').count() == 0 and pg.locator('[data-chart="gsw"] .sc-band').count() == 1, 'Hard sets a week: twelve weeks of bars against the band, none under it')
-            x = A('.xrow .txt > b'); ok(x == ['Pec deck'] and T('.xrow .stc') == 'Climbing' and T('.xrow .xr-m small') == '40 kg × 15' and re.fullmatch(r'Next: [\d.]+ kg × 10', T('.xrow .xr-n')) and T('.xrow .dlt') == sp(PEC4), 'its lift is a row with status, last best set, what is next and the change: %s' % T('.xrow'))
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways'); shot('muscle')
-            js('[data-act="lift-up"]'); js('.mrow[data-v="Back"]')
-            ok(T('.story h2') == 'Back strength is level' and T('.story p') == 'Chest-supported row hasn\'t moved in 11 sessions. 3 sets a week is under your 10–20 target.', 'a group that stands still says which lift and that its sets are short: %s' % T('.story p'))
-            ok(pg.locator('[data-chart="gsw"] .sc-bar.under').count() == 12 and A('.card .cap')[1] == '3 on average, under your 10–20 target (shaded)', 'and all its weeks are under the band')
-            ok(T('.xrow .stc') == 'Stuck' and T('.xrow .xr-n') == '11 sessions flat. Try 45 kg × 12 for 2 weeks', 'the stuck lift carries what to try: %s' % T('.xrow .xr-n'))
+            # ---- one muscle
+            js('.lf-row[data-v="Back"]')
+            ok(pg.evaluate("document.getElementById('bar').hidden") and pg.evaluate("document.body.classList.contains('lv-deep')") and pg.locator('[data-act="prog"]').count() == 0, 'a muscle is its own page: no app header and no section switch')
+            ok(T('.lv-back') == 'Lifts' and T('.lv-head h2').lower() == 'back' and T('.lift-nav small') == '2 of 6', 'its head: back to Lifts, where it stands among the muscles, the name')
+            ok(T('#lf-num') == pct(ALL['grp']['Back']), 'the number is the one its row had: %s' % T('#lf-num'))
+            ok(T('#lf-say') == 'Lat pulldown leads. Chest-supported row has been flat for eleven sessions.', 'the sentence names the lift that leads and the one that is flat: %s' % T('#lf-say'))
+            ok(H()[0] == 'The two lifts behind it' and [[a, v] for a, v in zip(A('.lf-row.x .lf-n'), A('.lf-row.x .lf-v'))] == [['Lat pulldown', '+32.4%'], ['Chest-supported row', '0%']] and A('.lf-row.x .lf-c') == ['50 kg × 4 50 kg × 15', '50 kg × 10 50 kg × 10'], 'its lifts with their change and their first and last best set: %s' % A('.lf-row.x .lf-c'))
+            dots = pg.evaluate("[].map.call(document.querySelectorAll('.lf-work svg path'), function (p) { return (p.getAttribute('d').match(/M/g) || []).length; })")
+            ok(H()[1] == '12 hard sets a week' and 'average of the last four weeks' in T('.lf-work .lf-h p') and dots[1] + dots[2] == 12 * WKS and dots[2] == 12 * NOW and dots[0] == 10 * (12 - WKS), 'one dot is one set: 12 sets in each of the %d weeks in view with a workout (%d dots, %d open for this week)' % (WKS, dots[1] + dots[2], dots[0]))
+            fine(); shot('muscle'); js('[data-act="lift-up"]'); js('.lf-row[data-v="Quads"]')
+            ok(T('#lf-say') == 'Only 3 hard sets a week. More sets is the first thing to try.' and H()[1] == 'Only 3 hard sets a week', 'a muscle with little work and no gain says that first: %s' % T('#lf-say'))
+            dots = pg.evaluate("[].map.call(document.querySelectorAll('.lf-work svg path'), function (p) { return (p.getAttribute('d').match(/M/g) || []).length; })"); ok(dots[1] + dots[2] == 3 * WKS and dots[0] == 7 * WKS + 10 * (12 - WKS), 'three dots a week are filled and seven are open: %s' % dots)
             js('[data-act="lift-up"]')
 
-            # ---- one exercise
-            js('.mrow[data-v="Chest"]'); js('.xrow[data-ex="pec-deck"]')
-            ok(T('.lv-back') == 'Chest' and T('.lv-head h2').lower() == 'pec deck' and pg.locator('.lift-nav').count() == 0, 'the exercise page leads back to its muscle group; a group of one has no arrows')
-            ok(T('.xhead .cap').startswith('Last session · ') and T('.xh-big') == '40 kg × 15' and T('.xh-sets') == '12 sets of 15 reps' and T('.xh-st .stc') == 'Climbing' and T('.xh-st p') == '%s in 4 weeks' % sp(PEC4), 'the last session is the biggest thing on it, with status and change: %s, %s' % (T('.xh-big'), T('.xh-st p')))
-            ok(re.fullmatch(r'Every set reached 15 reps\. Move up to [\d.]+ kg and build back from 10\.', T('.nextp p')), 'Next session says what to do: %s' % T('.nextp p'))
-            ok(A('.rg-h') == ['10', '11', '12', '13', '14', '15'] and pg.locator('.rgrid i').count() == 30 and pg.locator('.rgrid i.on').count() == 30 and pg.locator('.rg-ok svg').count() == 5, 'and shows the reps of up to five sets against the range, with a tick on each that reached the top')
-            ok(A('[data-act="lift-lens"]') == ['Strength', 'Weight', 'Reps', 'Volume'] and T('[data-act="lift-lens"][aria-pressed="true"]') == 'Strength', 'the graph has four lenses and opens on Strength')
-            ok(T('.lens-h .num') == '60 kg' and T('.lens-h span') == 'estimated 1-rep max' and re.fullmatch(re.escape(sp(pct(E(40, 15), E(40, 4)))) + r' since \d+ \w+', T('.lens-d')) and 'Ticks under the line' in T('.lens-x'), 'Strength: the number, what it is, the change and one line of explanation: %s, %s' % (T('.lens-h .num'), T('.lens-d')))
-            ok(pg.locator('[data-chart="exc"] svg').count() == 1 and pg.locator('[data-chart="exc"] rect.bar').count() == 0 and pg.locator('[data-act="lift-range"]').count() == 0, 'it is a line, and under three months of history there is no range switch')
-            js('[data-act="lift-lens"][data-v="wt"]'); ok(pg.evaluate(UI + ".liftLens") == 'wt' and T('.lens-h .num') == '40 kg' and T('.lens-h span') == 'working weight' and T('.lens-d').startswith('No change since '), 'Weight: %s, %s' % (T('.lens-h .num'), T('.lens-d')))
-            js('[data-act="lift-lens"][data-v="reps"]'); ok(T('.lens-h .num') == '180' and T('.lens-h span') == 'reps across 12 sets' and T('.lens-d') == '+12 vs last session' and pg.locator('[data-chart="exc"] rect.bar').count() == 12, 'Reps: the total of the session as bars: %s, %s' % (T('.lens-h .num'), T('.lens-d')))
-            js('[data-act="lift-lens"][data-v="vol"]'); ok(T('.lens-h .num') == '7,200 kg' and T('.lens-h span') == 'lifted in the session' and T('.lens-d') == '+480 kg vs last session' and pg.locator('[data-chart="exc"] rect.bar').count() == 12, 'Volume: weight × reps as bars from zero: %s, %s' % (T('.lens-h .num'), T('.lens-d')))
-            if w == 390 and scheme == 'light': shot('volume')
-            js('[data-act="lift-lens"][data-v="str"]')
-            ok(A('.bests3 span') == ['Heaviest', 'Best set', 'Biggest session'] and A('.bests3 b') == ['40 kg', '40 × 15', '7,200 kg'], 'Your bests: heaviest weight, best set, biggest session: %s' % A('.bests3 b'))
-            ok(A('.bests3 .pill.hot') == ['+1 rep', '+480 kg'] and pg.locator('.bests3 .pill').count() == 2, 'a best of the last two weeks carries what it added, in the record colour: %s' % A('.bests3 .pill'))
-            ok(pg.locator('.srow').count() == 5 and A('.srow b')[0] == '40 kg × 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15' and A('.srow .dtag') == ['+12 reps'] * 5, 'Recent sessions: the last five, each with what changed since the one before: %s' % A('.srow .dtag'))
-            ok(T('[data-act="sess-all"]') == 'Show all 12 sessions', 'and a row that opens them all'); js('[data-act="sess-all"]')
-            ok(pg.locator('.srow').count() == 12 and A('.srow .dtag')[-1] == 'First' and T('[data-act="sess-all"]') == 'Show fewer', 'all twelve, the oldest marked as the first'); js('[data-act="sess-all"]')
-            ok(pg.locator('.note').count() == 0, 'how the numbers are worked out stays closed until asked for'); js('[data-act="lift-info"]')
-            ok('climbing from +1.75%' in T('.note') and 'weight × (1 + reps ÷ 30)' in T('.note'), 'the i button explains status and strength'); js('[data-act="lift-info"]')
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways'); shot('exercise')
-            js('[data-act="lift-up"]'); ok(T('.lv-head h2').lower() == 'chest', 'back goes to the muscle group'); js('[data-act="lift-up"]'); ok(pg.locator('.lsum').count() == 1, 'and from there to Lifts')
+            # ---- one lift that is ready to go up
+            js('.lf-row[data-v="Chest"]'); js('.lf-row[data-ex="pec-deck"]')
+            ok(T('.lv-back') == 'Chest' and T('.lv-head h2').lower() == 'pec deck' and pg.locator('.lift-nav').count() == 0, 'the page of a lift leads back to its muscle; a muscle with one lift has no arrows')
+            ok(T('#lf-num') == '+32.4%' and T('#lf-say') == 'From 40 kg × 4 to 40 kg × 15. Orange marks a record.', 'one number, and what it was made of: %s' % T('#lf-say'))
+            n = pg.evaluate("['.lf-bead', '.lf-rec'].map(function (s) { var p = document.querySelector('#lf-svg ' + s); return p ? (p.getAttribute('d').match(/M/g) || []).length : 0; })"); ok(n == [1, 11], 'every session is a dot: the first is plain, the eleven after it each set a record: %s' % n)
+            ok(A('.lf-strip span') == ['40 kg'], 'the weight runs along the bottom: %s' % A('.lf-strip span'))
+            ok(H() == ['Next time: 42.5 kg', 'Volume: 7,200 kg last time', 'Still on the first weight', 'Last sessions', 'Records'] and T('.lf-nx .lf-h p') == 'Every set reached 15. Start again from 10 reps.', 'then what to do next, the volume, how long the weight took, the sessions and the records: %s' % H())
+            ok(pg.locator('.lf-nx .lf-set').count() == 3 and pg.locator('.lf-nx .lf-dots i').count() == 45 and pg.locator('.lf-nx .lf-dots i.o').count() == 0 and A('.lf-nx .lf-set > b') == ['15'] * 3, 'the three planned sets as 15 dots each, none missing')
+            stem = pg.evaluate("[].map.call(document.querySelectorAll('#lf-vs .lf-stem'), function (p) { var m = /V([\\d.]+)/.exec(p.getAttribute('d')), b = /M[\\d.]+ ([\\d.]+)/.exec(p.getAttribute('d')); return [b[1] - m[1], p.getAttribute('class')]; })"); vol = [40 * 12 * r for r in range(4, 16)]
+            ok(len(stem) == 12 and all(abs(h / stem[-1][0] - v / vol[-1]) < 0.02 for (h, k), v in zip(stem, vol)) and stem[-1][1].endswith('top') and X('#lf-vs text') == '7,200 kg', 'the volume of every session is a line from zero, as long as weight × reps over its sets; the biggest is orange and carries its number: %s' % [round(h) for h, k in stem])
+            ok(A('.lf-cl b') == ['42.5 kg', '40 kg'] and T('.lf-cl.cur small') == '12 sessions' and pg.locator('.lf-cl.cur i').count() == 12, 'twelve sessions at the first weight, the next one waits above it')
+            ok(A('.lf-ses span')[0] == dm(3) and A('.lf-ses em') == ['+12 reps'] * 4 and T('[data-act="sess-all"]') == 'All 12 sessions', 'the last four sessions, each against the one before: %s' % A('.lf-ses em'))
+            js('[data-act="sess-all"]'); ok(pg.locator('.lf-ses').count() == 12 and A('.lf-ses em')[-1] == 'First' and T('[data-act="sess-all"]') == 'Show fewer', 'all twelve on a tap'); js('[data-act="sess-all"]')
+            ok(A('.lf-recs b') == ['40 kg', '40 × 15', '7,200 kg'] and A('.lf-recs span') == ['Heaviest', 'Best set', 'Biggest session'] and A('.lf-recs small') == [dm(80), dm(3), dm(3)], 'the three records with their dates: %s' % A('.lf-recs b'))
+            fine(); shot('lift'); js('.lf-ses')
+            ok(T('#sheet h2').lower() == (lambda d: '%s %d %s' % ('Mon Tue Wed Thu Fri Sat Sun'.split()[d.weekday()], d.day, MON[d.month - 1]))(D(3)).lower() and T('.lf-sh') == 'Twelve reps more than on %s.' % dm(10), 'a session opens as a sheet that says how it went: %s' % T('.lf-sh'))
+            ok(pg.locator('#sheet .lf-set').count() == 12 and pg.locator('#sheet .lf-set').first.locator('i.p').count() == 14 and pg.locator('#sheet .lf-set').first.locator('i:not(.p):not(.o)').count() == 1 and T('.lf-key') == 'New since last time', 'each set as dots: 14 it had last time and one new')
+            ok([t.split('\n') for t in pg.locator('.lf-facts > div').all_inner_texts()] == [['Workout', 'Upper A'], ['Started', '17:00'], ['Rest days before', '6']], 'with the workout, its start and the rest days before it'); fine()
+            js('#sheet [data-act="open-session"]'); ok('Lat pulldown' in T('#sheet'), 'the whole workout is one tap further'); js('#sheet [data-act="sheet-x"]'); js('[data-act="lift-up"]'); js('[data-act="lift-up"]')
 
-            # ---- from Worth your attention, and back
-            js('.arow[data-ex="chest-supported-row"]')
-            ok(T('.lv-head h2').lower() == 'chest-supported row' and T('.lv-back') == 'Lifts' and T('.xh-st .stc') == 'Stuck', 'a row of Worth your attention opens the lift, and its way back says Lifts')
-            ok(T('.nextp p') == 'No better session in the last eleven. Try 45 kg × 12 for 2 weeks, then build back up.', 'a stuck lift is told what to try: %s' % T('.nextp p'))
-            ok(A('.srow .dtag') == ['Same'] * 5, 'its sessions all read Same')
-            js('[data-act="lift-up"]'); ok(pg.locator('.lsum').count() == 1, 'back returns to Lifts home')
+            # ---- a flat lift, from Do next
+            js('.lf-do[data-ex="chest-supported-row"]')
+            ok(T('.lv-back') == 'Lifts' and T('#lf-num') == '0%' and T('#lf-say') == 'No better set in the last eleven sessions.', 'a card of Do next opens the lift, and its way back is Lifts: %s' % T('#lf-say'))
+            ok(H()[0] == 'Go lighter for two weeks' and re.sub(r'\s+', '', T('.lf-nx .lf-ft')) == '5045kg' and T('.lf-nx .s') == '12 reps a set, then build back up', 'it says to go lighter: 50 to 45 kg'); js('[data-act="lift-up"]'); ok(pg.locator('.lf-row.m').count() == 5, 'back returns to Lifts')
+            js('.lf-row[data-v="Quads"]'); js('.lf-row[data-ex="leg-extension"]'); ok(H()[0] == 'More sets first' and re.sub(r'\s+', '', T('.lf-nx .lf-ft')) == '310sets' and T('.lf-nx .s') == 'a week for quads, for the next month', 'the lift of a muscle with little work gets the same advice as the muscle: %s' % T('.lf-nx .s'))
+            js('[data-act="lift-up"]'); js('[data-act="lift-up"]')
 
-            # ---- every lift on one board
+            # ---- every lift, and a lift without a line
             js('[data-act="lift-all"]')
-            ok(T('.lv-head h2').lower() == 'all lifts' and T('.bd-ctl p') == ('6 lifts · strength change' if w >= 390 else '6 lifts') and T('.bd-ctl .mbtn') == 'Needs attention first', 'All lifts: every lift, the ones that need attention first')
-            ok(A('.bd-h b') == ['Stuck or slipping', 'Holding', 'Climbing', 'New', 'Not trained in the last 4 weeks'] and A('.bd-h i') == ['2', '1', '1', '1', '1'], 'in groups with their counts: %s' % list(zip(A('.bd-h b'), A('.bd-h i'))))
-            ok(A('.brow .txt b') == ['Leg extension', 'Chest-supported row', 'Seated leg curl', 'Pec deck', 'Cable lateral raise', 'Standing calf raise'] and A('.brow .dlt') == [sp(LEG4), '0.0%', '0.0%', sp(PEC4), 'new', '–'], 'worst first, each with its change: %s' % A('.brow .dlt'))
-            ok(A('.brow .txt small')[0] == 'Quads · 60 kg × 9' and pg.locator('.brow .sti').count() == 6, 'and its muscle group, last best set and a status icon')
-            js('.bd-ctl [data-act="lift-menu"]'); ok(A('.mlist [role="menuitemradio"]') == ['Needs attention first', 'Biggest change first', 'By muscle', 'A to Z'], 'the order is a menu of four'); js('.mlist [data-v="az"]')
-            ok(pg.evaluate(UI + ".boardSort") == 'az' and A('.brow .txt b') == ['Cable lateral raise', 'Chest-supported row', 'Leg extension', 'Pec deck', 'Seated leg curl', 'Standing calf raise'] and pg.locator('.bd-h').count() == 0, 'A to Z is one list by name')
-            js('.bd-ctl [data-act="lift-menu"]'); js('.mlist [data-v="mus"]'); ok(A('.bd-h b') == ['Chest', 'Back', 'Shoulders', 'Quads', 'Hamstrings', 'Calves'], 'By muscle groups them as the body does')
-            js('.bd-ctl [data-act="lift-menu"]'); js('.mlist [data-v="chg"]'); ch = A('.brow .txt b'); ok(ch[0] == 'Pec deck' and ch[-1] == 'Standing calf raise' and ch.index('Leg extension') == 3, 'Biggest change first runs from the biggest gain to the biggest loss, lifts without a number last: %s' % ch)
-            js('.bd-ctl [data-act="lift-menu"]'); js('.mlist [data-v="att"]')
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways'); shot('board')
+            order = sorted(ALL['lift'], key=lambda e: -ALL['lift'][e]); names = pg.evaluate("[].map.call(document.querySelectorAll('#lf-list .lf-row'), function (r) { return r.dataset.ex; })")
+            ok(T('.lv-head h2').lower() == 'all 7 lifts' and [round(ALL['lift'].get(e, -99), 1) for e in names] == [round(ALL['lift'][e], 1) for e in order] + [-99] and names[-1] == 'cable-lateral-raise', 'All lifts runs from the biggest gain down, the new one last: %s' % names)
+            ok(A('#lf-list .lf-v') == [pct(ALL['lift'][e]) for e in names[:-1]], 'with the same numbers: %s' % A('#lf-list .lf-v'))
+            pg.fill('#lift-q', 'ro'); pg.wait_for_timeout(100); ok(A('#lf-list .lf-n') == ['Chest-supported row'], 'the search finds a lift by its name'); pg.fill('#lift-q', 'quads'); pg.wait_for_timeout(100); ok(A('#lf-list .lf-n') == ['Leg extension'] and pg.evaluate("document.activeElement.id") == 'lift-q', 'or by its muscle, and keeps the keyboard open')
+            pg.fill('#lift-q', 'zzz'); pg.wait_for_timeout(100); ok(T('#lf-list') == 'No lift with that name.', 'and says when there is none'); pg.fill('#lift-q', ''); pg.wait_for_timeout(100); fine(); shot('all')
+            js('#lf-list [data-ex="cable-lateral-raise"]')
+            ok(T('.lv-back') == 'All lifts' and T('.lf-num b') == '10 kg × 13' and T('.lf-say') == 'The line starts after one more session.' and pg.locator('#lf-svg').count() == 0, 'a lift with two sessions shows its last best set and what it takes to get a line: %s' % T('.lf-say'))
+            ok(H() == ['Six reps to go, then 12.5 kg', 'Last sessions'] and pg.locator('.lf-nx .lf-dots i.o').count() == 6, 'it already says what is missing: %s' % H()); fine(); js('.lf-ses'); ok(T('.lf-sh') == 'Three reps more than on %s.' % dm(10) and pg.locator('#sheet .lf-dots i:not(.p):not(.o)').count() == 3, 'and compares its two sessions set by set: %s' % T('.lf-sh')); js('#sheet [data-act="sheet-x"]')
+            js('[data-act="lift-up"]'); ok(pg.locator('#lf-list').count() == 1, 'back returns to All lifts')
+            js('#lf-list [data-ex="standing-calf-raise"]'); ok(T('#lf-say') == 'Last trained %s.' % dm(31) and H()[0].startswith('Next time: '), 'a lift not trained for a month says so, and what to start with: %s, %s' % (T('#lf-say'), H()[0])); js('[data-act="lift-up"]'); js('[data-act="lift-up"]')
 
-            # ---- a lift with under three sessions (four until 3 Dec 2026)
-            js('.brow[data-ex="cable-lateral-raise"]')
-            ok(T('.lv-back') == 'All lifts' and T('.xh-top .stc') == 'New lift' and T('.xh-big') == '10 kg × 13' and T('.xh-line') == '3 reps more than last time.', 'a new lift compares its two sessions in a sentence: %s' % T('.xh-line'))
-            ok(pg.locator('.segs i').count() == 3 and pg.locator('.segs i.on').count() == 2 and T('.xhead > .cap') == '2 of 3 sessions logged. Your trend line starts after 3.', 'and shows how far it is from a trend: %s' % T('.xhead > .cap'))
-            ok(pg.locator('.vs-set').count() == 3 and A('.vs-top b') == ['Set 1 · 10 kg', 'Set 2 · 10 kg', 'Set 3 · 10 kg'] and A('.vs-top .dtag') == ['+1 rep'] * 3 and A('.vs-bar b') == ['12', '13'] * 3, 'This session vs last: each set as two bars with the difference: %s' % A('.vs-top .dtag'))
-            wd = pg.evaluate("[].map.call(document.querySelector('.vs-set').querySelectorAll('.vs-bar i'), function (i) { return i.getBoundingClientRect().width; })"); ok(abs(wd[0] / wd[1] - 12 / 13) < 0.02, 'the bars are as long as the reps: %s' % [round(x) for x in wd])
-            ok(pg.locator('.nextp.solo').count() == 1 and pg.locator('[data-act="lift-lens"], [data-chart="exc"], .bests3, .srow').count() == 0, 'it has a Next session and no trend graph yet')
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways'); shot('new')
-            js('[data-act="lift-up"]'); ok(pg.locator('.bd-ctl').count() == 1, 'back returns to All lifts')
-            js('.brow[data-ex="standing-calf-raise"]'); ok(T('.xh-st .stc') == 'Resting' and pg.locator('.xh-st p').count() == 0, 'a lift not trained in the period reads Resting and has no change'); js('[data-act="lift-up"]'); js('[data-act="lift-up"]')
+            # ---- how it is worked out, and Personal bests
+            js('[data-act="lift-info"]'); ok(A('#sheet dt') == ['A lift', 'A muscle', 'Overall', 'Zero'] and 'weight × (1 + reps ÷ 30)' in T('#sheet dl'), 'the i button says what the line shows, with the formula'); fine(); js('#sheet [data-act="sheet-x"]')
+            js('[data-act="lift-pb"]'); ok(pg.locator('.pbweeks').count() == 1 and T('.lv-back') == 'Lifts', 'Personal bests has its own page'); ok(wide(), 'nothing sticks out sideways'); js('[data-act="lift-up"]')
 
-            # ---- Personal bests moved behind the line on the summary
-            js('[data-act="lift-pb"]'); ok(pg.locator('.pbweeks').count() == 1 and T('.lv-back') == 'Lifts' and pg.locator('.lsum').count() == 0, 'the line on the summary opens Personal bests on its own page')
-            ok(wide(), 'nothing sticks out sideways'); js('[data-act="lift-up"]'); ok(pg.locator('.lsum').count() == 1, 'and back')
-
-            # ---- Overview: which muscle groups are on target
-            js('[data-act="prog"][data-v="overview"]')
-            ok(A('[data-act="mus-win"]') == ['Last 7 days', '4-week average', 'On target'] and T('[data-act="mus-win"][aria-pressed="true"]') == 'Last 7 days', 'Hard sets per muscle has one switch of three; it opens on the sets as before')
-            fit = pg.evaluate("[].every.call(document.querySelectorAll('[data-act=\"mus-win\"]'), function (b) { return b.scrollWidth <= b.clientWidth + 1; })"); ok(fit, 'the three names fit their buttons')
+            # ---- Overview gives the same advice, and says which muscle groups are on target
+            js('[data-act="prog"][data-v="overview"]'); att = [t.split('\n') for t in pg.locator('.att-row').all_inner_texts()]
+            ok(['Chest-supported row is stuck', 'Try 45 kg × 12 for 2 weeks'] in att and ['Leg extension is stuck', 'More sets for quads first'] in att, 'Overview says the same about the two: %s' % att[:3])
+            ok(A('[data-act="mus-win"]') == ['Last 7 days', '4-week average', 'On target'] and T('[data-act="mus-win"][aria-pressed="true"]') == 'Last 7 days', 'Hard sets per muscle has one switch of three; it opens on the sets')
+            ok(pg.evaluate("[].every.call(document.querySelectorAll('[data-act=\"mus-win\"]'), function (b) { return b.scrollWidth <= b.clientWidth + 1; })"), 'the three names fit their buttons')
             js('[data-act="mus-win"][data-v="tgt"]')
-            ok(pg.evaluate(UI + ".musWin") == 'tgt' and T('.tgt-h') == '1 of 10 muscle groups on target' and T('.tgt .cap') == 'Hard sets a week against your 10–20 target', 'On target counts the groups inside 10–20 sets a week: %s' % T('.tgt-h'))
+            ok(pg.evaluate(UI + ".musWin") == 'tgt' and T('.tgt-h') == '2 of 10 muscle groups on target' and T('.tgt .cap') == 'Hard sets a week against your 10–20 target', 'On target counts the groups inside 10–20 sets a week: %s' % T('.tgt-h'))
             fig = pg.evaluate("document.querySelector('.mm.solo svg').innerHTML")
             ok('var(--bb-fill)' in fig and 'var(--st-under)' in fig and A('.tgt-key span') == ['In range', 'Under target', 'Not tracked'], 'the figure is coloured by in range and under target, with a key')
-            names = A('.tgt-list .trow > b'); sets = A('.tgt-list .trow small')
-            ok(T('.tgt-list .bd-h') == 'Under target 9' and names[:5] == ['Triceps', 'Glutes', 'Calves', 'Core', 'Biceps'] and set(names[5:]) == {'Back', 'Shoulders', 'Quads', 'Hamstrings'} and sets[:4] == ['0 sets'] * 4, 'the groups under target are listed, the furthest behind first: %s' % list(zip(names, sets)))
-            ok(dict(zip(names, sets))['Biceps'] == '1.5 sets' and dict(zip(names, sets))['Shoulders'] == '3 sets', 'a set counts for a helping muscle by its share: biceps %s, shoulders %s' % (dict(zip(names, sets))['Biceps'], dict(zip(names, sets))['Shoulders']))
-            ok(pg.locator('.tgt-list button.trow').count() == 5 and pg.locator('.tgt-list div.trow').count() == 4, 'a group with logged lifts opens its page; one without is only listed')
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways')
-            pg.evaluate("document.querySelector('.tgt').scrollIntoView({ block: 'start' })"); pg.wait_for_timeout(1300); pg.screenshot(path=os.path.join(SH, 'LF-%s-target.png' % tag))
-            js('.tgt-list button.trow[data-v="Quads"]')
-            ok(pg.evaluate(UI + ".prog") == 'lifts' and T('.lv-head h2').lower() == 'quads' and T('.story h2') == 'Quads strength is down %s' % sp(LEG4)[1:], 'a tap on Quads opens its page on Lifts: %s' % T('.story h2'))
-            ok(T('.story p') == 'Leg extension is down %s. 3 sets a week is under your 10–20 target.' % sp(LEG4)[1:], 'where the story names the lift and the sets: %s' % T('.story p'))
-            pg.reload(); pg.wait_for_timeout(700); ok(T('.lv-head h2').lower() == 'quads', 'the place is remembered after a reload')
-            js('[data-act="lift-up"]'); js('[data-act="prog"][data-v="overview"]'); ok(pg.locator('.tgt').count() == 1, 'and so is On target')
-            c.close()
-        # ---- other kinds of lift: a pull-up with added weight (body weight 80 kg) and a hold
-        td = datetime.date.today(); S = {}
+            names = A('.tgt-list .trow > b'); sets = dict(zip(names, A('.tgt-list .trow small')))
+            ok(T('.tgt-list .bd-h') == 'Under target 8' and set(names) == {'Triceps', 'Glutes', 'Calves', 'Core', 'Biceps', 'Shoulders', 'Quads', 'Hamstrings'} and sets['Biceps'] == '6 sets' and sets['Quads'] == '3 sets' and sets['Calves'] == '0 sets', 'the groups under target with their sets; a set counts for a helping muscle by its share, so biceps have (9 + 3) × ½: %s' % sets)
+            fine(); pg.evaluate("document.querySelector('.tgt').scrollIntoView({ block: 'start' })"); pg.wait_for_timeout(200); pg.screenshot(path=os.path.join(SH, 'LF-%s-target.png' % tag))
+            js('.tgt-list button.trow[data-v="Quads"]'); ok(pg.evaluate(UI + ".prog") == 'lifts' and T('.lv-head h2').lower() == 'quads', 'a tap on Quads opens its page on Lifts')
+            pg.reload(); pg.wait_for_timeout(600); ok(T('.lv-head h2').lower() == 'quads', 'the place is remembered after a reload')
+            js('[data-act="lift-up"]'); js('[data-act="prog"][data-v="overview"]'); ok(pg.locator('.tgt').count() == 1, 'and so is On target'); c.close()
+
+        # ---- other kinds of lift: a pull-up with added weight (body weight 80 kg), a hold, and a move logged without weight
+        print('--- other kinds'); S = {}
         for i in range(4):
-            d = (td - datetime.timedelta(days=3 + 7 * (3 - i))).isoformat()
+            d = D(3 + 7 * (3 - i)).isoformat()
             S['k%d' % i] = {'id': 'k%d' % i, 'key': 'upperB', 'name': 'Upper B', 'date': d, 'startedAt': 1, 'finishedAt': 2, 'dur': 1800, 'notes': '', 'updatedAt': 1, 'v': 1, 'entries': [
-                {'n': '1', 'ex': 'pull-up', 'name': 'Pull-up', 'note': '', 'sets': [{'w': 10, 'r': 6 + i} for _ in range(3)]}, {'n': '2', 'ex': 'plank', 'name': 'Plank', 'note': '', 'sets': [{'w': 0, 'r': 30 + 5 * i} for _ in range(2)]}]}
-        wd = (td - datetime.timedelta(days=5)).isoformat()
-        st = {'sessions': S, 'body': {wd: {'date': wd, 'weight': 80}}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'liftAt': 'one', 'ex': 'pull-up', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}}
-        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True, service_workers='block', locale='en-GB')
-        c.add_init_script("if(!localStorage.getItem('workout-log-v1')) localStorage.setItem('workout-log-v1', %s)" % json.dumps(json.dumps(st)))
-        c.add_init_script("localStorage.setItem('hilo-backup-v1', JSON.stringify({ at: Date.now(), n: 9999, later: 0 }))")
-        pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(700); print('--- other kinds')
+                {'n': '1', 'ex': 'pull-up', 'name': 'Pull-up', 'note': '', 'sets': [{'w': 10, 'r': 6 + i} for _ in range(3)]}, {'n': '2', 'ex': 'plank', 'name': 'Plank', 'note': '', 'sets': [{'w': 0, 'r': 30 + 5 * i} for _ in range(2)]}, {'n': '3', 'ex': 'gone-1', 'name': 'Old band move', 'note': '', 'sets': [{'w': 0, 'r': 10 + i} for _ in range(2)]}]}
+        wd = D(5).isoformat()
+        c, pg = page({'sessions': S, 'body': {wd: {'date': wd, 'weight': 80}}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True, 'blockOff': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'liftAt': 'one', 'ex': 'pull-up', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}})
         T = lambda sel: re.sub(r'\s+', ' ', pg.locator(sel).first.inner_text()).strip(); A = lambda sel: [re.sub(r'\s+', ' ', t).strip() for t in pg.locator(sel).all_inner_texts()]
-        js = lambda sel: (pg.evaluate("document.querySelector('%s').click()" % sel.replace("'", "\\'")), pg.wait_for_timeout(400))
-        ok(T('.xh-big') == '+10 kg × 9' and T('.xh-sets') == '3 sets of 9 reps' and T('.xh-st .stc') == 'Climbing' and T('.xh-st p') == '%s in 4 weeks' % sp(pct(90 * (1 + 8.5 / 30), 90 * (1 + 6.5 / 30))), 'a pull-up with +10 kg at 80 kg body weight: the later two sessions against the earlier two: %s' % T('.xh-st p'))
-        ok(A('[data-act="lift-lens"]') == ['Strength', 'Weight', 'Reps'] and T('.lens-h .num') == '117 kg' and T('.lens-h span') == 'estimated 1-rep max, body weight included', 'its Strength is (80 + 10) × (1 + 9 ÷ 30): %s, %s' % (T('.lens-h .num'), T('.lens-h span')))
-        js('[data-act="lift-lens"][data-v="wt"]'); ok(T('.lens-h .num') == '10 kg' and T('.lens-h span') == 'added weight', 'Weight is the added weight')
-        ok(A('.bests3 span') == ['Heaviest', 'Best set', 'Biggest session'] and A('.bests3 b') == ['+10 kg', '+10 × 9', '27 reps'] and A('.bests3 .pill.hot') == ['+1 rep', '+3 reps'], 'its bests carry the added weight, and a gain in reps says reps: %s %s' % (A('.bests3 b'), A('.bests3 .pill.hot')))
-        ok(A('.srow b')[0] == '+10 kg × 9, 9, 9' and pg.evaluate("document.querySelector('.srow b').getBoundingClientRect().height") < 30, 'a session with one added weight is one line: %s' % A('.srow b')[0])
-        js('[data-act="lift-info"]'); ok('(body weight + added weight) × (1 + reps ÷ 30)' in T('.note'), 'and the i button says how it is worked out')
-        pg.evaluate("(function () { var s = JSON.parse(localStorage.getItem('workout-log-v1')); s.ui.ex = 'plank'; s.ui.liftLens = 'str'; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()"); pg.reload(); pg.wait_for_timeout(700)
-        ok(T('.xh-big') == '45 s' and A('[data-act="lift-lens"]') == ['Longest', 'Total'] and T('.lens-h .num') == '45 s' and T('.lens-h span') == 'longest hold' and pg.locator('.rgrid').count() == 0, 'a hold is measured in seconds: Longest and Total, no rep grid: %s' % T('.lens-h .num'))
-        ok(A('.bests3 span') == ['Longest hold', 'Biggest session'] and A('.bests3 b') == ['45 s', '90 s'] and A('.bests3 .pill.hot') == ['+5 s', '+10 s'], 'its bests are the longest hold and the most time in a session: %s %s' % (A('.bests3 b'), A('.bests3 .pill.hot')))
-        ok(A('.srow .dtag')[0] == '+5 s' and T('.sec-h span') == 'seconds vs the session before' or A('.sec-h span')[-1] == 'seconds vs the session before', 'and its sessions compare in seconds: %s' % A('.srow .dtag')[0])
-        c.close()
-        ok(not errs, 'no script errors: %s' % errs[:2])
-        b.close()
+        js = lambda sel: (pg.evaluate("document.querySelector(%s).click()" % json.dumps(sel)), pg.wait_for_timeout(150))
+        ok(T('#lf-num') == pct((E(10, 9, 80) / E(10, 6, 80) - 1) * 100) == '+8.3%' and T('#lf-say').startswith('From +10 kg × 6 to +10 kg × 9.'), 'a pull-up with +10 kg at 80 kg: 90 × (1 + 9 ÷ 30) over 90 × (1 + 6 ÷ 30) is +8.3%%: %s' % T('#lf-say'))
+        ok(A('.lf-recs b') == ['+10 kg', '+10 × 9', '27 reps'] and T('#lf-vh') == 'Volume: 27 reps last time' and A('.lf-strip span') == ['+10 kg'], 'its records and volume: %s, %s' % (A('.lf-recs b'), T('#lf-vh')))
+        js('[data-act="lift-up"]'); js('[data-act="lift-up"]'); js('.lf-row[data-v="Core"]'); js('.lf-row[data-ex="plank"]')
+        ok(T('#lf-num') == pct(((1 + 45 / 120) / (1 + 30 / 120) - 1) * 100) == '+10.0%' and T('#lf-say').startswith('From 30 s to 45 s.') and T('#lf-vh') == 'Volume: 90 s last time', 'a hold from 30 to 45 seconds, four seconds as one rep, is +10.0%%: %s' % T('#lf-say'))
+        ok('seconds to go' in T('.lf-nx h3') and 'One dot is five' in T('.lf-nx .lf-h p') and A('.lf-recs span') == ['Longest hold', 'Most in a session'], 'its next step counts in seconds: %s' % T('.lf-nx h3'))
+        js('[data-act="lift-up"]'); js('[data-act="lift-up"]'); js('.lf-row[data-v="Other"]')
+        ok(T('.lv-head h2').lower() == 'other lifts' and T('#lf-say') == 'From 10 reps to 13 reps.' and pg.locator('.lf-work').count() == 0, 'an exercise that was deleted is kept under Other lifts, and one logged without weight counts its reps: %s' % T('#lf-say'))
+        js('[data-act="lift-up"]'); js('[data-act="lift-info"]'); ok('four seconds count as one rep' in T('#sheet dl') and 'Your body weight counts' in T('#sheet dl'), 'the i button explains holds and body weight when the log has them'); c.close()
+        ok(not errs, 'no script errors: %s' % errs[:2]); b.close()
 finally:
     srv.terminate()
-print('\n%d checks failed' % len(fails) if fails else '\nall lifts checks pass'); sys.exit(1 if fails else 0)
+print('\n%d checks failed' % len(fails) if fails else '\nall lift checks pass'); sys.exit(1 if fails else 0)

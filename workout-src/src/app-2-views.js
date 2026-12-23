@@ -81,9 +81,8 @@
   function chrome() {
     var d = state.draft, live = wLive() && !state.ui.wmin && state.ui.tab === 'log' && !editor, bar = document.getElementById('bar'), wbar = document.getElementById('wbar'), tab = state.ui.tab, now = new Date();
     var pre = !live && preOn() && !document.body.classList.contains('setup'), fin = document.getElementById('wbar-fin'), mn = wbar.querySelector('.wbar-min');
-    var lv = tab === 'progress' && state.ui.prog === 'lifts' && !document.body.classList.contains('setup'), deep = lv && document.body.classList.contains('lv-deep'), bx = document.getElementById('bar-x');
+    var deep = tab === 'progress' && state.ui.prog === 'lifts' && !document.body.classList.contains('setup') && document.body.classList.contains('lv-deep');
     bar.hidden = !!(live || pre || deep); wbar.hidden = !(live || pre); wbar.classList.toggle('pre', pre);
-    bx.innerHTML = lv && !deep && view.querySelector('.lsum') ? perMenu() : ''; bar.classList.toggle('has-x', !!bx.innerHTML);
     fin.dataset.act = 'start'; fin.dataset.key = pre ? preKey : ''; fin.hidden = !pre; document.getElementById('wbar-state').hidden = !live; mn.dataset.act = pre ? 'pre-close' : 'wmin';
     mn.setAttribute('aria-label', pre ? 'Back without starting' : 'Minimise the workout and go to the rest of the app');
     if (pre) {
@@ -515,59 +514,38 @@
     return '<defs><linearGradient id="' + id + '-b" gradientUnits="userSpaceOnUse" x1="0" y1="' + m.t + '" x2="0" y2="' + (H - m.b) + '"><stop offset="0" style="stop-color:var(--series-1b)"/><stop offset="1" style="stop-color:var(--series-1)"/></linearGradient></defs>';
   }
   /* pts: [{x: date, y, tip}]; trend: optional parallel array of smoothed values drawn as the line while pts stay as dots.
-     opt.scale [low, high]: the line is orange at or below low and green at or above high. opt.up: blue at the bottom of the chart, green at the top. Neither: one colour. */
+     opt.scale [low, high]: the line is orange at or below low and green at or above high. opt.out: the colour of outdoor workouts. The Lifts pages draw their own graphs (lfDraw). */
   function lineChart(id, pts, trend, opt) {
-    var W = chartW(), H = opt && opt.h ? opt.h : 190, m = { l: 36, r: 46, t: 14, b: 24 };
+    var W = chartW(), H = 190, m = { l: 36, r: 46, t: 14, b: 24 };
     if (!pts.length) return '<p class="sub">No entries yet.</p>';
-    var extra = (opt && opt.extra) || [], xs = pts.map(function (p) { return toDate(p.x).getTime(); }), ys = pts.map(function (p) { return p.y; }), all = (trend ? ys.concat(trend) : ys).concat(extra.map(function (p) { return p.y; }));
-    var bars = !!(opt && opt.bars), bp = bars ? 12 : 0; if (bars) all.push(0);
+    opt = opt || {};
+    var xs = pts.map(function (p) { return toDate(p.x).getTime(); }), ys = pts.map(function (p) { return p.y; }), all = trend ? ys.concat(trend) : ys;
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), ticks = niceTicks(Math.min.apply(null, all), Math.max.apply(null, all), 3);
     var y0 = ticks[0], y1 = ticks[ticks.length - 1];
-    function X(v) { return x1 === x0 ? m.l + (W - m.l - m.r) / 2 : m.l + bp + (v - x0) / (x1 - x0) * (W - m.l - m.r - 2 * bp); }
+    function X(v) { return x1 === x0 ? m.l + (W - m.l - m.r) / 2 : m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r); }
     function Y(v) { return H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); }
     var lineY = trend || ys, last = lineY[lineY.length - 1], stops = '', ga = H - m.b, gb = m.t, k;
-    opt = opt || {};
     if (opt.scale) { ga = Y(opt.scale[0]); gb = Y(opt.scale[1]); for (k = 0; k <= 6; k++) stops += '<stop offset="' + (k / 6).toFixed(3) + '" stop-color="' + ramp('--ramp-line', k / 6) + '"/>'; }
     else if (opt.out) stops = '<stop offset="0" style="stop-color:var(--out)"/><stop offset="1" style="stop-color:var(--out)"/>';
-    else if (opt.up) stops = '<stop offset="0" style="stop-color:var(--line-lo)"/><stop offset="0.55" style="stop-color:var(--line-mid)"/><stop offset="1" style="stop-color:var(--line-top)"/>';
     else stops = '<stop offset="0" style="stop-color:var(--line-lo)"/><stop offset="1" style="stop-color:var(--line-hi)"/>';
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart with ' + pts.length + ' entries, latest ' + fmt(Math.round(last * 10) / 10) + '">' +
       '<defs><linearGradient id="' + id + '-l" gradientUnits="userSpaceOnUse" x1="0" y1="' + ga.toFixed(1) + '" x2="0" y2="' + gb.toFixed(1) + '">' + stops + '</linearGradient>' +
       '<linearGradient id="' + id + '-f" gradientUnits="userSpaceOnUse" x1="0" y1="' + m.t + '" x2="0" y2="' + (H - m.b) + '"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="1" stop-color="#fff" stop-opacity="0.03"/></linearGradient>' +
       '<mask id="' + id + '-m" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#' + id + '-f)"/></mask></defs>';
-    ticks.forEach(function (t) { s += '<line class="grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><text x="' + (m.l - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + (opt && opt.fmt ? opt.fmt(t) : fmt(t)) + '</text>'; });
-    var P = pts.map(function (p, i) { return [X(xs[i]), Y(p.y)]; }), Lp = lineY.map(function (v, i) { return [X(xs[i]), Y(v)]; });
-    /* opt.shade is the index the shaded stretch starts at; it runs to the last point (the period a page compares) */
-    if (opt.shade != null && P.length > 1 && P[opt.shade]) s += '<rect class="shade" x="' + P[opt.shade][0].toFixed(1) + '" y="' + m.t + '" width="' + Math.max(0, P[P.length - 1][0] - P[opt.shade][0] + 8).toFixed(1) + '" height="' + (H - m.b - m.t) + '" rx="4"/>' + (opt.shadeLabel && P[P.length - 1][0] - P[opt.shade][0] > 70 ? '<text class="shade-t" x="' + (P[P.length - 1][0] + 2).toFixed(1) + '" y="' + (H - m.b - 6) + '" text-anchor="end">' + opt.shadeLabel + '</text>' : '');
-    /* opt.best is the index of the best entry: a dashed line at its height and a ring on it, in the record colour */
-    var hasBest = opt.best != null && P.length > 1 && P[opt.best], bw = 0;
-    if (hasBest) s += '<line class="bestline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + P[opt.best][1].toFixed(1) + '" y2="' + P[opt.best][1].toFixed(1) + '"/>';
-    if (bars) {
-      /* a total per day is a sum, so it is drawn as columns from zero; the latest is solid */
-      var gx = Infinity; P.forEach(function (p, i) { if (i) gx = Math.min(gx, p[0] - P[i - 1][0]); });
-      bw = Math.max(3, Math.min(20, (isFinite(gx) ? gx : 20) * 0.7));
-      P.forEach(function (p, i) { s += '<rect class="bar' + (i === P.length - 1 ? ' last' : '') + '" style="fill:url(#' + id + '-l)" x="' + (p[0] - bw / 2).toFixed(1) + '" y="' + p[1].toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, Y(0) - p[1]).toFixed(1) + '" rx="' + Math.min(3, bw / 2) + '"/>'; });
-    } else if (Lp.length > 1) {
-      /* opt.step: a value that holds until it changes (the working weight) is drawn as steps */
-      var dstr = opt.step ? Lp.map(function (p, k) { return k ? 'H' + p[0].toFixed(1) + 'V' + p[1].toFixed(1) : 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') : smoothPath(Lp);
-      s += '<path class="area" style="fill:url(#' + id + '-l)" mask="url(#' + id + '-m)" d="' + dstr + ' L' + Lp[Lp.length - 1][0].toFixed(1) + ' ' + (H - m.b) + ' L' + Lp[0][0].toFixed(1) + ' ' + (H - m.b) + ' Z"/><path class="ln draw" pathLength="1" style="stroke:url(#' + id + '-l)" d="' + dstr + '"/>';
+    ticks.forEach(function (t) { s += '<line class="grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><text x="' + (m.l - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + (opt.fmt ? opt.fmt(t) : fmt(t)) + '</text>'; });
+    var P = pts.map(function (p, i) { return [X(xs[i]), Y(p.y)]; }), Lp = lineY.map(function (v, i) { return [X(xs[i]), Y(v)]; }), e = Lp[Lp.length - 1];
+    if (Lp.length > 1) {
+      var dstr = smoothPath(Lp);
+      s += '<path class="area" style="fill:url(#' + id + '-l)" mask="url(#' + id + '-m)" d="' + dstr + ' L' + e[0].toFixed(1) + ' ' + (H - m.b) + ' L' + Lp[0][0].toFixed(1) + ' ' + (H - m.b) + ' Z"/><path class="ln draw" pathLength="1" style="stroke:url(#' + id + '-l)" d="' + dstr + '"/>';
     }
-    var XP = extra.map(function (p) { return [X(toDate(p.x).getTime()), Y(p.y)]; });
-    XP.forEach(function (p) { s += '<circle class="dot3" r="3.4" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"/>'; });
-    if (extra.length && P.length > 1) P.forEach(function (p) { s += '<circle class="dot2" r="2.8" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"/>'; });
     if (trend) P.forEach(function (p) { s += '<circle class="dot2" r="2.6" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"/>'; });
-    var e = Lp[Lp.length - 1];
     s += '<line class="cross" id="' + id + '-x" y1="' + m.t + '" y2="' + (H - m.b) + '" x1="0" x2="0" visibility="hidden"/><circle class="dot" id="' + id + '-d" r="4" cx="0" cy="0" visibility="hidden"/>';
-    /* opt.wticks: short ticks on the axis under the entries where the weight went up */
-    if (opt.wticks && !bars) opt.wticks.forEach(function (i) { if (P[i]) s += '<line class="wtick" x1="' + P[i][0].toFixed(1) + '" x2="' + P[i][0].toFixed(1) + '" y1="' + (H - m.b - 4) + '" y2="' + (H - m.b + 4) + '"/>'; });
-    if (opt.marks && !bars && P.length > 1) opt.marks.forEach(function (i) { if (P[i] && !(hasBest && i === opt.best)) s += '<circle class="recdot" r="5.5" cx="' + P[i][0].toFixed(1) + '" cy="' + P[i][1].toFixed(1) + '"/>'; });
-    if (hasBest) s += '<circle class="bestdot" r="' + (bars ? 4.5 : 7.5) + '" cx="' + P[opt.best][0].toFixed(1) + '" cy="' + P[opt.best][1].toFixed(1) + '"/>';
-    if (!bars) s += '<circle class="halo" r="5" style="fill:url(#' + id + '-l)" cx="' + e[0] + '" cy="' + e[1] + '"/><circle class="dot end" r="5" style="fill:url(#' + id + '-l)" cx="' + e[0] + '" cy="' + e[1] + '"/>';
-    s += '<text class="val" x="' + (e[0] + (bars ? bw / 2 + 6 : 10)) + '" y="' + (e[1] + 4) + '">' + (opt.end ? opt.end(last) : opt.fmt ? opt.fmt(last) : fmt(Math.round(last * 10) / 10)) + '</text>';
+    s += '<circle class="halo" r="5" style="fill:url(#' + id + '-l)" cx="' + e[0] + '" cy="' + e[1] + '"/><circle class="dot end" r="5" style="fill:url(#' + id + '-l)" cx="' + e[0] + '" cy="' + e[1] + '"/>';
+    s += '<text class="val" x="' + (e[0] + 10) + '" y="' + (e[1] + 4) + '">' + (opt.fmt ? opt.fmt(last) : fmt(Math.round(last * 10) / 10)) + '</text>';
     s += '<text x="' + P[0][0] + '" y="' + (H - 6) + '" text-anchor="' + (P.length > 1 ? 'start' : 'middle') + '">' + axDate(pts[0].x, pts[pts.length - 1].x) + '</text>';
     if (P.length > 1) s += '<text x="' + e[0] + '" y="' + (H - 6) + '" text-anchor="end">' + axDate(pts[pts.length - 1].x, pts[0].x) + '</text>';
     s += '</svg><div class="tip" id="' + id + '-t" hidden></div>';
-    charts[id] = { type: 'line', P: P, pts: pts, W: W, XP: XP, extra: extra };
+    charts[id] = { type: 'line', P: P, pts: pts, W: W };
     return s;
   }
   /* weekly columns; each week {start, a, b}: a is the main series, b is stacked on top in the second colour */
@@ -598,12 +576,6 @@
     return s;
   }
   function lastWeeks(n) { var ws = weekStart(today()), out = []; for (var i = n - 1; i >= 0; i--) out.push({ start: addDays(ws, -7 * i), a: 0, b: 0 }); return out; }
-  function spark(vals) {
-    if (vals.length < 2) return '<svg viewBox="0 0 64 24" aria-hidden="true"><circle class="dot" cx="58" cy="12" r="3"/></svg>';
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = hi - lo || 1;
-    var P = vals.map(function (v, i) { return [3 + i / (vals.length - 1) * 55, 20 - (v - lo) / span * 16]; });
-    return '<svg viewBox="0 0 64 24" aria-hidden="true"><path class="ln" d="' + P.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + '"/><circle class="dot" cx="' + P[P.length - 1][0] + '" cy="' + P[P.length - 1][1].toFixed(1) + '" r="3"/></svg>';
-  }
   function topSet(e, sets, mode) { return bestSet(e, sets, mode || 'e1rm'); }
   /* one square per day, greener the more sets were logged, like a contribution graph */
   /* a date under a graph; the year is added when the graph runs across a new year */
@@ -708,7 +680,7 @@
     h += '<section class="card"><h3>Milestones</h3>' + badgesHtml(list) + '</section>';
     return h;
   }
-  var liftInfo = false, trendInfo = false, musAll = false, attOpen = {};
+  var trendInfo = false, musAll = false, attOpen = {};
   /* The order the arrows and a sideways swipe step through: exercises in plan order, then any others by name.
      Only exercises that have something logged, and none of the endurance ones. */
   function liftOrder(list, recs) {
@@ -742,12 +714,6 @@
     }
     d = Math.round((a.r - b.r) * 100) / 100;
     return d <= 0 ? '' : e.log === 'bw' ? '+' + plural(d, 'rep') : '+' + fmt(d) + ' ' + metricUnit(e);
-  }
-  /* the exercises that set a record in the last two weeks: what "new" means on Lifts */
-  function newBests(list) {
-    var out = {}, from = addDays(today(), -13);
-    recordEvents(list).forEach(function (x) { if (x.date >= from) out[x.id] = x; });
-    return out;
   }
   function bestNum(e, sets) {
     var bs = bestSet(e, sets, 'e1rm');
@@ -852,16 +818,15 @@
   }
   function libRows(filter, q, mode) {
     var bests = mode ? {} : bestMap();
-    var list = allEx().filter(function (e) { return matchEx(e, q) && (filter === 'all' || filter === 'logged' || e.group === filter); }), h = '';
+    var list = allEx().filter(function (e) { return matchEx(e, q) && (filter === 'all' || e.group === filter); }), h = '';
     if (mode === 'tile') { var have = outList(), keep = picker && picker.i >= 0 ? have[picker.i] : null; list = list.filter(function (e) { return e.log === 'cardio' && (have.indexOf(e.id) < 0 || e.id === keep); }); }
-    if (filter === 'logged') { var has = {}; finished().forEach(function (s) { (s.entries || []).forEach(function (en) { has[en.ex] = 1; }); }); list = list.filter(function (e) { return has[e.id]; }); }
-    if (!list.length) return '<p class="empty">' + (filter === 'logged' ? 'Nothing logged yet.' : 'No exercise matches that. You can create your own below.') + '</p>';
+    if (!list.length) return '<p class="empty">' + 'No exercise matches that. You can create your own below.</p>';
     GROUPS.forEach(function (g) {
       var rows = list.filter(function (e) { return e.group === g; }).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
       if (!rows.length) return;
       h += '<div class="lib-head"><span>' + g + '</span><small>' + rows.length + '</small></div>';
       rows.forEach(function (e) {
-        h += '<button class="lib-row" type="button" data-act="' + (mode ? 'pick' : 'open-ex') + '" data-ex="' + esc(e.id) + '"><span class="thumb">' + illoSvg(e.illo) + '</span><span><b>' + esc(e.name) + '</b><small>' + esc(exSub(e)) + '</small></span>' + (mode ? '<span class="plus" aria-hidden="true">' + (mode === 'lift' ? '›' : '+') + '</span>' : (bests[e.id] ? '<span class="lib-best">' + esc(bests[e.id].t) + '</span>' : '<span class="chev" aria-hidden="true">›</span>')) + '</button>';
+        h += '<button class="lib-row" type="button" data-act="' + (mode ? 'pick' : 'open-ex') + '" data-ex="' + esc(e.id) + '"><span class="thumb">' + illoSvg(e.illo) + '</span><span><b>' + esc(e.name) + '</b><small>' + esc(exSub(e)) + '</small></span>' + (mode ? '<span class="plus" aria-hidden="true">' + '+' + '</span>' : (bests[e.id] ? '<span class="lib-best">' + esc(bests[e.id].t) + '</span>' : '<span class="chev" aria-hidden="true">›</span>')) + '</button>';
       });
     });
     return h;
@@ -1030,7 +995,7 @@
       '');
   }
   function pickerSheet(top) {
-    var p = picker, title = { draft: 'Add exercise', replace: 'Replace exercise', editor: 'Add exercise', lift: 'Choose exercise', tile: 'Choose a workout' }[p.mode], h = '';
+    var p = picker, title = { draft: 'Add exercise', replace: 'Replace exercise', editor: 'Add exercise', tile: 'Choose a workout' }[p.mode], h = '';
     if (p.creating) {
       h = head('Your own exercise') + '<label class="fld">Name<input id="cx-name" type="text" maxlength="50" autocomplete="off" value="' + esc(p.q || '') + '"></label>' +
         '<label class="fld">Muscle group<select id="cx-group">' + GROUPS.map(function (g) { return '<option' + (g === p.group ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></label>' +
@@ -1040,11 +1005,11 @@
         '<div class="row"><button class="btn primary" type="button" data-act="cx-save">Save exercise</button><button class="btn quiet" type="button" data-act="cx-back">Back</button></div>';
       openSheet(h); return;
     }
-    h = head(title, p.mode === 'editor' ? 'Tap to add. You can add several.' : '') + searchBox('pick-q', p.q) + chipsHtml(p.group, 'pick-group', p.mode === 'lift' ? [['logged', 'Logged']] : null, p.mode === 'tile' ? ['Endurance', 'Cardio'] : null) +
-      '<div id="pick-list">' + libRows(p.group, p.q, p.mode) + '</div>' + (p.mode === 'lift' || p.mode === 'tile' ? '' : '<button class="add-ex" type="button" data-act="cx-new">+ Create your own exercise</button>');
+    h = head(title, p.mode === 'editor' ? 'Tap to add. You can add several.' : '') + searchBox('pick-q', p.q) + chipsHtml(p.group, 'pick-group', null, p.mode === 'tile' ? ['Endurance', 'Cardio'] : null) +
+      '<div id="pick-list">' + libRows(p.group, p.q, p.mode) + '</div>' + (p.mode === 'tile' ? '' : '<button class="add-ex" type="button" data-act="cx-new">+ Create your own exercise</button>');
     openSheet(h, true, top);
   }
-  function openPicker(mode, extra) { picker = Object.assign({ mode: mode, q: '', group: mode === 'lift' ? 'logged' : 'all', creating: false }, extra || {}); pickerSheet(); }
+  function openPicker(mode, extra) { picker = Object.assign({ mode: mode, q: '', group: 'all', creating: false }, extra || {}); pickerSheet(); }
   /* the training block: twelve weeks as a strip, the four phases, and the two things you can do with it */
   function blockSheet() {
     var bi = blockInfo(), b = state.settings.block || {}; if (!bi) { closeSheet(); return; }
@@ -1130,7 +1095,7 @@
      A page that is drawn again stays where it was scrolled to, and so do its rows that scroll sideways.
      Leaving a page remembers where it was; coming back to it (Back, another tab, the minimised workout) returns there.
      Going forward into a page starts at its top, which the handlers do themselves. */
-  var pageNow = null, scrollMem = {};
+  var pageNow = null, scrollMem = {}, rowMem = {};
   function pageKey() {
     var tab = state.ui.tab, u = state.ui;
     if (tab === 'progress') { var pv = u.prog || 'overview', lv = pv === 'lifts' ? liftLevel() : ''; return 'p:' + pv + ':' + lv + ':' + (lv === 'mus' ? u.liftGrp : lv === 'one' ? u.ex : ''); }
@@ -1138,7 +1103,7 @@
     return editor ? 'ed' : wOpen() ? 'w' : preOn() ? 'pre:' + preKey : planOpen ? 'plan' : 'train';
   }
   function rowsX(root, set) {
-    var rows = root.querySelectorAll('.chips, .sess-row, .pb-row');
+    var rows = root.querySelectorAll('.chips, .sess-row, .pb-row, .lf-todo');
     function chosen(r) { var on = r.querySelector('[aria-pressed="true"]'); return on ? on.dataset.key || on.dataset.v || on.textContent : ''; }
     if (!set) return [].map.call(rows, function (r) { return { x: r.scrollLeft, on: chosen(r) }; });
     var same = set.length === rows.length;
@@ -1150,9 +1115,10 @@
       if (a < r.scrollLeft + 8) r.scrollLeft = Math.max(0, a - 16); else if (b > r.scrollLeft + r.clientWidth - 8) r.scrollLeft = b - r.clientWidth + 16;
     });
   }
-  function scrollBack() { window.scrollTo(0, scrollMem[pageKey()] || 0); }
+  /* back to where the page was left: down the page, and along its rows of chips and cards */
+  function scrollBack() { var k = pageKey(); window.scrollTo(0, scrollMem[k] || 0); if (rowMem[k]) rowsX(view, rowMem[k]); }
   function render() {
-    var tab = state.ui.tab; charts = {}; histMemo = null;
+    var tab = state.ui.tab; charts = {}; histMemo = null; LF = null;
     var k0 = pageNow, y0 = window.scrollY, x0 = k0 ? rowsX(view) : null;
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var lost = loadFail != null && syncSettled, su = !lost && syncSettled && needSetup(), wait = !syncSettled && (needSetup() || loadFail != null);
@@ -1165,8 +1131,8 @@
     chrome(); observe(); if (mini) drawMini(); calPlace();
     var k1 = su || wait || lost ? 'boot' : pageKey();
     if (k1 === k0) { rowsX(view, x0); if (Math.abs(window.scrollY - y0) > 1) window.scrollTo(0, y0); }
-    else { if (k0) scrollMem[k0] = y0; rowsX(view, []); }
-    pageNow = k1; backSync();
+    else { if (k0) { scrollMem[k0] = y0; rowMem[k0] = x0; } rowsX(view, []); }
+    pageNow = k1; backSync(); lfMount(k1 !== k0);
   }
   /* A tab opens where it was left. Tapping the tab you are on goes to its first page, at the top. */
   function go(tab, push) {

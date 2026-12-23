@@ -50,13 +50,12 @@ try:
         #      past 12 reps still moves with every rep (before, the page swapped the estimate for "Best reps")
         st = log(*[sess(k + 1, 28 - 7 * k, [(LR, [(10, 12 + k)] * 3), (IP, [(20, 6 + k)] * 3)]) for k in range(4)])
         st['ui'].update({'tab': 'progress', 'prog': 'lifts', 'ex': LR, 'liftAt': 'one'})
-        c, pg = page(st); lenses = lambda: pg.locator('#view .seg [data-act="lift-lens"]').all_inner_texts(); now = lambda: re.sub(r'\s+', ' ', pg.locator('#view .lens-h').inner_text())
-        tl = lenses(); ok(tl == ['Strength', 'Weight', 'Reps', 'Volume'] and now().startswith('15 kg estimated 1-rep max +7.1% since '), 'lateral raise at 10 kg from 12 to 15 reps: strength goes from 14 to 15 kg, +7.1%%: %s, %s' % (tl, now()[:60]))
-        ok(pg.locator('.xh-st .stc').inner_text().strip() == 'Climbing' and pg.locator('.xh-st p').inner_text().strip() == '+4.8% in 4 weeks', 'and it reads Climbing: the last three sessions against the one before, +4.8%%: %s' % pg.locator('.xh-st p').inner_text())
-        js(pg, '[data-act="lift-info"]'); ok('weight × (1 + reps ÷ 30) of your best set' in pg.locator('#view .note').first.inner_text(), 'the info text gives the formula')
+        c, pg = page(st); now = lambda: (pg.locator('#lf-num').inner_text(), re.sub(r'\s+', ' ', pg.locator('#lf-say').inner_text()))
+        ok(now()[0] == '+7.1%' and now()[1].startswith('From 10 kg × 12 to 10 kg × 15.'), 'lateral raise at 10 kg from 12 to 15 reps: strength goes from 14 to 15 kg, +7.1%%: %s, %s' % now())
+        js(pg, '[data-act="lift-up"]'); js(pg, '[data-act="lift-up"]'); js(pg, '[data-act="lift-info"]'); ok('weight × (1 + reps ÷ 30)' in pg.locator('#sheet dl').inner_text(), 'the i button on Lifts gives the formula'); pg.wait_for_timeout(300)
         pg.screenshot(path=os.path.join(SH, 'R9-strength.png')); c.close()
         st['ui']['ex'] = IP; c, pg = page(st)
-        ok(now().startswith('26 kg estimated 1-rep max'), 'incline press at 20 kg × 9 is the same 26 kg as before: %s' % now()[:40]); c.close()
+        ok(now()[0] == '+8.3%' and now()[1].startswith('From 20 kg × 6 to 20 kg × 9.'), 'incline press at 20 kg from 6 to 9 reps: 24 to 26 kg, +8.3%%: %s, %s' % now()); c.close()
 
         # ---- C8: body weight in pull-ups, chin-ups and dips
         body = {D(30): {'weight': 78}, D(10): {'weight': 80}, D(1): {'weight': 82}}

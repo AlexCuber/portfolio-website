@@ -1,113 +1,153 @@
-"""Progress, Lifts: finding your way. Lifts home, a muscle group, an exercise, every lift on one board and Personal
-bests are five places; each has one way back, and that way back leads to where you came from. What the pages say
-is checked in lifts.py; this file is about moving between them with the eleven weeks of the look.py log."""
+"""Progress, Lifts: moving through the pages and reading the graphs, with 24 weeks of an invented log.
+
+What the pages say is checked in lifts.py. Here: the number in a row is the number of the page it opens, on every page and
+in every range; each page has one way back, which leads to where you came from; the graph is read by touch, mouse and
+keyboard; the line of a row turns into the line of the page it opens; the map; the search; the advice on Overview."""
 import json, sys, os, subprocess, time, datetime, re
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.abspath(__file__)); SH = os.path.join(ROOT, '..', 'shots'); PORT = 8801
 PLAN = json.load(open(os.path.join(ROOT, '..', 'src', 'plan.json')))
 exec('def seed' + open(os.path.join(ROOT, 'look.py')).read().split('def seed')[1].split('async def main')[0])
+exec('SMALL' + open(os.path.join(ROOT, 'lifts.py')).read().split('\nSMALL')[1].split('\nTD =')[0])
 fails = []
 def ok(c, m):
     print(('  ok   ' if c else '  FAIL ') + m)
     if not c: fails.append(m)
 UI = "JSON.parse(localStorage.getItem('workout-log-v1')).ui"
-ORDER = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'quads', 'hamstrings', 'glutes', 'calves', 'core']
-# a control is too small when it is under 44 px and a tap 21 px from its middle lands on something else
-SMALL = """[].filter.call(document.querySelectorAll('#view button, #view a, #view input, #view select, #bar button'), function (b) {
-  var r = b.getBoundingClientRect(); if (!r.width || b.disabled || b.closest('[hidden]') || b.hidden) return false;
-  b.scrollIntoView({ block: 'center' }); r = b.getBoundingClientRect(); var x = r.left + r.width / 2, y = r.top + r.height / 2;
-  function hit(dx, dy) { var e = document.elementFromPoint(x + dx, y + dy); return !!e && (e === b || b.contains(e)); }
-  return (r.height < 44 && !(hit(0, -21) && hit(0, 21))) || (r.width < 44 && !(hit(-21, 0) && hit(21, 0)));
-}).map(function (b) { var r = b.getBoundingClientRect(); return (b.dataset.act || b.id || b.className || b.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); })"""
+def log(**ui):
+    st = seed(24); st['settings'] = {'setupDone': True, 'blockOff': True}; st['ui'] = dict({'tab': 'progress', 'prog': 'lifts', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}, **ui); return st
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=os.path.join(ROOT, '..', 'dist', 'pwa'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8); errs = []
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=__import__('_env').CHROME, args=['--no-sandbox'])
-        for scheme, w in (('light', 390), ('dark', 390), ('light', 320)):
-            st = seed(); st['settings'] = {'setupDone': True}; st['ui'] = dict(st.get('ui') or {}, tips={'t': 1, 's': 1, 'b': 1}, recapSeen='2099-01-01')
-            total = len({e['ex'] for s in st['sessions'].values() for e in s['entries']})
-            c = b.new_context(viewport={'width': w, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True, service_workers='block', color_scheme=scheme, locale='en-GB')
+        def page(st, w=390, h=844, scheme='light', still=True, touch=True):
+            c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if touch else 1, has_touch=touch, is_mobile=touch, service_workers='block', color_scheme=scheme, locale='en-GB', reduced_motion='reduce' if still else 'no-preference')
             c.add_init_script("if(!localStorage.getItem('workout-log-v1')) localStorage.setItem('workout-log-v1', %s)" % json.dumps(json.dumps(st)))
             c.add_init_script("localStorage.setItem('hilo-backup-v1', JSON.stringify({ at: Date.now(), n: 9999, later: 0 }))")
-            pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.goto('http://127.0.0.1:%d/index.html#progress' % PORT); pg.wait_for_timeout(700)
-            tag = '%s-%d' % (scheme, w); wide = lambda: pg.evaluate("document.documentElement.scrollWidth") <= w
-            js = lambda sel: (pg.evaluate("document.querySelector('%s').click()" % sel.replace("'", "\\'")), pg.wait_for_timeout(400))
-            small = lambda: sorted(x for x in set(pg.evaluate(SMALL)) if not x.startswith('pb-week '))
-            T = lambda sel: re.sub(r'\s+', ' ', pg.locator(sel).first.inner_text()).strip()
-            A = lambda sel: [re.sub(r'\s+', ' ', t).strip() for t in pg.locator(sel).all_inner_texts()]
-            bar = lambda: not pg.evaluate("document.getElementById('bar').hidden")
-            deep = lambda: pg.evaluate("document.body.classList.contains('lv-deep')")
-            name = lambda: T('.lv-head h2').lower()
-            print('--- ' + tag)
+            pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto('http://127.0.0.1:%d/index.html' % PORT); pg.wait_for_timeout(700); return c, pg
+        def tools(pg, w):
+            js = lambda sel, wait=60: (pg.evaluate("(function (s) { var e = document.querySelector(s); if (!e) throw new Error('no ' + s); e.click(); })(%s)" % json.dumps(sel)), pg.wait_for_timeout(wait))
+            T = lambda sel: pg.evaluate("(function (s) { var e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; })(%s)" % json.dumps(sel))
+            A = lambda sel: pg.evaluate("[].map.call(document.querySelectorAll(%s), function (e) { return e.innerText.replace(/\\s+/g, ' ').trim(); })" % json.dumps(sel))
+            name = lambda: (T('.lv-head h2') or '').lower()
+            fine = lambda: (ok(not pg.evaluate(SMALL), 'every control takes a tap over 44 px: %s' % sorted(set(pg.evaluate(SMALL)))[:6]), ok(pg.evaluate("document.documentElement.scrollWidth") <= w, 'nothing sticks out sideways'))
+            return js, T, A, name, fine
+        Y = lambda pg: pg.evaluate("Math.round(window.scrollY)")
 
-            # ---- Lifts home
-            ok(pg.locator('#bar .mbtn').count() == 0, 'on Overview the header has no period')
-            js('[data-act="prog"][data-v="lifts"]')
-            ok(pg.locator('.lsum').count() == 1 and bar() and not deep() and pg.locator('[data-act="prog"]').count() == 4 and pg.locator('#bar .mbtn').count() == 1, 'Lifts opens on its summary, with the app header, the section switch and the period in the header')
-            hx = pg.evaluate("(function () { var m = document.querySelector('#bar .mbtn').getBoundingClientRect(), t = document.getElementById('bar-title').getBoundingClientRect(), s = document.querySelector('#bar [data-act=\"settings\"]').getBoundingClientRect(); return [t.right <= m.left, m.right <= s.left + 1, Math.abs((m.top + m.bottom) / 2 - (s.top + s.bottom) / 2) <= 3]; })()")
-            ok(all(hx), 'the period sits between the title and the settings button, on their line: %s' % hx)
-            groups = [g.lower() for g in A('.mrow .mr-a > b')]; ok(len(groups) >= 6 and groups == [g for g in ORDER if g in groups], 'the muscle groups are in the library\'s order: %s' % groups)
-            head = T('.lsum h2'); leg = A('.lsum-leg span'); n = int(re.search(r'of (\d+) lifts', head).group(1))
-            ok(sum(int(x.split()[0]) for x in leg) == n and T('[data-act="lift-all"]') == 'All %d lifts' % total and n <= total, 'the split adds up to the lifts in the headline (%s: %s), and the button counts every lift ever logged (%d)' % (head, leg, total))
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways')
-            pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(1300); pg.screenshot(path=os.path.join(SH, 'LN-%s-home.png' % tag))
+        # ---- every row against the page it opens, in every range
+        print('--- numbers'); c, pg = page(log()); js, T, A, name, fine = tools(pg, 390)
+        ok(A('.lf-pills button') == ['4 weeks', '3 months', 'All'] and T('.lf-pills [aria-pressed="true"]') == '3 months', 'five and a half months offer 4 weeks, 3 months and All, and open on 3 months')
+        for rg in ('4w', '3m', 'all'):
+            js('.lf-pills [data-v="%s"]' % rg); say = T('#lf-when'); bad = []; n = 0
+            for g, v in pg.evaluate("[].map.call(document.querySelectorAll('.lf-row.m'), function (r) { return [r.dataset.v, r.querySelector('.lf-v').textContent]; })"):
+                js('.lf-row.m[data-v="%s"]' % g, 0); n += 1
+                if T('#lf-num') != v or not T('#lf-when').startswith('since') or T('.lf-pills [aria-pressed="true"]') != {'4w': '4 weeks', '3m': '3 months', 'all': 'All'}[rg]: bad.append([g, v, T('#lf-num')])
+                for ex, x in pg.evaluate("[].map.call(document.querySelectorAll('.lf-row.x'), function (r) { return [r.dataset.ex, r.querySelector('.lf-v').textContent]; })"):
+                    js('.lf-row.x[data-ex="%s"]' % ex, 0); n += 1
+                    if T('#lf-num') != x or T('.lv-back').lower() != g.lower(): bad.append([g, ex, x, T('#lf-num'), T('.lv-back')])
+                    js('[data-act="lift-up"]', 0)
+                js('[data-act="lift-up"]', 0)
+            js('[data-act="lift-all"]', 0); every = pg.evaluate("[].map.call(document.querySelectorAll('#lf-list .lf-row.x'), function (r) { return [r.dataset.ex, r.querySelector('.lf-v').textContent]; })")
+            for ex, x in every:
+                js('#lf-list .lf-row[data-ex="%s"]' % ex, 0); n += 1
+                if T('#lf-num') != x or T('.lv-back') != 'All lifts': bad.append(['all', ex, x, T('#lf-num'), T('.lv-back')])
+                js('[data-act="lift-up"]', 0)
+            js('[data-act="lift-up"]', 0); ok(n > 50 and not bad and T('#lf-when') == say, '%s, %s: all %d rows of Lifts, the muscles and All lifts have the number of the page they open, and each way back says where it leads: %s' % (rg, say, n, bad[:3]))
 
-            # ---- a muscle group, then its lifts with the arrows
-            js('.mrow[data-v="Chest"]')
-            ok(name() == 'chest' and deep() and not bar() and pg.evaluate("window.scrollY") == 0 and T('.lv-back') == 'Lifts', 'a muscle group opens at its top, without the app header, with one way back')
-            lifts = A('.xrow .txt > b'); ok(len(lifts) == 4 and re.fullmatch(r'4 lifts · [\d.]+ hard sets a week', T('.lv-top > .cap')), 'Chest has its four lifts: %s' % lifts)
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways')
-            pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(1300); pg.screenshot(path=os.path.join(SH, 'LN-%s-muscle.png' % tag))
-            pg.evaluate("window.scrollTo(0, 400)"); js('.xrow')
-            ok(name() == lifts[0].lower() and T('.lift-nav small') == '1 of 4' and T('.lv-back') == 'Chest' and pg.evaluate("window.scrollY") == 0, 'the first lift opens at its top; the arrows say 1 of 4 and the way back says Chest')
-            js('.lift-nav [data-step="1"]'); ok(name() == lifts[1].lower() and T('.lift-nav small') == '2 of 4', 'the right arrow goes to the next lift of the group: %s' % name())
-            ok(pg.evaluate("document.activeElement && document.activeElement.dataset.step") == '1', 'and the arrow keeps the focus, so it can be pressed again')
-            js('.lift-nav [data-step="-1"]'); js('.lift-nav [data-step="-1"]'); ok(name() == lifts[3].lower() and T('.lift-nav small') == '4 of 4', 'the left arrow goes round to the last one: %s' % name())
-            js('.lift-nav [data-step="1"]'); ok(name() == lifts[0].lower(), 'and the right arrow round to the first')
-            # a swipe on the graph does the same
-            pg.locator('.chart[data-chart="exc"]').scroll_into_view_if_needed(); pg.wait_for_timeout(200); box = pg.locator('.chart[data-chart="exc"]').bounding_box()
-            def swipe(x1, x2, dy=0):
-                y = box['y'] + box['height'] / 2; pg.mouse.move(x1, y); pg.mouse.down(); pg.mouse.move((x1 + x2) / 2, y + dy / 2, steps=4); pg.mouse.move(x2, y + dy, steps=4); pg.mouse.up(); pg.wait_for_timeout(450)
-            swipe(box['x'] + box['width'] - 30, box['x'] + 40); ok(name() == lifts[1].lower(), 'a swipe to the left on the graph goes to the next lift: %s' % name())
-            swipe(box['x'] + 40, box['x'] + box['width'] - 30); ok(name() == lifts[0].lower(), 'a swipe to the right goes back')
-            swipe(box['x'] + 100, box['x'] + 120); ok(name() == lifts[0].lower(), 'a tap or a short drag does not switch')
-            swipe(box['x'] + 200, box['x'] + 130, 160); ok(name() == lifts[0].lower(), 'a mostly vertical drag does not switch')
-            sm = small(); ok(not sm, 'every control takes a tap over 44 px: %s' % sm[:6]); ok(wide(), 'nothing sticks out sideways')
-            pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(1300); pg.screenshot(path=os.path.join(SH, 'LN-%s-one.png' % tag))
-            # the place is kept
-            pg.reload(); pg.wait_for_timeout(700); ok(name() == lifts[0].lower() and deep() and not bar(), 'the place is remembered after a reload')
-            js('[data-tab="exercises"]'); ok(not deep() and bar(), 'another tab has the app header again')
-            js('[data-tab="progress"]'); ok(name() == lifts[0].lower() and deep(), 'coming back to Progress returns to the lift')
-            js('[data-act="lift-up"]'); ok(name() == 'chest' and pg.evaluate("window.scrollY") == 0, 'back goes to Chest')
-            # the period can be changed on a deeper page too
-            js('.lv-bar [data-act="lift-menu"]'); js('.mlist [data-v="12"]'); ok(T('.lv-bar .mbtn') == '12 weeks' and A('.sec-h span')[-1] == 'change over 12 weeks' and pg.locator('[data-chart="gix"] text.shade-t').count() <= 1, 'the period is on the muscle page as well: 12 weeks')
-            js('[data-act="lift-up"]'); ok(pg.locator('.lsum').count() == 1 and bar() and not deep() and T('#bar .mbtn') == '12 weeks' and T('.lsum .cap').startswith('Last 12 weeks'), 'back goes to Lifts home, which shows the same period')
-            js('#bar [data-act="lift-menu"]'); js('.mlist [data-v="4"]')
+        # ---- one place after another
+        js('.lf-pills [data-v="3m"]'); rows = A('.lf-row.m .lf-n'); print('--- places')
+        ok(not pg.evaluate("document.getElementById('bar').hidden") and pg.locator('[data-act="prog"]').count() == 4 and pg.locator('.lf-row.m').count() >= 9, 'Lifts home has the app header, the section switch and %d muscles' % len(rows)); fine()
+        pg.evaluate("window.scrollTo(0, 420)"); pg.wait_for_timeout(150); y0 = Y(pg); js('.lf-row.m[data-k="3"]'); ok(name() == rows[3].lower() and Y(pg) == 0 and T('.lift-nav small') == '4 of %d' % len(rows), 'the fourth muscle opens at its top as 4 of %d' % len(rows)); fine()
+        seen = [name()]
+        for _ in rows[1:]: js('.lift-nav [data-step="1"]'); seen.append(name())
+        ok(seen == [r.lower() for r in rows[3:] + rows[:3]] and pg.evaluate("document.activeElement.dataset.step") == '1', 'the right arrow goes through the muscles in the order of the list and round; it keeps the focus'); js('.lift-nav [data-step="-1"]'); ok(name() == rows[1].lower(), 'the left arrow goes the other way')
+        js('.lift-nav [data-step="1"]'); js('.lift-nav [data-step="1"]'); lifts = A('.lf-row.x .lf-n'); js('.lf-row.x'); ok(name() == lifts[0].lower() and T('.lift-nav small') == '1 of %d' % len(lifts), 'its first lift is 1 of %d' % len(lifts)); fine()
+        js('.lift-nav [data-step="-1"]'); ok(name() == lifts[-1].lower(), 'the left arrow goes round to the last lift: %s' % name())
+        pg.reload(); pg.wait_for_timeout(600); ok(name() == lifts[-1].lower() and pg.evaluate("document.body.classList.contains('lv-deep')"), 'the place is remembered after a reload')
+        js('[data-tab="exercises"]'); ok(not pg.evaluate("document.body.classList.contains('lv-deep')"), 'another tab has the app header again'); js('[data-tab="progress"]'); ok(name() == lifts[-1].lower(), 'coming back to Progress returns to the lift')
+        js('[data-act="lift-up"]'); ok(name() == rows[3].lower(), 'back goes to its muscle, %s' % rows[3]); js('[data-act="lift-up"]'); ok(pg.locator('.lf-row.m').count() == len(rows), 'and back again to Lifts')
+        pg.evaluate("window.scrollTo(0, 420)"); pg.wait_for_timeout(150); y0 = Y(pg); js('.lf-row.m[data-k="3"]'); js('[data-act="lift-up"]', 200); ok(abs(Y(pg) - y0) <= 2, 'back returns to the place on the page the row was tapped at (%d, %d)' % (Y(pg), y0))
+        pg.evaluate("document.querySelector('.lf-todo').scrollLeft = 9999"); pg.wait_for_timeout(150); x0 = pg.evaluate("document.querySelector('.lf-todo').scrollLeft"); pg.locator('.lf-do').last.tap(); pg.wait_for_timeout(150); ex = name(); js('[data-act="lift-up"]', 200); x1 = pg.evaluate("document.querySelector('.lf-todo').scrollLeft")
+        ok(ex and T('.lv-back') is None and x0 > 100 and abs(x1 - x0) <= 2, 'the last card of Do next (%s) leads back to Lifts, with the row where it was (%d, %d px)' % (ex, x0, x1))
+        js('[data-act="lift-all"]'); js('.lf-row.x'); js('[data-tab="progress"]'); ok(pg.locator('.lf-row.m').count() == len(rows), 'a tap on Progress from inside Lifts returns to its first page')
+        js('[data-act="lift-pb"]'); ok(pg.locator('.pbweeks').count() == 1 and T('.lv-back') == 'Lifts', 'Personal bests has its own page'); js('[data-act="lift-up"]')
+        js('[data-act="lift-say"]'); ok(name() == 'what your log says' and pg.locator('.lf-card.les').count() >= 2, 'What your log says has its own page with %d patterns' % pg.locator('.lf-card.les').count()); fine(); js('[data-act="lift-up"]')
 
-            # ---- every lift, and the search
-            js('[data-act="lift-all"]'); ok(name() == 'all lifts' and deep() and pg.locator('.lv-r [data-act="pick-lift"]').count() == 1, 'All lifts has a search beside the period')
-            while pg.locator('[data-act="board-more"][aria-expanded="false"]').count(): js('[data-act="board-more"][aria-expanded="false"]')
-            ok(pg.locator('.brow').count() == total and pg.locator('[data-act="board-more"]').count() >= 1 and set(A('[data-act="board-more"]')) == {'Show fewer'}, 'with its long groups opened it lists all %d lifts' % total)
-            js('[data-act="board-more"]'); ok(pg.locator('.brow').count() < total, 'a long group closes to its first four again')
-            js('.lv-r [data-act="pick-lift"]'); ok(pg.locator('#sheet [data-act="pick"]').count() >= total and pg.locator('#sheet #pick-q').count() == 1, 'the search opens the list of logged exercises')
-            last = pg.locator('#sheet [data-act="pick"]').last; ln = last.locator('b').inner_text().lower(); last.click(); pg.wait_for_timeout(500)
-            ok(name() == ln and T('.lv-back') == 'All lifts', 'choosing one opens it, and its way back says All lifts: %s' % ln)
-            js('[data-act="lift-up"]'); ok(name() == 'all lifts', 'which is where back goes')
-            js('[data-tab="progress"]'); ok(pg.locator('.lsum').count() == 1 and pg.evaluate(UI + ".liftAt") in (None, ''), 'tapping the Progress tab again returns to Lifts home')
+        # ---- the search on All lifts
+        js('[data-act="lift-all"]'); total = pg.locator('#lf-list .lf-row').count(); pg.locator('#lift-q').tap(); pg.keyboard.type('curl', delay=15); pg.wait_for_timeout(100)
+        found = A('#lf-list .lf-n'); ok(0 < len(found) < total and all('curl' in f.lower() for f in found) and pg.evaluate("document.activeElement.id") == 'lift-q', 'typing keeps the keyboard and leaves the curls: %s' % found)
+        js('#lf-list .lf-row'); ok(name() == found[0].lower() and T('.lv-back') == 'All lifts', 'one of them opens'); js('[data-act="lift-up"]'); ok(A('#lf-list .lf-n') == found and pg.input_value('#lift-q') == 'curl', 'and the way back leads to the same search'); fine()
+        js('[data-act="lift-up"]'); js('[data-act="lift-all"]'); ok(pg.input_value('#lift-q') == '' and pg.locator('#lf-list .lf-row').count() == total, 'opened anew it lists all %d lifts' % total); js('[data-act="lift-up"]')
 
-            # ---- from Overview
-            js('[data-act="prog"][data-v="overview"]'); att = [t[:-len(' is stuck')].lower() for t in A('.att-row b') if t.endswith(' is stuck')]
-            if att:
-                over = A('.att-row small')[0] if pg.locator('.att-row small').count() else A('.att-row')[0].split(' is stuck ')[-1]
-                pg.locator('.att-row').first.tap(); pg.wait_for_timeout(300); js('.att-more [data-act="lift"]')
-                grp = T('.lv-back'); ok(name() == att[0] and pg.evaluate(UI + ".prog") == 'lifts' and grp.lower() in ORDER, 'See its chart on Overview opens the lift on Lifts; its way back is its muscle group: %s' % grp)
-                ok(T('.xh-st .stc') in ('Stuck', 'Slipping') and re.search(r'Try \+?[\d.]+ kg × \d+ for 2 weeks', T('.nextp p')) and re.search(r'Try \+?[\d.]+ kg × \d+ for 2 weeks', T('.nextp p')).group(0) == over, 'where it reads %s and gives the advice Overview gave (%s): %s' % (T('.xh-st .stc'), over, T('.nextp p')))
-                js('[data-act="lift-up"]'); ok(name() == grp.lower(), 'back goes to that group'); js('[data-act="lift-up"]')
-            else: ok(scheme == 'never', 'the look.py log has a stuck lift on Overview')
-            c.close()
-        ok(not errs, 'no script errors: %s' % errs[:2])
-        b.close()
+        # ---- the map
+        print('--- map'); bars = pg.evaluate("[].map.call(document.querySelectorAll('.lf-row.m'), function (r) { return [r.dataset.v, r.querySelector('.lf-v').textContent]; })"); js('.lf-sw [data-v="map"]')
+        ok(pg.evaluate(UI + ".liftMus") == 'map' and pg.locator('.lf-row.m').count() == 0 and T('.lf-sw [aria-pressed="true"]') == 'Map' and pg.evaluate("document.activeElement.dataset.v") == 'map', 'the switch beside the heading shows the muscles as a map, and keeps the focus')
+        M = pg.evaluate("""(function () { var box = document.querySelector('.lf-map'), R = box.getBoundingClientRect(), dots = [].map.call(box.querySelectorAll('button'), function (b) { return { g: b.dataset.v, x: +b.dataset.x, y: +b.dataset.y, t: b.getAttribute('aria-label') }; });
+          var names = [].map.call(box.querySelectorAll('.lf-name'), function (t) { var r = t.getBoundingClientRect(); return { t: t.textContent, l: r.left - R.left, r: r.right - R.left, t0: r.top - R.top + 3, b: r.bottom - R.top - 3 }; }); return { dots: dots, names: names, w: R.width, zero: +box.querySelector('.lf-zero').getAttribute('y1'), ten: +box.querySelector('.lf-ten').getAttribute('x1') }; })()""")
+        D = {d['g']: d for d in M['dots']}; ok(sorted(D) == sorted(g for g, v in bars) and all(D[g]['t'].startswith('%s, %s, ' % (g, v)) for g, v in bars), 'every muscle is a dot with the same change as its bar, and its sets')
+        val = lambda t: float(t.replace('−', '-').replace('+', '').replace('%', '')); o = sorted(bars, key=lambda q: -val(q[1])); ok(all(D[a[0]]['y'] <= D[z[0]]['y'] + 0.1 for a, z in zip(o, o[1:])) and all((D[g]['y'] <= M['zero'] + 0.1) == (val(v) >= 0) for g, v in bars), 'higher is stronger, with the line at 0%')
+        sets = {g: float(re.search(r'([\d.]+) sets', D[g]['t']).group(1)) for g in D}; o = sorted(D, key=lambda g: sets[g]); ok(all(D[a]['x'] <= D[z]['x'] + 0.1 or sets[a] == sets[z] for a, z in zip(o, o[1:])) and all((D[g]['x'] >= M['ten'] - 9) == (sets[g] >= 9.5) for g in D), 'further right is more sets, with the line at ten a week: %s' % sets)
+        hits = [(a['t'], z['t']) for i, a in enumerate(M['names']) for z in M['names'][i + 1:] if a['l'] < z['r'] and a['r'] > z['l'] and a['t0'] < z['b'] and a['b'] > z['t0']]; on = [(a['t'], g) for a in M['names'] for g, d in D.items() if a['l'] < d['x'] + 6 and a['r'] > d['x'] - 6 and a['t0'] < d['y'] + 6 and a['b'] > d['y'] - 6]
+        ok(not hits and not on and all(a['l'] >= -1 and a['r'] <= M['w'] + 21 for a in M['names']), 'no name lies on another one or on a dot: %s %s' % (hits, on)); fine()
+        near = min(((abs(a['x'] - z['x']) ** 2 + abs(a['y'] - z['y']) ** 2) ** 0.5, a['g'], z['g']) for a in M['dots'] for z in M['dots'] if a['g'] < z['g']); wrong = []
+        for g in D:
+            pg.locator('.lf-map').scroll_into_view_if_needed(); q = pg.locator('.lf-map').bounding_box(); pg.touchscreen.tap(q['x'] + D[g]['x'] + 1.5, q['y'] + D[g]['y'] + 1.5); pg.wait_for_timeout(60)
+            if name() != g.lower(): wrong.append([g, name()])
+            if name(): js('[data-act="lift-up"]')
+        ok(not wrong, 'a finger on a dot opens that muscle, also where two are %.0f px apart (%s, %s): %s' % (near[0], near[1], near[2], wrong))
+        pg.locator('.lf-map button').first.focus(); pg.keyboard.press('Enter'); pg.wait_for_timeout(100); ok(name() == M['dots'][0]['g'].lower(), 'the keyboard opens a dot as well'); js('[data-act="lift-up"]'); ok(pg.locator('.lf-map').count() == 1, 'and back leads to the map'); pg.reload(); pg.wait_for_timeout(500); ok(pg.locator('.lf-map').count() == 1, 'which is kept')
+        js('.lf-sw [data-v=""]'); ok(pg.locator('.lf-row.m').count() == len(rows), 'Bars brings the bars back'); c.close()
+
+        # ---- reading the graph with a finger
+        print('--- reading'); c, pg = page(log(liftRange='all'), still=False); js, T, A, name, fine = tools(pg, 390); cdp = c.new_cdp_session(pg)
+        def touch(kind, x=None, y=None): cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [] if x is None else [{'x': x, 'y': y, 'id': 1}]})
+        whole = [T('#lf-num'), T('#lf-when'), A('.lf-row.m .lf-v')[:3]]; q = pg.locator('#lf-g').bounding_box(); y = q['y'] + 100
+        touch('touchStart', q['x'] + 130, y); pg.wait_for_timeout(180); held = [T('#lf-num'), T('#lf-when'), A('.lf-row.m .lf-v')[:3]]; ok(held[0] != whole[0] and held[1].startswith('by ') and held[2] != whole[2], 'a finger that rests on the line reads that day, and the bars below follow: %s %s' % (held[0], held[1])); got = []
+        for x in range(140, 340, 20): touch('touchMove', q['x'] + x, y); pg.wait_for_timeout(25); got.append(T('#lf-when'))
+        ok(len(set(got)) >= 9 and [datetime.datetime.strptime(re.sub(r' \d\d$', '', g[3:]) + ' 2024', '%d %b %Y').month for g in got][0] != 0, 'moving it reads one day after the other: %s to %s' % (got[0], got[-1]))
+        touch('touchEnd'); pg.wait_for_timeout(300); stay = T('#lf-when'); pg.wait_for_timeout(1700); ok(stay == got[-1] and [T('#lf-num'), T('#lf-when'), A('.lf-row.m .lf-v')[:3]] == whole, 'the reading stays for a moment after it lifts, then the whole range is back')
+        touch('touchStart', q['x'] + 200, y + 60); seen = set()
+        for d in range(0, 220, 12): touch('touchMove', q['x'] + 200, y + 60 - d); pg.wait_for_timeout(10); seen.add(T('#lf-when'))
+        touch('touchEnd'); pg.wait_for_timeout(500); ok(Y(pg) > 80 and seen == {whole[1]}, 'a finger that moves up scrolls the page (%d px) and reads nothing' % Y(pg)); pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
+
+        # ---- the line of a row becomes the line of the page
+        FR = """(function (sel) { window.F = []; var end = performance.now() + 900; (function f() { var p = document.querySelector('.lf-line'), n = document.getElementById('lf-num'), h = document.querySelector('.lv-head h2'); F.push([h ? h.textContent : '', n ? n.textContent : '', p ? p.getAttribute('d') : '']); if (performance.now() < end) requestAnimationFrame(f); })(); document.querySelector(sel).click(); })(%s)"""
+        def path(sel): pg.evaluate(FR % json.dumps(sel)); pg.wait_for_timeout(1000); F = pg.evaluate("F"); return [f for i, f in enumerate(F) if i and f != F[i - 1]]
+        v = A('.lf-row.m .lf-v')[2]; F = [f for f in path('.lf-row.m[data-k="2"]') if f[0]]; ds = [f[2] for f in F]; ok(len(set(ds)) > 4 and F[0][1] == v and F[-1][1] == v and len({f[1] for f in F}) == 1, 'the page of a muscle opens with the number of its row, while its line moves into place (%d steps)' % len(set(ds)))
+        v = A('.lf-row.x .lf-v')[0]; old = T('#lf-num'); F = [f for f in path('.lf-row.x') if f[1] == v]; ok(len({f[2] for f in F}) > 4, 'the same for a lift'); F = path('.lift-nav [data-step="1"]'); ok(len({f[2] for f in F}) > 4, 'and from one lift to the next')
+        F = path('.lf-pills [data-v="4w"]'); ok(len({f[2] for f in F}) > 4 and pg.evaluate(UI + ".liftRange") == '4w' and pg.evaluate("document.activeElement.dataset.v") == '4w', 'another range moves the line as well, and keeps the focus'); js('.lf-pills [data-v="all"]', 600)
+
+        # ---- on a lift the graph reads its sessions
+        X = lambda sel: pg.evaluate("document.querySelector(%s).textContent" % json.dumps(sel)); one = [name(), T('#lf-num'), T('#lf-say'), T('#lf-vh')]; q = pg.locator('#lf-g').bounding_box(); touch('touchStart', q['x'] + 60, q['y'] + 90); pg.wait_for_timeout(160); rd = [T('#lf-when'), T('#lf-say'), T('#lf-vh')]
+        ok(re.fullmatch(r'on \d+ \w+( \d\d)?', rd[0]) and re.search(r'\d+ kg|reps', rd[1]) and rd[2].endswith(' ' + rd[0]) and rd[2] != one[3], 'a finger on the graph of a lift reads the nearest session, with its sets and its volume: %s | %s | %s' % tuple(rd)); touch('touchEnd'); pg.wait_for_timeout(1900); ok(T('#lf-vh') == one[3], 'then the last session is back: %s' % one[3])
+        pg.locator('#lf-vg').scroll_into_view_if_needed(); pg.wait_for_timeout(200); q = pg.locator('#lf-vg').bounding_box(); touch('touchStart', q['x'] + 60, q['y'] + 60); pg.wait_for_timeout(160); ok(T('#lf-when') == rd[0], 'the graph of the volume reads the same session: %s' % T('#lf-when')); touch('touchEnd'); pg.wait_for_timeout(1900); pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
+
+        # ---- a swipe over the title steps to the next lift
+        def swipe(x0, x1, dy=0):
+            q = pg.locator('.lf-top[data-swipe]').bounding_box(); y = q['y'] + 40; touch('touchStart', x0, y)
+            for i in range(1, 9): touch('touchMove', x0 + (x1 - x0) * i / 8, y + dy * i / 8); pg.wait_for_timeout(8)
+            touch('touchEnd'); pg.wait_for_timeout(600)
+        n0 = name(); swipe(300, 120); n1 = name(); ok(n1 != n0, 'a swipe to the left over the title goes to the next lift: %s, %s' % (n0, n1)); swipe(120, 300); ok(name() == n0, 'a swipe to the right goes back'); swipe(200, 225); ok(name() == n0, 'a short move does not switch'); fine(); c.close()
+
+        # ---- a mouse reads as it passes, the keyboard steps, and reduced motion moves nothing
+        c, pg = page(log(liftRange='all'), 640, 900, touch=False); js, T, A, name, fine = tools(pg, 640); q = pg.locator('#lf-g').bounding_box(); whole = [T('#lf-num'), T('#lf-when')]
+        pg.mouse.move(q['x'] + 300, q['y'] + 80); pg.wait_for_timeout(80); a = T('#lf-when'); pg.mouse.move(q['x'] + 420, q['y'] + 80); pg.wait_for_timeout(80); z = T('#lf-when'); pg.mouse.move(q['x'] + 420, q['y'] - 60); pg.wait_for_timeout(80); ok(a != z and a.startswith('by ') and [T('#lf-num'), T('#lf-when')] == whole, 'a mouse reads as it passes (%s, %s) and leaves nothing behind' % (a, z))
+        pg.focus('#lf-g'); [pg.keyboard.press('ArrowLeft') for _ in range(6)]; k = T('#lf-when'); ok(k.startswith('by ') and T('#lf-num') in pg.get_attribute('#lf-g', 'aria-valuetext') and int(pg.get_attribute('#lf-g', 'aria-valuenow')) == 54, 'the arrow keys step along the line, and a screen reader hears the number: %s' % pg.get_attribute('#lf-g', 'aria-valuetext'))
+        pg.keyboard.press('Home'); ok(T('#lf-num') == '0%', 'Home goes to the first day'); pg.keyboard.press('Escape'); ok([T('#lf-num'), T('#lf-when')] == whole, 'Escape ends the reading')
+        pg.evaluate(FR % json.dumps('.lf-row.m')); pg.wait_for_timeout(1000); ds = {f[2] for f in pg.evaluate("F") if f[0]}; ok(len(ds) == 1, 'with reduced motion the next page is simply there'); fine(); c.close()
+
+        # ---- the advice on Overview is the advice of the lift
+        print('--- Overview'); c, pg = page(log(prog='overview')); js, T, A, name, fine = tools(pg, 390); att = [t for t in A('.att-row') if ' is stuck ' in t]
+        ok(att, 'the log has a stuck lift on Overview: %s' % att[:1])
+        if att:
+            lift, tip = att[0].split(' is stuck '); pg.evaluate("[].filter.call(document.querySelectorAll('.att-row'), function (r) { return / is stuck/.test(r.innerText); })[0].click()"); pg.wait_for_timeout(200); js('.att-more [data-act="lift"]'); card = ' '.join([T('.lf-nx .lf-h h3'), T('.lf-nx .lf-card')]); num = re.findall(r'[\d.]+', tip)
+            ok(name() == lift.lower() and pg.evaluate(UI + ".prog") == 'lifts', 'See its chart opens the lift on Lifts: %s' % lift)
+            ok(('More sets' in tip) == card.startswith('More sets first') and all(n in card for n in num if n != '2'), 'which says the same: "%s", "%s"' % (tip, card)); js('[data-act="lift-up"]'); ok(pg.locator('.lf-row.x').count() >= 1, 'its way back is its muscle')
+        c.close()
+        for scheme, w in (('dark', 390), ('light', 320)):
+            print('--- %s-%d' % (scheme, w)); c, pg = page(log(), w, 844, scheme); js, T, A, name, fine = tools(pg, w); shot = lambda n: (pg.evaluate("window.scrollTo(0, 0)"), pg.wait_for_timeout(120), pg.screenshot(path=os.path.join(SH, 'LN-%s-%d-%s.png' % (scheme, w, n)), full_page=True))
+            fine(); shot('home'); js('.lf-sw [data-v="map"]'); fine(); shot('map'); js('.lf-sw [data-v=""]'); js('.lf-row.m'); fine(); shot('muscle'); js('.lf-row.x'); fine(); shot('lift'); js('[data-act="lift-up"]'); js('[data-act="lift-up"]'); js('[data-act="lift-all"]'); fine(); shot('all'); js('[data-act="lift-up"]'); js('[data-act="lift-say"]'); fine(); shot('says'); c.close()
+        ok(not errs, 'no script errors: %s' % errs[:2]); b.close()
 finally:
     srv.terminate()
 print('\n%d checks failed' % len(fails) if fails else '\nall lift navigation checks pass'); sys.exit(1 if fails else 0)
