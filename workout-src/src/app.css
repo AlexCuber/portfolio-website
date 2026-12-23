@@ -1460,9 +1460,9 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 
 /* ---------- the Rest / Go pill on a running workout's bar (7 Dec 2026) ---------- */
 .wbar-state { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 40px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); font-family: var(--font-display); font-weight: 700; font-size: var(--t-lead); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 0.25s, color 0.25s; }
-.wbar-state.rest { background: var(--accent-soft); color: var(--accent-ink); }
+.wbar-state.resting { background: var(--accent-soft); color: var(--accent-ink); }
 .wbar-state[hidden], .wbar-fin[hidden] { display: none; }
-:root[data-palette="rainbow"] .wbar-state:not(.rest) { background-image: var(--rb-grad); color: var(--rb-btn-ink); }
+:root[data-palette="rainbow"] .wbar-state:not(.resting):not(.wpause) { background-image: var(--rb-grad); color: var(--rb-btn-ink); }
 @media (prefers-reduced-motion: reduce) { .wbar-state { transition: none; } }
 
 /* ---------- "Weight is per side" (8 Dec 2026): the switch in the create form and under an exercise in the session editor ---------- */
@@ -1489,3 +1489,37 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 .prep-hold { min-width: 62px; justify-content: center; font-variant-numeric: tabular-nums; }
 .prep-hold-row.done .prep-hold { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
 .prep-ramp { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--t-label); color: var(--ink-2); }
+
+/* ---- things that must not move (22 Dec 2026) ----
+   Digits of a running clock: one cell per digit, each as wide as a 0 of the same typeface. */
+#wbar-clock-t i, #rest-t i, #wmini-t i { display: inline-block; width: 1ch; text-align: center; font-style: normal; }
+/* The workout clock keeps one width whatever it shows, so the name before it and the pill after it stay put.
+   From one hour it steps down a size, and h:mm:ss fits the same space. */
+.wbar-clock { width: 114px; min-width: 0; }
+.wbar-clock.hr span { font-size: var(--t-num); }
+@media (max-width: 350px) { .wbar-clock { width: 88px; } .wbar-clock.hr span { font-size: var(--t-title); } }
+/* A sheet scrolled to its end does not pass the movement on to the page under it. */
+.sheet { overscroll-behavior: contain; }
+/* In a workout the countdown bar floats over the page and takes no room in it, so the page is not 60 px longer
+   while it shows and nothing shifts when it comes or goes (the room under the last button is always there). */
+body.in-workout .rest { position: fixed; left: max(16px, calc(50% - 304px)); right: max(16px, calc(50% - 304px)); margin: 0; }
+
+/* ---- 23 Dec 2026, second round: a third state for the pill, the pinned note, swapped-out moves, sharing ---- */
+/* Paused is the quiet one of the pill's three states. "wpause" is a state of the pill only: no component has that name. */
+.wbar-state.wpause { background: var(--surface-2); color: var(--muted); }
+/* a note that stays with an exercise: one line under the target, tapped to change it */
+.pin-note { appearance: none; position: relative; border: 0; background: none; padding: 0; margin: 0; align-self: flex-start; max-width: 100%; display: flex; align-items: flex-start; gap: 6px; text-align: left; font: inherit; font-size: var(--t-label); font-weight: 600; line-height: 1.35; color: var(--ink-2); }
+.pin-note::before { content: ''; position: absolute; inset: -10px 0; }
+.pin-note svg { width: 15px; height: 15px; flex: none; margin-top: 1px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pin-note span { min-width: 0; overflow-wrap: anywhere; }
+#pin-in { width: 100%; border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--surface); padding: 12px 14px; font-size: var(--t-lead); }
+/* a drill or stretch that was swapped out, in the Mobility list */
+.prep-row.skipped .thumb, .prep-row.skipped b { opacity: 0.45; }
+/* share: a button that is only the share mark, and the mark inside the wide button */
+.btn[data-act="share"] svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.sm.ico { width: 38px; padding-left: 0; padding-right: 0; flex: none; }
+/* room for the share mark beside the two buttons down to a 360 px screen */
+.hcard .row { gap: 6px; }
+.hcard .row .btn.sm:not(.ico) { padding-left: 14px; padding-right: 14px; }
+.head-r { display: flex; align-items: center; gap: 2px; flex: none; }
+.share-img { display: block; width: 100%; height: auto; border-radius: var(--r-l); }

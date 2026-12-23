@@ -2,6 +2,8 @@
   /* ================= small pieces ================= */
   var view = document.getElementById('view');
   var IC = {
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5l4-4 4 4"/><path d="M6 11.5V19h12v-7.5"/></svg>',
     ring: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2.6-1.5L14 2.6h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3 1 2-3.4z"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
@@ -68,13 +70,13 @@
     progSeen = { key: key, done: p.done, prs: prs };
   }
   /* The pill at the right of a running workout's bar says Rest while the rest countdown runs and Go otherwise (7 Dec 2026,
-     his request; Finish was there before and is now only the button at the end of the workout). It has one width and two
-     colours, and is drawn again with the countdown, four times a second. */
+     his request; Finish was there before and is now only the button at the end of the workout). Since 23 Dec it says Paused
+     while the clock is stopped. It has one width and three colours, and is drawn again with the countdown, four times a second. */
   function drawState() {
     var el = document.getElementById('wbar-state'), d = state.draft; if (!el || el.hidden || !d) return;
-    var r = !d.timer && !d.pauseAt && rest.until && rest.until > Date.now(), t = r ? (rest.hold ? 'Hold' : 'Rest') : 'Go';
+    var r = !d.timer && !d.pauseAt && rest.until && rest.until > Date.now(), t = d.pauseAt ? 'Paused' : r ? (rest.hold ? 'Hold' : 'Rest') : 'Go';
     if (el.textContent !== t) el.textContent = t;
-    el.classList.toggle('rest', !!r);
+    el.classList.toggle('resting', !!r); el.classList.toggle('wpause', !!d.pauseAt);
   }
   function chrome() {
     var d = state.draft, live = wLive() && !state.ui.wmin && state.ui.tab === 'log' && !editor, bar = document.getElementById('bar'), wbar = document.getElementById('wbar'), tab = state.ui.tab, now = new Date();
@@ -95,13 +97,13 @@
     if (!live) return;
     var p = draftProgress();
     document.getElementById('wbar-name').textContent = d.name || 'Workout';
-    document.getElementById('wbar-sub').textContent = d.pauseAt ? 'Paused' : p.done + ' of ' + p.all + ' sets done';
+    document.getElementById('wbar-sub').textContent = p.done + ' of ' + p.all + ' sets';
     drawState(); drawProg(d, p);
     tickClock();
   }
   function tickClock() {
     var d = state.draft, el = document.getElementById('wbar-clock'); if (!d || d.editing || !el) return;
-    document.getElementById('wbar-clock-t').textContent = fmtClock(elapsed(d));
+    var secs = elapsed(d); setTn(document.getElementById('wbar-clock-t'), fmtClock(secs)); el.classList.toggle('hr', secs >= 3600);
     if (el.classList.contains('paused') !== !!d.pauseAt) { el.classList.toggle('paused', !!d.pauseAt); el.setAttribute('aria-pressed', d.pauseAt ? 'true' : 'false'); el.setAttribute('aria-label', d.pauseAt ? 'Workout paused. Tap to carry on.' : 'Workout time. Tap to pause.'); }
   }
 
@@ -263,7 +265,7 @@
     var ed = editor, h = '<section class="draft-head"><div class="spread"><h2>' + (ed.isNew ? 'New session' : 'Edit session') + '</h2><button class="btn quiet" type="button" data-act="ed-cancel">Cancel</button></div>' +
       '<label class="fld">Name<input id="ed-name" type="text" maxlength="40" autocomplete="off" value="' + esc(ed.name) + '" placeholder="Push day, Arms, Full body…"></label>' +
       '<label class="fld">Focus or note (optional)<input id="ed-focus" type="text" maxlength="80" autocomplete="off" value="' + esc(ed.focus) + '"></label>' +
-      '<label class="check"><input type="checkbox" id="ed-core"' + (ed.core ? ' checked' : '') + '> Counts toward my weekly goal</label></section>';
+      '<div class="setting ed-side ed-core"><div><b>Counts toward my weekly goal</b></div><button class="switch" type="button" role="switch" id="ed-core" data-act="ed-core" aria-checked="' + (ed.core ? 'true' : 'false') + '" aria-label="Counts toward my weekly goal"></button></div></section>';
     if (!ed.items.length) h += '<p class="empty">No exercises yet. Add the first one below.</p>';
     ed.items.forEach(function (it, i) {
       var e = exi(it.ex), unit = e.log === 'cardio' ? 'Minutes' : e.log === 'time' ? 'Seconds' : 'Reps';
@@ -293,13 +295,28 @@
   /* ================= log tab: the workout ================= */
   /* "Remove a set" turns the ticks of one exercise into crosses; tapping a cross removes that set */
   var delMode = null;
+  /* A note that stays with an exercise (23 Dec 2026): seat height, pin, grip. It shows in the exercise's card in every workout
+     until it is changed, unlike the note of one workout, which shows once more the next time as "Last note". Kept in
+     settings.exNotes by exercise id, so it is in every backup. */
+  function pinNote(exId) { var m = state.settings.exNotes; return m && m[exId] ? String(m[exId]) : ''; }
+  function setPinNote(exId, text) {
+    var m = Object.assign({}, state.settings.exNotes); text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+    if (text) m[exId] = text; else delete m[exId];
+    state.settings.exNotes = m; saveSettings(); return text;
+  }
+  function pinSheet(exId) {
+    var e = exi(exId), pn = pinNote(exId);
+    openSheet(head('Pinned note', e.name) + '<div class="weigh-form"><label class="fld"><span class="sr">A note that stays with ' + esc(e.name) + '</span><input id="pin-in" type="text" maxlength="140" autocomplete="off" enterkeyhint="done" value="' + esc(pn) + '" placeholder="Seat 4, pin 7, narrow grip…"></label>' +
+      '<button class="btn primary block" type="button" data-act="pin-save" data-ex="' + esc(exId) + '">Save</button>' + (pn ? '<button class="btn quiet block" type="button" data-act="pin-clear" data-ex="' + esc(exId) + '">Remove</button>' : '') + '</div>');
+    var pi = document.getElementById('pin-in'); if (pi) { pi.focus(); try { pi.setSelectionRange(pn.length, pn.length); } catch (err) {} }
+  }
   var nextSet = '', noteOpen = null; /* the set the rest bar names as next; the exercise whose note field was opened by hand */
   function delBtn(u, i, warm, label) { return '<button class="tick del" type="button" data-act="del-row" data-u="' + u + '" data-i="' + i + '"' + (warm ? ' data-w="1"' : '') + ' aria-label="' + label + '">' + IC.x + '</button>'; }
   function warmRow(it, i, s, prev) {
     var n = i + 1;
     return '<div class="set warm' + (s.d ? ' done' : '') + '"><button class="set-n" type="button" data-act="set-warm" data-w="1" data-u="' + it.u + '" data-i="' + i + '" aria-label="Warm-up set ' + n + '. Tap to count it as a set.">W</button>' + (prev ? '<span class="set-prev"></span>' : '') +
-      '<div class="field"><input type="text" inputmode="decimal" autocomplete="off" data-wf="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" aria-label="Warm-up set ' + n + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>' +
-      '<div class="field"><input type="text" inputmode="numeric" autocomplete="off" data-wf="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" aria-label="Warm-up set ' + n + ' reps"><span>reps</span></div>' +
+      '<div class="field"><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-wf="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" aria-label="Warm-up set ' + n + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>' +
+      '<div class="field"><input type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" data-wf="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" aria-label="Warm-up set ' + n + ' reps"><span>reps</span></div>' +
       (delMode === it.u ? delBtn(it.u, i, 1, 'Remove warm-up set ' + n) : '<button class="tick" type="button" data-act="wtick" data-u="' + it.u + '" data-i="' + i + '" aria-pressed="' + (s.d ? 'true' : 'false') + '" aria-label="Warm-up set ' + n + ' done">' + IC.check + '</button>') + '</div>';
   }
   /* what was done on this set last time, short and without units: "60 × 9", "+10 × 8", "12", "45 s" */
@@ -315,8 +332,8 @@
     var tm = one && !d.editing && !s.d, run = !!(d.timer && d.timer.u === it.u && d.timer.i === i), left = s.d && s.rir != null ? (s.rir >= 3 ? '3+' : String(s.rir)) : '';
     var h = '<div class="set' + (one ? ' one' : '') + (tm ? ' tm' : '') + (s.d ? ' done' : '') + (s.d && s.pr ? ' pr' : '') + '">' + (e.log === 'wr' ? '<button class="set-n" type="button" data-act="set-warm" data-u="' + it.u + '" data-i="' + i + '" aria-label="Set ' + (i + 1) + '. Tap to mark it as a warm-up.">' + (i + 1) + '</button>' : '<span class="set-n">' + (i + 1) + '</span>');
     if (prev) h += '<span class="set-prev">' + esc(prevText(e, prev[i])) + '</span>';
-    if (!one) h += '<div class="field"><input id="w-' + it.u + '-' + i + '" type="text" inputmode="decimal" autocomplete="off" data-f="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" placeholder="' + (ls ? fmt(ls.w) : (e.log === 'bw' ? '0' : '')) + '" aria-label="Set ' + (i + 1) + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>';
-    h += '<div class="field"><input id="r-' + it.u + '-' + i + '" type="text" inputmode="' + (one ? 'decimal' : 'numeric') + '" autocomplete="off" data-f="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" placeholder="' + (ls ? fmt(ls.r) : '') + '" aria-label="Set ' + (i + 1) + ' ' + e.unit + '"><span>' + e.unit + '</span></div>';
+    if (!one) h += '<div class="field"><input id="w-' + it.u + '-' + i + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-f="w" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.w) + '" placeholder="' + (ls ? fmt(ls.w) : (e.log === 'bw' ? '0' : '')) + '" aria-label="Set ' + (i + 1) + ' weight in ' + UW() + '"><span>' + UW() + '</span></div><span class="set-x">×</span>';
+    h += '<div class="field"><input id="r-' + it.u + '-' + i + '" type="text" inputmode="' + (one ? 'decimal' : 'numeric') + '" enterkeyhint="done" autocomplete="off" data-f="r" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(s.r) + '" placeholder="' + (ls ? fmt(ls.r) : '') + '" aria-label="Set ' + (i + 1) + ' ' + e.unit + '"><span>' + e.unit + '</span></div>';
     if (tm) h += '<button class="tbtn' + (run ? ' on' : '') + '" type="button" data-act="timer" data-u="' + it.u + '" data-i="' + i + '" aria-label="' + (run ? 'Stop the countdown' : 'Start a countdown for set ' + (i + 1)) + '">' + (run ? IC.stop : IC.timer) + '</button>';
     if (delMode === it.u && it.rows.length > 1) h += delBtn(it.u, i, 0, 'Remove set ' + (i + 1)) + '</div>';
     else h += '<button class="tick' + (s.pop ? ' pop' : '') + '" type="button" data-act="tick" data-u="' + it.u + '" data-i="' + i + '" aria-pressed="' + (s.d ? 'true' : 'false') + '" aria-label="Set ' + (i + 1) + (s.d && s.pr ? ' done, new best' : ' done') + (left ? ', ' + (left === '3+' ? '3 or more' : left) + ' left in the tank' : '') + '">' + (s.d && s.pr ? IC.star : IC.check) + (left ? '<span class="rir-b" aria-hidden="true">' + left + '</span>' : '') + '</button></div>';
@@ -364,6 +381,8 @@
         '<div><div class="exc-name">' + (it.n && it.n.charAt(0) !== 'x' ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + sideTag(it.ex) + '</div><div class="exc-target">' + targetHtml(it, e) + '</div></div>' +
         '<button class="icon-btn" type="button" data-act="ex-menu" data-u="' + it.u + '" aria-label="More options for ' + esc(e.name) + '">' + IC.more + '</button></div>';
       if (!d.editing && (hi.s || hi.t)) h += '<p class="why' + (hi.up ? ' up' : '') + '">' + esc(hi.s || hi.t) + (it.plus ? ' · +1 set, push weeks' : '') + '</p>';
+      var pn = pinNote(it.ex);
+      if (pn) h += '<button class="pin-note" type="button" data-act="pin-open" data-u="' + it.u + '" aria-label="Pinned note: ' + esc(pn) + '. Tap to change it.">' + IC.pin + '<span>' + esc(pn) + '</span></button>';
       if (last && last.note) h += '<p class="last-note">Last note: ' + esc(last.note) + '</p>';
       var prev = last && !e.sport && e.log !== 'cardio' ? last.sets : null;
       var one1 = e.log === 'time';
@@ -391,7 +410,7 @@
         if (!it.note && noteOpen !== it.u) acts += '<button class="act" type="button" data-act="note-open" data-u="' + it.u + '">Note</button>';
       }
       h += '<div class="acts">' + acts + '</div>';
-      if (it.note || noteOpen === it.u) h += '<input class="note-in" id="note-' + it.u + '" type="text" data-f="note" data-u="' + it.u + '" value="' + esc(it.note) + '" placeholder="Note (machine setting, swap used…)" aria-label="Note for ' + esc(e.name) + '">';
+      if (it.note || noteOpen === it.u) h += '<input class="note-in" id="note-' + it.u + '" type="text" data-f="note" data-u="' + it.u + '" value="' + esc(it.note) + '" placeholder="Note for today" aria-label="Note for ' + esc(e.name) + '">';
       h += '</section>';
     });
     /* what the rest bar names as coming up: the first open set of the open exercise, taking turns in a superset */
@@ -668,7 +687,7 @@
     var mw = state.ui.musWin === 'four' || state.ui.musWin === 'tgt' ? state.ui.musWin : 'week';
     h += '<section class="card"><h3>Hard sets per muscle</h3>' +
       '<div class="seg mus3" role="group" aria-label="What to show">' + [['week', 'Last 7 days'], ['four', '4-week average'], ['tgt', 'On target']].map(function (o) { return '<button type="button" data-act="mus-win" data-v="' + o[0] + '" aria-pressed="' + (mw === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-      (mw === 'tgt' ? targetView(list) : muscleFigure(list) + (musAll ? muscleBars(list) : '') + (nMus ? '<button class="act more" type="button" data-act="mus-all" aria-expanded="' + musAll + '">' + (musAll ? 'Hide the list' : 'All ' + nMus + ' muscles') + '</button>' : '')) + '</section>';
+      (mw === 'tgt' ? targetView(list) : muscleFigure(list) + (musAll ? muscleBars(list) : '') + (nMus ? '<button class="act more" type="button" data-act="mus-all" aria-expanded="' + musAll + '">' + (musAll ? 'Show fewer' : 'Show all ' + nMus + ' muscles') + '</button>' : '')) + '</section>';
     var wk = lastWeeks(10), vw = lastWeeks(10);
     list.forEach(function (s) { var k = weekStart(s.date); wk.forEach(function (w) { if (w.start === k) { if (isCore(s)) w.a++; else w.b++; } }); vw.forEach(function (w) { if (w.start === k) w.a += volOf(s); }); });
     var durs = [], dayIx = {};
@@ -804,7 +823,7 @@
     var all = Object.keys(state.body).sort().reverse();
     if (all.length && !demo) {
       h += '<section class="card"><h3>Entries</h3><table class="hist"><tbody>';
-      all.slice(0, bodyAll ? 60 : 3).forEach(function (k) { var b = state.body[k], parts = []; MEASURES.forEach(function (m) { if (b[m[0]] != null) parts.push(m[1].toLowerCase() + ' ' + fmt(b[m[0]]) + ' ' + m[2]); }); h += '<tr><td>' + fmtDate(k) + '</td><td>' + esc(parts.join(' · ')) + '</td><td class="del"><button class="icon-btn" type="button" data-act="body-del" data-id="' + k + '" aria-label="Delete the entry for ' + fmtDate(k) + '">' + IC.x + '</button></td></tr>'; });
+      all.slice(0, bodyAll ? 60 : 3).forEach(function (k) { var b = state.body[k], parts = []; MEASURES.forEach(function (m) { if (b[m[0]] != null) parts.push((m[0] === 'weight' ? '' : m[1].toLowerCase() + ' ') + fmt(b[m[0]]) + ' ' + m[2]); }); h += '<tr><td>' + fmtDate(k) + '</td><td>' + esc(parts.join(' · ')) + '</td><td class="del"><button class="icon-btn" type="button" data-act="body-del" data-id="' + k + '" aria-label="Delete the entry for ' + fmtDate(k) + '">' + IC.x + '</button></td></tr>'; });
       h += '</tbody></table>' + (all.length > 3 ? '<button class="act" type="button" data-act="body-all">' + (bodyAll ? 'Show fewer' : 'Show all ' + all.length) + '</button>' : '') + '</section>';
     }
     h += '<section class="card"><h3>Add a measurement</h3><form class="body-form" id="body-form"><label class="wide">Date<input id="bw-d" type="date" value="' + today() + '" max="' + today() + '"></label>' +
@@ -874,8 +893,81 @@
 
   /* ================= sheets ================= */
   var scrim = document.getElementById('scrim'), sheet = document.getElementById('sheet');
-  function openSheet(html, tall) { sheet.className = 'sheet' + (tall ? ' tall' : ''); sheet.innerHTML = html; scrim.hidden = false; sheet.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; observe(); }
-  function closeSheet() { scrim.hidden = true; sheet.innerHTML = ''; armed = null; picker = null; help = null; document.documentElement.style.overflow = ''; observe(); }
+  /* A sheet that is drawn again while it is open (a switch in settings, one more exercise picked) stays where it was scrolled to,
+     and so do its rows of chips; "top" is for a sheet whose list has just changed (another muscle group in the chooser).
+     The page under a sheet is put back where it was if opening or closing the sheet moved it. */
+  var sheetAt = null;
+  function sheetTitle() { var h2 = sheet.querySelector('.sheet-head h2'); return h2 ? h2.textContent : null; }
+  function openSheet(html, tall, top) {
+    var was = !scrim.hidden, t0 = was ? sheetTitle() : null, y = sheet.scrollTop, xs = was ? rowsX(sheet) : null;
+    if (!was) sheetAt = { k: pageNow, y: window.scrollY };
+    sheet.className = 'sheet' + (tall ? ' tall' : ''); sheet.innerHTML = html; scrim.hidden = false;
+    var same = t0 != null && t0 === sheetTitle();
+    sheet.scrollTop = same && !top ? y : 0; if (same) rowsX(sheet, xs);
+    sheet.style.transform = ''; sheet.style.transition = ''; scrim.style.opacity = '';
+    document.documentElement.style.overflow = 'hidden'; observe(); backSync();
+  }
+  function closeSheet() {
+    var at = scrim.hidden ? null : sheetAt; sheetAt = null;
+    scrim.hidden = true; sheet.innerHTML = ''; armed = null; picker = null; help = null; prepK = null; document.documentElement.style.overflow = ''; observe();
+    sheet.style.transform = ''; sheet.style.transition = ''; scrim.style.opacity = '';
+    if (at && at.k === pageNow && Math.abs(window.scrollY - at.y) > 1) window.scrollTo(0, at.y);
+    backSync();
+  }
+  /* closing a sheet the way its Close button does: by the button, by pulling it down, by the phone's back gesture */
+  function dismissSheet() { var wasSummary = !!summary && !picker; closeSheet(); if (wasSummary) summary = null; }
+
+  /* ---- the phone's back gesture (23 Dec 2026) ----
+     Back closes an open sheet, and otherwise steps back one page: out of the editor, the session page or the plan, up one
+     level in Lifts, and from the running workout to the rest of the app. Only at the first page of a tab does it leave to the
+     tab before. It works by keeping one extra entry in the browser's history while there is something to step back from;
+     going back removes that entry, the app steps back, and a new one is added if there is still further to go.
+     Only in the home-screen app: inside Claude the history belongs to the page around the app. */
+  var backOn = STANDALONE && !!(window.history && history.pushState), backSkip = 0, backT = null, backHere = false, backHash = false, backReady = false, edSnap = null;
+  function backDeep() {
+    if (!backOn || document.body.classList.contains('setup')) return false;
+    if (!scrim.hidden) return true;
+    var tab = state.ui.tab;
+    if (tab === 'progress') return (state.ui.prog || 'overview') === 'lifts' && liftLevel() !== '';
+    if (tab === 'log') return !!editor || (wLive() && !state.ui.wmin) || (!wOpen() && (preOn() || planOpen));
+    return false;
+  }
+  function backSync() { if (!backOn) return; clearTimeout(backT); backT = setTimeout(backSyncNow, 0); }
+  function backSyncNow() {
+    if (!backOn || backSkip || !backReady) return;
+    var have = false; try { have = !!(history.state && history.state.hd); } catch (e) { backOn = false; return; }
+    var want = backDeep(); backHere = have;
+    try {
+      if (want && !have) { history.pushState({ hd: 1 }, ''); backHere = true; }
+      else if (!want && have) { backSkip++; history.back(); }
+    } catch (e) { backOn = false; }
+  }
+  function backFire(act) { var b = document.createElement('button'); b.hidden = true; b.dataset.act = act; document.body.appendChild(b); b.click(); b.remove(); }
+  /* one step back; an editor with changes in it can be had back from the toast */
+  function backStep() {
+    if (!scrim.hidden) { dismissSheet(); return; }
+    var tab = state.ui.tab;
+    if (tab === 'progress') { if (liftLevel() !== '') backFire('lift-up'); return; }
+    if (tab !== 'log') return;
+    if (editor) {
+      var ed0 = editor, dirty = edSnap != null && edSnap !== JSON.stringify(editor); editor = null; render(); scrollBack();
+      if (dirty) undoToast('Changes not saved', function () { if (editor) return; editor = ed0; state.ui.tab = 'log'; render(); window.scrollTo(0, 0); });
+    }
+    else if (wLive() && !state.ui.wmin) backFire('wmin');
+    else if (preOn()) backFire('pre-close');
+    else if (planOpen) backFire('plan-close');
+  }
+  function backPop(ev) {
+    if (!backOn) return;
+    if (backSkip) { backSkip--; backSync(); return; }
+    var on = !!(ev.state && ev.state.hd), was = backHere; backHere = on;
+    /* a tab was tapped: that is a new entry, not a step back */
+    if (backHash) { backSync(); return; }
+    /* the extra entry was left by going back: step back in the app. Arriving on one (forward) only needs the two put in step. */
+    var h = (location.hash || '').replace('#', ''), other = (h === 'log' || h === 'progress' || h === 'exercises') && h !== state.ui.tab; /* the entry below belongs to another tab: the hash change that follows goes there */
+    if (was && !on && !other) backStep();
+    backSync();
+  }
   function head(title, sub) { return '<div class="sheet-head"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div><button class="btn quiet" type="button" data-act="sheet-x">Close</button></div>'; }
   function exSheet(exId, ctx) {
     var e = exi(exId), it = null, d = state.draft;
@@ -886,6 +978,7 @@
     var rec = records(finished()).filter(function (r) { return r.id === exId; })[0], hist = historyOf(exId);
     var h = head(e.name, [e.equip, it && it.detail ? it.detail : e.detail].filter(Boolean).join(' · ')) + '<div class="illo big">' + illoSvg(e.illo, null, true) + '</div><dl>';
     if ((it && it.cue) || e.cue) h += '<div><dt>How</dt><dd>' + esc((it && it.cue) || e.cue) + '</dd></div>';
+    var pn = pinNote(exId); if (pn) h += '<div><dt>Pinned note</dt><dd>' + esc(pn) + '</dd></div>';
     h += '<div><dt>' + (it ? 'Target' : 'Usual target') + '</dt><dd>' + esc(targetOf(base, e)) + '</dd></div>';
     if (all.length) h += '<div><dt>Muscles</dt><dd>' + esc(main.join(', ')) + (assist.length ? (main.length ? '; ' : '') + 'assisting: ' + esc(assist.join(', ').toLowerCase()) : '') + '</dd></div>';
     var why = (it && it.why) || e.why, swap = (it && it.swap) || e.swap;
@@ -897,6 +990,7 @@
     h += '<div class="row">';
     if (d && !d.editing && !(ctx && ctx.u)) h += '<button class="btn" type="button" data-act="add-this" data-ex="' + esc(exId) + '">Add to this workout</button>';
     if (hist.length) h += '<button class="btn" type="button" data-act="lift" data-ex="' + esc(exId) + '">See progress</button>';
+    h += '<button class="btn" type="button" data-act="pin-open" data-ex="' + esc(exId) + '">' + (pn ? 'Change note' : 'Pin a note') + '</button>';
     if (e.custom) h += '<button class="btn danger" type="button" data-act="custom-del" data-ex="' + esc(exId) + '">' + (armed === 'cdel' + exId ? 'Tap again to delete' : 'Delete exercise') + '</button>';
     h += '</div>';
     openSheet(h);
@@ -904,7 +998,8 @@
   function sessionSheet(id) {
     var s = state.sessions[id]; if (!s) return;
     var du = durOf(s), vol = volOf(s);
-    var h = head(s.name || 'Workout', fmtDate(s.date) + ' · ' + countSets(s) + ' sets' + (du ? ' · ' + fmtDur(du) : '') + (vol ? ' · ' + compact(vol) + ' ' + UW() + ' lifted' : ''));
+    var h = head(s.name || 'Workout', fmtDate(s.date) + ' · ' + countSets(s) + ' sets' + (du ? ' · ' + fmtDur(du) : '') + (vol ? ' · ' + compact(vol) + ' ' + UW() + ' lifted' : ''))
+      .replace('<button class="btn quiet" type="button" data-act="sheet-x">', '<span class="head-r"><button class="icon-btn" type="button" data-act="share" data-id="' + esc(id) + '" aria-label="Share this workout as a picture">' + IC.share + '</button><button class="btn quiet" type="button" data-act="sheet-x">').replace('Close</button></div>', 'Close</button></span></div>');
     (s.entries || []).forEach(function (en) { var e = exi(en.ex, en.name); h += '<div class="sess-entry"><b>' + esc(e.gone ? en.name : e.name) + '</b>' + (en.warm && en.warm.length ? '<span class="warm-l">Warm-up: ' + esc(setsText(e, en.warm)) + '</span>' : '') + '<span>' + esc(setsText(e, en.sets)) + '</span>' + rirLine(en.sets) + (en.note ? '<span>Note: ' + esc(en.note) + '</span>' : '') + '</div>'; });
     if (s.notes) h += '<p class="sub">Notes: ' + esc(s.notes) + '</p>';
     h += '<div class="row"><button class="btn primary-sm" type="button" data-act="again" data-id="' + esc(id) + '"' + (state.draft ? ' disabled' : '') + '>Do this again</button><button class="btn" type="button" data-act="edit-session" data-id="' + esc(id) + '"' + (state.draft ? ' disabled' : '') + '>Edit</button><button class="btn danger" type="button" data-act="delete-session" data-id="' + esc(id) + '">Delete</button></div>';
@@ -916,6 +1011,7 @@
     var d = state.draft, it = findItem(u); if (!it) return;
     var i = d.items.indexOf(it), e = exi(it.ex);
     openSheet(head(e.name) + '<div class="menu"><button type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-u="' + u + '">How to do it</button>' +
+      '<button type="button" data-act="pin-open" data-u="' + u + '">Pinned note</button>' +
       (e.log === 'wr' && !d.editing ? '<button type="button" data-act="help-open" data-u="' + u + '">' + (isBar(e) ? 'Plates and warm-up weights' : 'Warm-up weights') + '</button>' : '') +
       (e.log === 'wr' ? '<button type="button" data-act="step-open" data-u="' + u + '">Weight step</button>' : '') +
       (e.log === 'wr' ? '<button type="button" data-act="side-toggle" data-u="' + u + '">' + (perSide(it.ex) ? 'Weight is per side · on' : 'Weight is per side · off') + '</button>' : '') +
@@ -933,7 +1029,7 @@
       '<div class="row"><button class="btn" type="button" data-act="clock-set">Use this time</button><button class="btn" type="button" data-act="clock-now">Restart from now</button></div>' +
       '');
   }
-  function pickerSheet() {
+  function pickerSheet(top) {
     var p = picker, title = { draft: 'Add exercise', replace: 'Replace exercise', editor: 'Add exercise', lift: 'Choose exercise', tile: 'Choose a workout' }[p.mode], h = '';
     if (p.creating) {
       h = head('Your own exercise') + '<label class="fld">Name<input id="cx-name" type="text" maxlength="50" autocomplete="off" value="' + esc(p.q || '') + '"></label>' +
@@ -946,7 +1042,7 @@
     }
     h = head(title, p.mode === 'editor' ? 'Tap to add. You can add several.' : '') + searchBox('pick-q', p.q) + chipsHtml(p.group, 'pick-group', p.mode === 'lift' ? [['logged', 'Logged']] : null, p.mode === 'tile' ? ['Endurance', 'Cardio'] : null) +
       '<div id="pick-list">' + libRows(p.group, p.q, p.mode) + '</div>' + (p.mode === 'lift' || p.mode === 'tile' ? '' : '<button class="add-ex" type="button" data-act="cx-new">+ Create your own exercise</button>');
-    openSheet(h, true);
+    openSheet(h, true, top);
   }
   function openPicker(mode, extra) { picker = Object.assign({ mode: mode, q: '', group: mode === 'lift' ? 'logged' : 'all', creating: false }, extra || {}); pickerSheet(); }
   /* the training block: twelve weeks as a strip, the four phases, and the two things you can do with it */
@@ -999,7 +1095,7 @@
     var bs = backupState(), bdays = bs.at ? Math.floor((Date.now() - bs.at) / 864e5) : null, late = bs.due || (!bs.at && bs.n >= 3);
     h += grp('Your data', STANDALONE ? '<span class="bk-st' + (late ? ' late' : '') + '">' + (bs.at ? 'Last backup ' + (bdays === 0 ? 'today' : bdays === 1 ? 'yesterday' : bdays + ' days ago') : 'No backup yet') + '</span>' : '<span class="bk-st">Synced through Claude</span>');
     h += '<div class="setting stack">' +
-      '<div class="row">' + (STANDALONE ? '<button class="btn sm" type="button" data-act="backup-save">Save backup file</button>' : '') + '<button class="btn sm" type="button" data-act="backup-show">Show backup text</button><label class="btn sm">Restore from file<input id="backup-file" type="file" accept=".json,application/json,text/plain" hidden></label></div>' +
+      '<div class="row">' + (STANDALONE ? '<button class="btn sm" type="button" data-act="backup-save">Save backup file</button>' : '') + '<button class="btn sm" type="button" data-act="backup-show">Show backup text</button>' + (STANDALONE ? '<button class="btn sm" type="button" data-act="csv">Export spreadsheet</button>' : '') + '<label class="btn sm">Restore from file<input id="backup-file" type="file" accept=".json,application/json,text/plain" hidden></label></div>' +
       '<div id="backup-box" hidden><textarea class="backup" id="backup-text" spellcheck="false" aria-label="Backup text"></textarea><div class="row"><button class="btn sm" type="button" data-act="backup-copy">Copy</button><button class="btn sm" type="button" data-act="backup-restore">Restore from this text</button></div></div></div>';
     var bn = binList(), cp = copyInfo();
     if (bn.length || cp) h += '<div class="setting stack"><div><small>' + (cp ? 'Weekly copy: ' + fmtDate(iso(new Date(cp.at))) + ', ' + plural(cp.n, 'workout') + '. ' : '') + (bn.length ? 'Deleted workouts are kept ' + BIN_DAYS + ' days.' : '') + '</small></div>' +
@@ -1024,13 +1120,40 @@
     var fun = !s.edited && funVolume(s.vol); if (fun) h += '<p class="done-fun">' + esc(fun) + '</p>';
     if (s.offer === 'update') h += '<button class="btn block" type="button" data-act="sum-update">Update ' + esc(s.name) + ' to match today</button>';
     if (s.offer === 'save') h += '<button class="btn block" type="button" data-act="sum-save">Save these exercises as a session</button>';
+    if (doc) h += '<button class="btn block" type="button" data-act="share" data-id="' + esc(s.id) + '">' + IC.share + 'Share</button>';
     h += '<button class="btn primary block" type="button" data-act="sheet-x">Done</button>';
     openSheet(h);
     if (!s.edited && !s.shown) { s.shown = true; if (s.prs.length || s.volRec || s.first || (s.fresh && s.fresh.length)) confetti(140); else confetti(40); }
   }
   /* ================= render and routing ================= */
+  /* ---- keeping your place (22 Dec 2026) ----
+     A page that is drawn again stays where it was scrolled to, and so do its rows that scroll sideways.
+     Leaving a page remembers where it was; coming back to it (Back, another tab, the minimised workout) returns there.
+     Going forward into a page starts at its top, which the handlers do themselves. */
+  var pageNow = null, scrollMem = {};
+  function pageKey() {
+    var tab = state.ui.tab, u = state.ui;
+    if (tab === 'progress') { var pv = u.prog || 'overview', lv = pv === 'lifts' ? liftLevel() : ''; return 'p:' + pv + ':' + lv + ':' + (lv === 'mus' ? u.liftGrp : lv === 'one' ? u.ex : ''); }
+    if (tab === 'exercises') return 'x:' + (u.lib3 || 'history');
+    return editor ? 'ed' : wOpen() ? 'w' : preOn() ? 'pre:' + preKey : planOpen ? 'plan' : 'train';
+  }
+  function rowsX(root, set) {
+    var rows = root.querySelectorAll('.chips, .sess-row, .pb-row');
+    function chosen(r) { var on = r.querySelector('[aria-pressed="true"]'); return on ? on.dataset.key || on.dataset.v || on.textContent : ''; }
+    if (!set) return [].map.call(rows, function (r) { return { x: r.scrollLeft, on: chosen(r) }; });
+    var same = set.length === rows.length;
+    [].forEach.call(rows, function (r, i) {
+      if (same && set[i].x) r.scrollLeft = set[i].x;
+      /* a newly chosen chip, or the chosen chip of a page just opened, is never left out of sight */
+      var on = r.querySelector('[aria-pressed="true"]'); if (!on || (same && set[i].on === chosen(r))) return;
+      var a = on.offsetLeft - r.offsetLeft, b = a + on.offsetWidth;
+      if (a < r.scrollLeft + 8) r.scrollLeft = Math.max(0, a - 16); else if (b > r.scrollLeft + r.clientWidth - 8) r.scrollLeft = b - r.clientWidth + 16;
+    });
+  }
+  function scrollBack() { window.scrollTo(0, scrollMem[pageKey()] || 0); }
   function render() {
     var tab = state.ui.tab; charts = {}; histMemo = null;
+    var k0 = pageNow, y0 = window.scrollY, x0 = k0 ? rowsX(view) : null;
     document.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     var lost = loadFail != null && syncSettled, su = !lost && syncSettled && needSetup(), wait = !syncSettled && (needSetup() || loadFail != null);
     document.body.classList.toggle('setup', !!(su || wait || lost));
@@ -1040,9 +1163,16 @@
     document.body.classList.toggle('in-workout', full); document.body.classList.toggle('has-mini', mini);
     document.getElementById('wmini').hidden = !mini;
     chrome(); observe(); if (mini) drawMini(); calPlace();
+    var k1 = su || wait || lost ? 'boot' : pageKey();
+    if (k1 === k0) { rowsX(view, x0); if (Math.abs(window.scrollY - y0) > 1) window.scrollTo(0, y0); }
+    else { if (k0) scrollMem[k0] = y0; rowsX(view, []); }
+    pageNow = k1; backSync();
   }
+  /* A tab opens where it was left. Tapping the tab you are on goes to its first page, at the top. */
   function go(tab, push) {
-    planEdit = false; planOpen = false; preKey = null; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter(); window.scrollTo(0, 0);
-    if (push) { try { if (location.hash !== '#' + tab) location.hash = tab; } catch (e) {} }
+    var again = tab === state.ui.tab;
+    planEdit = false; planOpen = false; preKey = null; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter();
+    if (again) window.scrollTo(0, 0); else scrollBack();
+    if (push) { try { if (location.hash !== '#' + tab) { backHash = true; backHere = false; location.hash = tab; } } catch (e) { backHash = false; } }
   }
-  function fromHash() { var h = (location.hash || '').replace('#', ''); if (h === 'log' || h === 'progress' || h === 'exercises') { if (h !== state.ui.tab) go(h, false); return true; } return false; }
+  function fromHash() { backHash = false; var h = (location.hash || '').replace('#', ''); if (h === 'log' || h === 'progress' || h === 'exercises') { if (h !== state.ui.tab) go(h, false); return true; } return false; }

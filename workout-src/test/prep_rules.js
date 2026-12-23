@@ -70,5 +70,31 @@ for (let i = 0; i < 400; i++) {
 ok(!over.length, '400 made-up workouts: no warm-up over 10:00 (longest ' + PREP.mmss(maxW) + '), no stretch list over 9:00 (longest ' + PREP.mmss(maxS) + '), at most 4 drills and 6 stretches');
 ok(!wrongGen.length && gen > 40 && gen < 360, 'general stretches appear only when the own list runs long (' + gen + ' of 400 workouts)');
 ok(maxMs < 250 && !unstable, 'the pickers answer at once (slowest ' + maxMs + ' ms) and the same every time');
+
+// ---- moves that were swapped out (23 Dec 2026)
+{
+  let kept = [], lost = [], long = [], same = [], cardio = 0, n = 0;
+  Object.keys(plan.sessions).forEach(k => {
+    const its = sess(k), w0 = PREP.warmFor(its), s0 = PREP.stretchFor(its);
+    w0.steps.concat(s0.steps).forEach(m => {
+      if (m.id === 'easy-cardio') return; n++;
+      const skip = { [m.id]: 1 }, w = PREP.warmFor(its, skip), s = PREP.stretchFor(its, skip), now = m.kind === 'warm' ? w : s, was = m.kind === 'warm' ? w0 : s0;
+      if (now.steps.some(x => x.id === m.id)) kept.push(k + ':' + m.id);
+      if (w.sec > 600 || s.sec > 540 || s.steps.length > 6) long.push(k + ':' + m.id);
+      if (m.kind === 'warm' && w0.steps[0].id === 'easy-cardio' && w.steps[0].id !== 'easy-cardio') cardio++;
+      if (JSON.stringify(names(m.kind === 'warm' ? s : w)) !== JSON.stringify(names(m.kind === 'warm' ? s0 : w0))) same.push(k + ':' + m.id);
+      if (was.steps.length > 1 && !now.steps.length) lost.push(k + ':' + m.id);
+    });
+  });
+  ok(n > 20 && !kept.length, 'a move that was swapped out is never picked again (' + n + ' swaps across the plan): ' + kept);
+  ok(!long.length && !lost.length && !cardio, 'what takes its place still fits the time, the list is never emptied, and easy cardio stays first: ' + long + lost);
+  ok(!same.length, 'swapping a drill leaves the stretches alone and the other way round: ' + same);
+  const w1 = PREP.warmFor(sess('upperA'), { 'arm-circles': 1 });
+  ok(names(w1).indexOf('Arm circles') < 0 && w1.steps.length === 5 && names(w1).indexOf('Scapular push-up') >= 0, 'Upper A without arm circles: ' + names(w1).join(', '));
+  const allW = {}, allS = {}; PREP.WARM.forEach(m => { allW[m.id] = 1; }); PREP.STRETCH.forEach(m => { allS[m.id] = 1; });
+  const w2 = PREP.warmFor(sess('upperA'), allW), s2 = PREP.stretchFor(sess('upperA'), allS);
+  ok(names(w2).join() === 'Easy cardio' && w2.ramp.length === 1 && s2.steps.length === 0 && s2.sec === 0, 'with every move swapped out, the warm-up is easy cardio and the ramp-up sets, and there is no stretch list');
+  ok(JSON.stringify(names(PREP.warmFor(sess('lowerA'), {}))) === JSON.stringify(names(W.lowerA)) && JSON.stringify(names(PREP.stretchFor(sess('lowerA'), undefined))) === JSON.stringify(names(S.lowerA)), 'nothing swapped out: the lists are as before');
+}
 console.log(bad ? 'SOME FAILED: ' + bad : 'rules: all passed');
 process.exit(bad ? 1 : 0);
