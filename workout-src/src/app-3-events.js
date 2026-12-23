@@ -198,6 +198,11 @@
       Object.keys(data.settings.suppLog).forEach(function (sk) { var seen = {}; lg[sk] = (lg[sk] || []).concat(data.settings.suppLog[sk] || []).filter(function (dd) { if (typeof dd !== 'string' || seen[dd]) return false; seen[dd] = 1; return true; }).sort(); });
       state.settings.suppLog = lg; saveSettings();
     }
+    if (!wasEmpty && data.settings && data.settings.exNotes && typeof data.settings.exNotes === 'object') {
+      var en0 = Object.assign({}, state.settings.exNotes), enN = 0;
+      Object.keys(data.settings.exNotes).forEach(function (k) { var v = data.settings.exNotes[k]; if (typeof v === 'string' && v.trim() && !en0[k]) { en0[k] = v.trim().slice(0, 140); enN++; } });
+      if (enN) { state.settings.exNotes = en0; saveSettings(); }
+    }
     CAT = null; saveLocal(); applyTheme(); closeSheet(); render();
     toast('Backup restored. ' + plural(n, 'workout') + ' added.');
   }
@@ -235,6 +240,7 @@
       items.forEach(function (it, i) { if (it.group && items[i + 1] && items[i + 1].group === it.group) it.link = true; if (it.restSec < 30 && !it.link) it.restSec = exi(it.ex).restSec; if (it.link) it.restSec = items[i + 1] && items[i + 1].restSec >= 30 ? items[i + 1].restSec : 60; });
       editor = { id: r.id, isNew: false, name: r.name, focus: r.focus || '', core: r.core !== false, warmup: r.warmup || '', createdAt: r.createdAt, items: items };
     }
+    edSnap = JSON.stringify(editor);
     state.ui.tab = 'log'; render(); window.scrollTo(0, 0);
   }
   function saveEditor() {
@@ -250,6 +256,17 @@
     });
     saveRoutine({ id: ed.id, name: ed.name, focus: (ed.focus || '').trim(), core: !!ed.core, warmup: ed.warmup || '', createdAt: ed.createdAt || Date.now(), items: items });
     editor = null; render(); scrollBack(); toast('Session saved');
+  }
+  /* A tapped day's workouts come into sight without the calendar leaving it (23 Dec 2026): the page moves only as far as it
+     takes to show the first of them, and never so far that the top of the calendar leaves the screen (the bar above it
+     scrolls with the page; the phone's status area is read from the bar's own padding). */
+  function histShow() {
+    var hc = document.getElementById('hist-list'), grid = view.querySelector('.hist-grid'), cal = grid && grid.closest('.card'); if (!hc || !cal) return;
+    var top = Math.max(0, (parseFloat(getComputedStyle(document.getElementById('bar')).paddingTop) || 12) - 12), tabs = document.querySelector('.tabs-in'), mini = document.getElementById('wmini');
+    var floor = Math.min(tabs ? tabs.getBoundingClientRect().top : window.innerHeight, mini && !mini.hidden ? mini.getBoundingClientRect().top : window.innerHeight);
+    var first = hc.querySelector('.hc-head'), want = (first ? first.getBoundingClientRect().bottom : hc.getBoundingClientRect().top + 120) + 12;
+    var need = want - floor, room = cal.getBoundingClientRect().top - top - 8;
+    if (need > 1 && room > 1) window.scrollBy({ top: Math.min(need, room), behavior: reduceMotion ? 'auto' : 'smooth' });
   }
   function swapItems(arr, i, j) { if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
   function arm(key, redo) { if (armed !== key) { armed = key; redo(); setTimeout(function () { if (armed === key) { armed = null; redo(); } }, 3500); return false; } armed = null; return true; }
@@ -274,7 +291,16 @@
       case 'prep-tog': { var pk = a.dataset.k === 'w' ? 'w' : 's';
         if (d) { var dp = d.prep || (d.prep = { w: 0, s: 0 }); dp[pk] = dp[pk] ? 0 : 1; if (pk === 'w' && dp.w) { dp.wd = 0; dp.wl = prepAnyDone(d) ? 1 : 0; prepRamp(d); } touchDraft(); render(); openSheet(prepOptSheet(d)); }
         else if (preOn()) { var pq = prepPre(); pq[pk] = !pq[pk]; render(); } break; }
-      case 'prep-list': { var pd = d || (preKey ? makeDraft(preKey) : null); histMemo = null; if (pd) openSheet(prepListSheet(a.dataset.k, pd), true); break; }
+      case 'prep-list': { var pd = d || (preKey ? makeDraft(preKey) : null); histMemo = null; if (pd) { openSheet(prepListSheet(a.dataset.k, pd), true); prepK = a.dataset.k; } break; }
+      case 'prep-skip': { var km = PREP.byId[a.dataset.id]; if (!km || km.id === 'easy-cardio') break;
+        var kWas = !!prepSkip()[km.id], kk = km.kind === 'stretch' ? 's' : 'w', k0 = prepNow(), kList = prepK;
+        prepSetSkip(km.id, !kWas);
+        var k1 = prepNow(), kIn = !kWas && k0 && k1 ? k1[kk].filter(function (q) { return k0[kk].indexOf(q) < 0; })[0] : null;
+        /* a move opened from a list goes back to that list, which now shows what took its place */
+        var kShow = function () { var kd = state.draft || (preKey ? makeDraft(preKey) : null), kq = prepK; if (kd && kq) { openSheet(prepListSheet(kq, kd), true); prepK = kq; } };
+        render(); if (kList && (state.draft || preKey)) { prepK = kList; kShow(); } else closeSheet();
+        undoToast(kWas ? km.name + ' is back' : kIn ? 'Swapped for ' + PREP.byId[kIn].name : km.name + ' left out', function () { prepSetSkip(km.id, kWas); render(); if (!scrim.hidden && prepK) kShow(); });
+        break; }
       case 'prep-move': if (PREP.byId[a.dataset.id]) { openSheet(prepMoveSheet(a.dataset.id)); observe(); } break;
       case 'prep-open': if (d) openSheet(prepOptSheet(d)); break;
       case 'prep-done': if (d && d.prep) { d.prep.wd = 1; touchDraft(); render(); } break;
@@ -337,6 +363,9 @@
       case 'del-set': delMode = delMode === u ? null : u; if (!scrim.hidden) closeSheet(); render(); break;
       case 'ex-open': it = findItem(u); if (it && d) { d.cur = u; delMode = null; noteOpen = null; touchDraft(); render(); showItem(u); } break;
       case 'note-open': noteOpen = u; render(); var ni = document.getElementById('note-' + u); if (ni) ni.focus(); break;
+      case 'pin-open': { var px = a.dataset.ex || ((it = findItem(u)) ? it.ex : null); if (px) pinSheet(px); break; }
+      case 'pin-save': { var pv = setPinNote(a.dataset.ex, (document.getElementById('pin-in') || {}).value); closeSheet(); render(); toast(pv ? 'Note pinned' : 'Note removed'); break; }
+      case 'pin-clear': setPinNote(a.dataset.ex, ''); closeSheet(); render(); toast('Note removed'); break;
       case 'notes-go': { var dn = document.getElementById('draft-notes'); if (dn) { dn.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); dn.focus({ preventScroll: true }); } break; }
       case 'del-row': it = findItem(u); if (it) {
         var gone = null, wasW = !!a.dataset.w;
@@ -382,7 +411,7 @@
       case 'rest-add': if (d && d.timer) { d.timer.total += d.timer.mul === 60 ? 60 : 10; touchDraft(true); drawRest(); } else if (rest.until) { var base = Math.max(rest.until, Date.now()); rest.until = base + 30000; rest.total = Math.max(rest.total + 30, 30); rest.beeped = false; drawRest(); } break;
       case 'open-ex': exSheet(a.dataset.ex, { u: u, rk: a.dataset.rk }); break;
       case 'open-session': sessionSheet(a.dataset.id); break;
-      case 'sheet-x': { var wasSummary = !!summary && !picker; closeSheet(); if (wasSummary) summary = null; break; }
+      case 'sheet-x': dismissSheet(); break;
       case 'edit-session': { var s2 = state.sessions[a.dataset.id]; if (s2 && !state.draft) { closeSheet(); startDraft(s2.key, s2); } break; }
       case 'delete-session': { var id = a.dataset.id, gd = state.sessions[id]; if (!gd) break;
         var bo2 = binAdd({ doc: gd }); delete state.sessions[id]; mark('sessions/' + id); closeSheet(); render();
@@ -398,6 +427,8 @@
       case 'goal': state.settings.weeklyGoal = Math.max(1, Math.min(7, (state.settings.weeklyGoal || 4) + (+a.dataset.d))); saveSettings(); settingsSheet(); render(); break;
       case 'toggle': state.settings[a.dataset.k] = !state.settings[a.dataset.k]; saveSettings(); if (a.dataset.k === 'sound' && state.settings.sound) { unlockAudio(); beep(); } wake(); if (a.dataset.k === 'rir' || a.dataset.k === 'outCore') render(); settingsSheet(); break;
       case 'backup-save': saveBackupFile(); break;
+      case 'csv': exportCsv(); break;
+      case 'share': shareWorkout(a.dataset.id); break;
       case 'save-retry': toast(saveLocal() ? 'Saved' : 'Still not saved. Save a backup file to be safe.'); break;
       case 'lost-retry': location.reload(); break;
       case 'lost-save': saveBackupFile(true); break;
@@ -532,7 +563,7 @@
       case 'lib3': state.ui.lib3 = a.dataset.v; saveLocal(); render(); break;
       case 'hist-prev': histShift(-1); render(); break;
       case 'hist-next': histShift(1); render(); break;
-      case 'hist-day': { histDay = histDay === a.dataset.d ? null : a.dataset.d; histOpen = {}; render(); var hc = document.getElementById('hist-list'); if (histDay && hc && hc.scrollIntoView) hc.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); break; }
+      case 'hist-day': { histDay = histDay === a.dataset.d ? null : a.dataset.d; histOpen = {}; render(); if (histDay) histShow(); break; }
       case 'hist-open': { var ho = a.getAttribute('aria-expanded') === 'true', hb2 = document.getElementById('hist-body'); histOpen[a.dataset.id] = !ho; if (hb2) hb2.innerHTML = histBody(); break; }
       case 'hist-more': { histN += 10; var hb3 = document.getElementById('hist-body'); if (hb3) hb3.innerHTML = histBody(); break; }
       case 'hist-search': { histSearch = !histSearch; if (!histSearch) histQ = ''; render(); if (histSearch) { var hq = document.getElementById('hist-q'); if (hq) hq.focus(); } break; }
@@ -608,7 +639,51 @@
     state.body[dt] = rec; mark('body/' + dt); render(); toast('Saved');
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !scrim.hidden) { closeSheet(); summary = null; } else if (ev.key === 'Escape' && liftMenu) { liftMenu = false; render(); } });
+  /* Return on the keyboard (23 Dec 2026): in a set it goes to the row's next field, and from the last field it ticks the set.
+     In a sheet with one field it presses the sheet's button. An iPhone's number pad has no Return key; this is for keyboards that do. */
+  var ENTER_BTN = { 'weigh-in': 'weigh-save', 'step-in': 'step-save', 'pin-in': 'pin-save' };
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.isComposing) return;
+    var el = ev.target; if (!el || el.tagName !== 'INPUT') return;
+    if (ENTER_BTN[el.id]) { var sb = sheet.querySelector('[data-act="' + ENTER_BTN[el.id] + '"]'); if (sb) { ev.preventDefault(); sb.click(); } return; }
+    var row = el.closest ? el.closest('#view .set') : null;
+    if (!row) { if (el.classList.contains('note-in')) el.blur(); return; }
+    ev.preventDefault();
+    var ins = [].slice.call(row.querySelectorAll('input')), at = ins.indexOf(el), nx = ins[at + 1];
+    if (nx) { nx.focus(); try { nx.select(); } catch (e) {} return; }
+    var tk = row.querySelector('[data-act="tick"][aria-pressed="false"], [data-act="wtick"][aria-pressed="false"]');
+    if (tk) tk.click(); else el.blur();
+  });
+  /* ---- pulling a sheet down by its top closes it (23 Dec 2026) ----
+     The pull starts on the grab handle or the sheet's heading while the sheet is at its top; anywhere lower the sheet scrolls as before. */
+  var pull = null;
+  function pullEnd(close) {
+    var p = pull; pull = null; if (!p || !p.on) return;
+    if (close && reduceMotion) { dismissSheet(); return; }
+    if (close) { sheet.style.transition = 'transform 0.18s ease-in'; sheet.style.transform = 'translateY(100%)'; setTimeout(function () { if (!scrim.hidden && sheet.style.transform === 'translateY(100%)') dismissSheet(); }, 190); }
+    else { sheet.style.transition = 'transform 0.2s'; sheet.style.transform = ''; setTimeout(function () { if (!pull) sheet.style.transition = ''; }, 220); }
+  }
+  sheet.addEventListener('touchstart', function (ev) {
+    pull = null; if (ev.touches.length !== 1 || sheet.scrollTop > 0) return;
+    var t = ev.touches[0]; if (t.clientY - sheet.getBoundingClientRect().top > 72) return;
+    pull = { x: t.clientX, y: t.clientY, t: Date.now(), on: false, dy: 0 };
+  }, { passive: true });
+  sheet.addEventListener('touchmove', function (ev) {
+    if (!pull) return; var t = ev.touches[0], dx = t.clientX - pull.x, dy = t.clientY - pull.y;
+    /* the first movement decides: downward, the gesture is the pull's from here on; upward or sideways, it is left to the sheet */
+    if (!pull.mine) { if (dy > 0 && dy >= Math.abs(dx)) pull.mine = true; else { pull = null; return; } }
+    if (ev.cancelable) ev.preventDefault();
+    /* the finger went back up past where it started: the sheet scrolls as it would have */
+    if (dy < 0) { sheet.style.transform = ''; sheet.scrollTop = -dy; pull.dy = 0; pull.on = false; return; }
+    if (dy > 8) pull.on = true;
+    if (pull.on) { pull.dy = dy; sheet.style.transition = 'none'; sheet.style.transform = 'translateY(' + dy + 'px)'; }
+  }, { passive: false });
+  sheet.addEventListener('touchend', function (ev) { if (!pull) return; if (pull.on && ev.cancelable) ev.preventDefault(); pullEnd(pull.on && (pull.dy > 90 || (pull.dy > 36 && Date.now() - pull.t < 250))); });
+  sheet.addEventListener('touchcancel', function () { if (pull) pullEnd(false); });
   window.addEventListener('hashchange', fromHash);
+  window.addEventListener('popstate', backPop);
+  /* the extra history entry is only added once the app has been touched, so the browser never counts it as one to skip */
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (n) { document.addEventListener(n, function () { if (!backReady) { backReady = true; backSync(); } }, true); });
   var rz, lastW = window.innerWidth;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (window.innerWidth !== lastW && state.ui.tab === 'progress' && !isTyping()) { lastW = window.innerWidth; render(); } }, 200); });
   var lastPull = Date.now();
@@ -625,6 +700,10 @@
   var h0 = (location.hash || '').replace('#', '');
   if (h0 === 'log' || h0 === 'progress' || h0 === 'exercises') state.ui.tab = h0;
   else if (state.draft) state.ui.tab = 'log';
+  /* the first entry of the history gets its tab's name too, so that going back to it from another tab returns to that tab */
+  if (backOn && h0 !== state.ui.tab) { try { history.replaceState(history.state, '', '#' + state.ui.tab); } catch (e) {} }
+  /* the app puts every page where it belongs itself; left to the browser, each step through the history would move the page as well */
+  if (backOn) { try { history.scrollRestoration = 'manual'; backHere = !!(history.state && history.state.hd); } catch (e) {} }
   applyTheme();
   setInterval(applyTod, 60000);
   freshenDraft();

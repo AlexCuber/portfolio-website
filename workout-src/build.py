@@ -5,7 +5,7 @@ R = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(R, 'src'); D = 
 def rd(n): return open(os.path.join(S, n), encoding='utf-8').read()
 plan = json.load(open(os.path.join(S, 'plan.json'), encoding='utf-8'))
 js = 'window.PLAN_DATA = ' + json.dumps(plan, ensure_ascii=False, separators=(',', ':')) + ';\n'
-for n in ['illo-engine.js', 'illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'illo-poses4.js', 'library.js', 'prep.js', 'app-1-core.js', 'app-1b-coach.js', 'app-1c-setup.js', 'app-1d-endurance.js', 'app-2-views.js', 'app-2b-more.js', 'app-2c-helpers.js', 'app-2d-endurance.js', 'app-2e-lifts.js', 'app-2f-prep.js', 'app-3-events.js']:
+for n in ['illo-engine.js', 'illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'illo-poses4.js', 'library.js', 'prep.js', 'app-1-core.js', 'app-1b-coach.js', 'app-1c-setup.js', 'app-1d-endurance.js', 'app-2-views.js', 'app-2b-more.js', 'app-2c-helpers.js', 'app-2d-endurance.js', 'app-2e-lifts.js', 'app-2f-prep.js', 'app-2g-share.js', 'app-3-events.js']:
     js += rd(n).replace("if (typeof module !== 'undefined') module.exports = ILLO;", '').replace("if (typeof module !== 'undefined') module.exports = LIBRARY;", '').replace("if (typeof module !== 'undefined') module.exports = PREP;", '') + '\n'
 css = rd('app.css')
 m = re.search(r'/\*@DARK\{\*/(.*?)/\*\}@DARK\*/', css, re.S); dark = m.group(1).strip('\n')
@@ -57,7 +57,7 @@ for kind in ['artifact', 'pwa']:
             if f.endswith('.png'): shutil.copy(os.path.join(R, 'icons', f), os.path.join(out, 'icons', f))
         shutil.copy(os.path.join(S, 'OFL.txt'), os.path.join(out, 'fonts', 'OFL.txt'))
         man = {"name": "Hitit", "short_name": "Hitit", "description": "A gym logbook that works offline.", "start_url": "./", "scope": "./", "display": "standalone",
-               "orientation": "portrait", "background_color": "#08090a", "theme_color": "#08090a",
+               "orientation": "portrait", "background_color": "#eef4f4", "theme_color": "#eef4f4",
                "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
                          {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
         open(os.path.join(out, 'manifest.webmanifest'), 'w').write(json.dumps(man, indent=2) + '\n')

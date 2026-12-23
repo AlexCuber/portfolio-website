@@ -46,6 +46,11 @@ def run(kind, port):
                 c.close()
             # Try again reloads and still leaves it alone
             c, pg = page(broken, settle); pg.locator('[data-act="lost-retry"]').tap(); pg.wait_for_timeout(settle + 300)
+            for _ in range(8):   # the reload can take longer on a busy machine (it failed here twice for that reason alone)
+                try:
+                    if lost(pg): break
+                except Exception: pass
+                pg.wait_for_timeout(500)
             ok(lost(pg) and get(pg) == broken, 'Try again reloads without touching the log'); c.close()
             # Start a new log needs two taps and keeps the old text under the rescue key
             c, pg = page(broken, settle); pg.locator('[data-act="lost-new"]').tap(); pg.wait_for_timeout(250)

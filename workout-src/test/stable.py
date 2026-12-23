@@ -50,7 +50,7 @@ try:
                 ok(len(set(cells)) == 1 and len(cells) == len(re.sub(r'\D', '', t)), 'every digit of %s has the same width (%s)' % (t, sorted(set(cells))))
                 tr = pg.evaluate("(function(){var a=q('#wbar-clock').getBoundingClientRect(),b=q('#wbar-clock-t').getBoundingClientRect(),i=q('#wbar-clock svg').getBoundingClientRect();return [Math.round(i.left-a.left),Math.round(a.right-b.right)];})()")
                 ok(tr[0] >= 3 and tr[1] >= 3, 'and the time with its pause mark fits inside its space (%s px left, %s px right)' % tuple(tr))
-            js(pg, "clk('#wbar-clock')", 400); pa = pg.evaluate(BAR); ok(pg.evaluate("q('#wbar-sub').textContent") == 'Paused' and pa == go, 'paused: still in place'); js(pg, "clk('#wbar-clock')", 300)
+            js(pg, "clk('#wbar-clock')", 400); pa = pg.evaluate(BAR); ok(pg.evaluate("q('#wbar-state').textContent") == 'Paused' and pa == go, 'paused: the pill says so, and everything is still in place'); js(pg, "clk('#wbar-clock')", 300)
             js(pg, "clk('#view .set:not(.done) [data-act=\"tick\"]')", 700)
             rc = pg.evaluate(CELLS + "('#rest-t')"); ok(len(rc) >= 3 and len(set(rc)) == 1, 'the countdown has digits of one width too: %s' % rc)
             x1 = pg.evaluate("[q('#rest-step').getBoundingClientRect().left, q('[data-act=\"rest-skip\"]').getBoundingClientRect().left]"); pg.wait_for_timeout(1300)

@@ -101,7 +101,9 @@ var PREP = (function () {
     if (big(e)) return e.log === 'bw' ? { n: 2, how: 'easy' } : { n: (e.hi || 12) <= 10 ? 3 : 2, how: 'ramp' };
     return e.log === 'wr' ? { n: 1, how: 'light' } : null;
   }
-  function warmFor(items) {
+  /* skip: { id: 1 } for the moves swapped out in the app; they are never picked. Easy cardio cannot be swapped out. */
+  function warmFor(items, skip) {
+    skip = skip || {};
     var lifts = (items || []).filter(function (it) { return isLift(it.e); }), out = { steps: [], ramp: [], sec: 0 }, i, x, r;
     if (!lifts.length) return out;
     var anyBig = lifts.some(function (it) { return big(it.e); }), cardioFirst = items[0].e && items[0].e.log === 'cardio';
@@ -118,11 +120,11 @@ var PREP = (function () {
     var want = {}, served = {}, k = 0, picked = {}, n = 0, max = anyBig ? MAX_DRILLS : 2, p0 = patOf(lifts[0].e);
     function take(d) { picked[d.id] = 1; n++; out.steps.push(d); out.sec += d.sec; Object.keys(d.fit).forEach(function (p) { if (d.fit[p] >= 0.5) served[p] = (served[p] || 0) + 1; }); }
     lifts.forEach(function (it) { var p = patOf(it.e), w = Math.pow(0.6, k++) * (big(it.e) ? 1 : 0.5); want[p] = (want[p] || 0) + w; });
-    WARM.filter(function (d) { return d.fit[p0]; }).sort(function (a, b) { return b.fit[p0] - a.fit[p0]; }).slice(0, max >= MAX_DRILLS ? 2 : 1).forEach(function (d) { if (out.sec + d.sec <= WARM_MAX) take(d); });
+    WARM.filter(function (d) { return d.fit[p0] && !skip[d.id]; }).sort(function (a, b) { return b.fit[p0] - a.fit[p0]; }).slice(0, max >= MAX_DRILLS ? 2 : 1).forEach(function (d) { if (out.sec + d.sec <= WARM_MAX) take(d); });
     while (n < max) {
       var best = null, bs = 0.06;
       WARM.forEach(function (d) {
-        if (picked[d.id] || d.id === 'easy-cardio' || out.sec + d.sec > WARM_MAX) return;
+        if (picked[d.id] || skip[d.id] || d.id === 'easy-cardio' || out.sec + d.sec > WARM_MAX) return;
         var s = 0; Object.keys(d.fit).forEach(function (p) { if (want[p]) s += want[p] * d.fit[p] * Math.pow(0.5, served[p] || 0); });
         if (s > bs + 1e-9) { bs = s; best = d; }
       });
@@ -167,8 +169,9 @@ var PREP = (function () {
   function secOf(set) { var t = 0; set.forEach(function (s) { t += s.sec; }); return t; }
   /* First every worked muscle gets its own stretch. When that list would run past the limit, the general stretches come in:
      the best mix of own and general stretches that fits. */
-  function stretchFor(items) {
-    var nd = needOf(items), need = nd.need, cands = STRETCH.filter(function (s) { return Object.keys(s.cover).some(function (m) { return need[m] > 0; }); });
+  function stretchFor(items, skip) {
+    skip = skip || {};
+    var nd = needOf(items), need = nd.need, cands = STRETCH.filter(function (s) { return !skip[s.id] && Object.keys(s.cover).some(function (m) { return need[m] > 0; }); });
     var own = bestSet(cands.filter(function (s) { return !s.gen; }), need, Infinity, 99), general = false, set = own;
     if (secOf(own) > STRETCH_MAX || own.length > MAX_STRETCH) { set = bestSet(cands, need, STRETCH_MAX, MAX_STRETCH); general = true; }
     /* the hardest-worked muscle's stretch first */

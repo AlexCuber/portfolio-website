@@ -4,7 +4,7 @@
   function sportRow(it, e, i, s, ls) {
     var lt = ls ? Math.round(ls.r * 60) : null, id = it.u + '-' + i, u = UD(e), left = '';
     function fld(f, pre, val, ph, unit, label, mode) {
-      return '<div class="field"><input id="' + pre + '-' + id + '" type="text" inputmode="' + mode + '" autocomplete="off" data-f="' + f + '" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(val || '') + '" placeholder="' + ph + '" aria-label="Set ' + (i + 1) + ', ' + label + '"><span>' + unit + '</span></div>';
+      return '<div class="field"><input id="' + pre + '-' + id + '" type="text" inputmode="' + mode + '" enterkeyhint="' + (f === 'sec' ? 'done' : 'next') + '" autocomplete="off" data-f="' + f + '" data-u="' + it.u + '" data-i="' + i + '" value="' + esc(val || '') + '" placeholder="' + ph + '" aria-label="Set ' + (i + 1) + ', ' + label + '"><span>' + unit + '</span></div>';
     }
     var h = '<div class="set sp' + (s.d ? ' done' : '') + (s.d && s.pr ? ' pr' : '') + '"><span class="set-n">' + (i + 1) + '</span>' +
       fld('dist', 'd', s.dist, ls && ls.dist ? fmt(ls.dist) : '', u, 'distance in ' + u, 'decimal') +
