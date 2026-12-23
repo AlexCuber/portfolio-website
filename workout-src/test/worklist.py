@@ -107,7 +107,11 @@ try:
         tick(pg, U[0], 0); pg.wait_for_timeout(400); rs = pg.evaluate(ST)
         ok(rs[0] == 'Rest' and rs[1] != go[1] and pg.locator('#rest').is_visible(), 'after a ticked set, while the rest counts down, it says Rest in another colour: %s' % rs)
         ok(rs[2] == go[2] and abs(rs[3] - go[3]) <= 1 and go[2] >= 80, 'and it is exactly as wide as before (%s px)' % rs[2])
-        pg.locator('[data-act="rest-skip"]').tap(); pg.wait_for_timeout(500); g2 = pg.evaluate(ST); ok(g2[:3] == go[:3], 'Skip turns it back to Go')
+        pg.locator('[data-act="rest-skip"]').tap(); g2 = None
+        for _ in range(20):                                    # the colour fades, on a busy machine a little later
+            pg.wait_for_timeout(150); g2 = pg.evaluate(ST)
+            if g2[:3] == go[:3]: break
+        ok(g2[:3] == go[:3], 'Skip turns it back to Go')
         tick(pg, U[0], 1); pg.wait_for_timeout(300); pg.locator('#wbar-clock').tap(); pg.wait_for_timeout(400); ok(pg.evaluate(ST)[0] == 'Paused', 'pausing the workout ends the rest, and the pill says Paused')
         pg.locator('#wbar-clock').tap(); pg.wait_for_timeout(300)
         ok(pg.locator('#finish-btn').count() == 1 and pg.locator('#finish-btn').inner_text().strip().lower() == 'finish workout', 'Finish workout is the button at the end of the list')

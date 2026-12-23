@@ -16,6 +16,8 @@
   /* in a workout, a set that is a best is gold since 3 Dec 2026 (his request): its tick, its star and its fields. Records elsewhere stay the orange of --hot */
   --gold: #e8ad0c; --gold-ink: #7d5800; --gold-soft: #fff2c9; --gold-on: #3a2900;
   --series-1: #3f1a98; --series-1b: #9a4fe8; --series-2: #7d898c; --line-lo: #3f1a98; --line-mid: #6c33c4; --line-hi: #9a4fe8; --line-top: #9a4fe8; --chart-dot: #6c33c4;
+  /* the graphs of Lifts: a line runs from lo to hi, a dot is past or now, open is what is missing, rec a record */
+  --lf-lo: #b99cf0; --lf-mid: #6c33c4; --lf-hi: #3f1a98; --lf-now: #5a28b4; --lf-past: #9b73df; --lf-open: #72868a; --lf-rule: #a9bcbe; --lf-rec: #e2571a;
   --ring-mid: var(--teal); --ring-end: var(--accent); --mark: var(--green); --bar-card: var(--surface); --bar-btn: var(--surface-2);
   --s0-soft: var(--accent-soft); --s0-ink: var(--accent-ink); --s1-soft: var(--teal-soft); --s1-ink: var(--teal-ink); --s2-soft: var(--rose-soft); --s2-ink: var(--rose-ink);
   --s3-soft: var(--green-soft); --s3-ink: var(--green-ink); --s4-soft: var(--hot-soft); --s4-ink: var(--hot-ink);
@@ -51,6 +53,7 @@
   --hot: #ff8a4c; --hot-ink: #ffb38a; --hot-soft: #3b2010;
   --gold: #f6c744; --gold-ink: #ffdc7a; --gold-soft: #3a2e0c; --gold-on: #2e2100;
   --series-1: #7a52ea; --series-1b: #c39bff; --series-2: #7b8a8d; --line-lo: #7a52ea; --line-mid: #9d76f5; --line-hi: #c39bff; --line-top: #c39bff; --chart-dot: #a783f8;
+  --lf-lo: #5b3cc0; --lf-mid: #9d76f5; --lf-hi: #c39bff; --lf-now: #b48bff; --lf-past: #7650de; --lf-open: #688a90; --lf-rule: #3a565b; --lf-rec: #ff8a4c;
   --mark: var(--lime); --bar-card: var(--surface-2); --bar-btn: var(--line-strong);
   --violet: #9a85ff; --violet-ink: #b9a9ff; --violet-soft: #221b4d;
   --out: #8f78f5; --out-ink: #b9a9ff; --out-soft: #221b4d; --out-sky: #1f1a47; --sun: #f0b43c; --rose-ink: #ff9fc3; --rose-soft: #3a1626;
@@ -414,8 +417,6 @@ main { flex: 1; padding: 8px 16px 28px; display: flex; flex-direction: column; g
 .ms-list li.cur .st { color: var(--accent-ink); font-weight: 700; }
 .ms-bar { height: 8px; border-radius: var(--r-xs); background: var(--surface-2); overflow: hidden; }
 .ms-bar i { display: block; height: 100%; border-radius: var(--r-xs); background: var(--lime); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
-.dot3 { fill: var(--muted); opacity: 0.42; }
-.enter .dot3 { animation: fade 0.5s 0.2s both; }
 .info-btn { appearance: none; border: 1.5px solid var(--line-strong); background: none; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; font-size: var(--t-body); color: var(--ink-2); font-family: var(--font-body); padding: 0; flex: none; }
 .info-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
 .note { background: var(--surface-2); border-radius: var(--r-m); padding: 10px 12px; font-size: var(--t-label); color: var(--ink-2); line-height: 1.4; }
@@ -887,36 +888,13 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 :root[data-tod="evening"][data-theme="dark"]:not([data-app-theme="light"]) svg.out, :root[data-tod="evening"][data-app-theme="dark"] svg.out { --sky-a:#261a48; --sky-b:#81401f; --illo-bg:#532d34; --sun:#f58a36; --sun-x:8px; --sun-y:30px; --sun-k:0.6; --halo:0.22; }
 :root[data-tod="night"][data-theme="dark"]:not([data-app-theme="light"]) svg.out, :root[data-tod="night"][data-app-theme="dark"] svg.out { --sky-a:#0a081c; --sky-b:#1a1640; --illo-bg:#12102e; --hill-o:0.2; }
 
-/* ---------- Lifts: the four line colours, the swipe between exercises, the small options under a graph ---------- */
-/* four line colours, checked for colour-blind separation on the light and dark surfaces; the same in every theme */
-:root { --cat-1: #5a32c8; --cat-2: #2b9ac4; --cat-3: #c77a12; --cat-4: #a82a6e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-app-theme="light"]) { --cat-1: #7a5ce6; --cat-2: #38a2be; --cat-3: #b8862a; --cat-4: #c44a8a; } }
-:root[data-theme="dark"]:not([data-app-theme="light"]), :root[data-app-theme="dark"] { --cat-1: #7a5ce6; --cat-2: #38a2be; --cat-3: #b8862a; --cat-4: #c44a8a; }
-.chart[data-chart="exc"] { touch-action: pan-y; }
-.chart.from-r svg { animation: lift-in-r 0.28s ease-out; }
-.chart.from-l svg { animation: lift-in-l 0.28s ease-out; }
-@keyframes lift-in-r { from { transform: translateX(28px); opacity: 0; } }
-@keyframes lift-in-l { from { transform: translateX(-28px); opacity: 0; } }
-/* small options under the graph: joined pairs for either-or choices, a single pill for a switch */
+/* ---------- Personal bests: the small options over the list: joined ones for an either-or choice, a single pill for a switch ---------- */
 .opt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .mseg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px; }
 .opt { appearance: none; border: 0; background: none; color: var(--ink-2); border-radius: 999px; padding: 4px 11px; min-height: 30px; font-size: var(--t-label); font-weight: 600; white-space: nowrap; }
 .opt[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .opt.solo { border: 1px solid var(--line-strong); min-height: 36px; padding: 4px 13px; }
 .opt.solo[aria-pressed="true"] { border-color: var(--ink); }
-.opt-row .mseg + .mseg, .opt-row .mseg + .opt.solo { margin-left: auto; }
-
-.grid.zero { stroke: var(--line-strong); }
-.tip .trow { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.tip .trow i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
-
-/* ---------- Lifts: the best on an exercise's graph, and personal bests ---------- */
-.bestline { stroke: var(--hot); stroke-width: 1; stroke-dasharray: 3 4; }
-.bestdot { fill: none; stroke: var(--hot); stroke-width: 2; }
-.recdot { fill: var(--surface); stroke: var(--hot); stroke-width: 2; }
-rect.bar { opacity: 0.55; }
-rect.bar.last { opacity: 1; }
-.opt.solo.end { margin-left: auto; min-width: 44px; }
 .pb-head { margin: 0; font-size: var(--t-body); color: var(--ink-2); }
 .pb-head b { font-size: var(--t-num); color: var(--ink); margin-right: 2px; }
 .pbweeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; height: 104px; }
@@ -954,8 +932,8 @@ rect.bar.last { opacity: 1; }
 .card.lost { gap: 10px; }
 button.link { appearance: none; background: none; border: 0; padding: 12px 8px; font: inherit; font-weight: 600; }
 
-/* ---- type scale (L1). Text on reworked screens takes its size from these eight; older rules move over screen by screen ---- */
-:root { --t-cap: 0.75rem; --t-label: 0.8125rem; --t-body: 0.9375rem; --t-lead: 1.0625rem; --t-title: 1.25rem; --t-num: 1.75rem; --t-d1: 2.125rem; --t-d2: 2.625rem; }
+/* ---- type scale (L1). Text on reworked screens takes its size from these; older rules move over screen by screen. d3 is the one large number of a Lifts page ---- */
+:root { --t-cap: 0.75rem; --t-label: 0.8125rem; --t-body: 0.9375rem; --t-lead: 1.0625rem; --t-title: 1.25rem; --t-num: 1.75rem; --t-d1: 2.125rem; --t-d2: 2.625rem; --t-d3: 4.25rem; }
 
 /* ---- the workout as a list: one exercise open, the others folded to a line ---- */
 .wtop { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1128,39 +1106,6 @@ body.in-workout .toast { bottom: calc(92px + var(--safe-b)); }
 .card > .act { align-self: flex-start; }
 .btn.quiet { min-width: 44px; }
 
-/* ---------- Lifts in three levels (pull request #39): every muscle, one muscle, one exercise ---------- */
-/* one row of settings: what to measure, how far back, and the search */
-
-.mmenu { position: relative; }
-.mbtn { appearance: none; display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 10px 0 15px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: var(--t-label); font-weight: 600; white-space: nowrap; }
-.mbtn svg { width: 16px; height: 16px; fill: none; stroke: var(--ink-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.mlist { position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; min-width: 190px; display: flex; flex-direction: column; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); }
-.mlist button { appearance: none; border: 0; background: none; min-height: 44px; padding: 0 14px; border-radius: 999px; text-align: left; font-size: var(--t-body); font-weight: 500; color: var(--ink); }
-.mlist button[aria-checked="true"] { background: var(--surface-2); font-weight: 700; }
-/* level one: a tile for each muscle */
-
-   
-
-.chg { font-style: normal; font-size: var(--t-label); font-weight: 700; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.chg.up { color: var(--green-ink); }
-/* levels two and three: the way back and the title in place of the section switch */
-.lv-top { display: flex; flex-direction: column; gap: 2px; }
-.lv-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: -4px 0 0 -8px; }
-.lv-bar > .icon-btn { width: 44px; height: 44px; border-radius: 999px; color: var(--ink); }
-.lv-back { appearance: none; border: 0; background: none; display: inline-flex; align-items: center; gap: 2px; height: 44px; min-width: 0; padding: 0 12px 0 2px; border-radius: 999px; color: var(--accent-ink); font-size: var(--t-lead); font-weight: 600; }
-.lv-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.lv-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.lv-head h2 { min-width: 0; }
-.lift-nav { display: flex; align-items: center; gap: 2px; flex: none; }
-.lift-nav .icon-btn { width: 44px; height: 44px; border-radius: 999px; background: var(--surface); color: var(--ink); }
-.lift-nav .icon-btn svg { width: 20px; height: 20px; }
-.lift-nav small { min-width: 48px; text-align: center; font-size: var(--t-label); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-
-/* level two: the exercises of the muscle, which are also the graph's legend */
-
-/* level three: the latest number, the best and the change; then the last workouts */
-
 /* ---------- A session opened before it is started, the plan page, and the supplement ticks (pull request #41) ---------- */
 .wbar.pre .wbar-clock, .wbar.pre .wbar-prog { display: none; }
 .wbar.pre .wbar-min svg { transform: rotate(90deg); }
@@ -1258,180 +1203,207 @@ button.set-n::before { content: ""; position: absolute; inset: -11px; }
 :root[data-palette="rainbow"] .tab:nth-child(2)[aria-current="page"] { color: var(--rb-4); }
 :root[data-palette="rainbow"] .tab:nth-child(3)[aria-current="page"] { color: var(--rb-5); }
 
-/* ---------- Progress, Lifts: the flow of December 2026 (pull request #45, from the mock-ups "Lift progress redesign") ---------- */
-/* what a lift or a muscle is doing has its own colour, the same in every theme; the bars against the weekly target follow the theme */
-:root { --st-hold: #aebac0; --st-stuck: #e0792f; --st-stuck-bg: #fce9dc; --st-stuck-ink: #9a3f12; --st-slip: #b93a3a; --st-slip-bg: #f9e1e1; --st-slip-ink: #9c2323; --st-new: #6f9bd8; --st-new-bg: #e6eef8; --st-new-ink: #26548f; --st-under: #e0792f; --bb-fill: var(--accent); --bb-band: var(--accent-soft); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-app-theme="light"]) { --st-hold: #5d6b70; --st-stuck: #e58a47; --st-stuck-bg: #45260f; --st-stuck-ink: #f6b88e; --st-slip: #dc5a5a; --st-slip-bg: #481a1a; --st-slip-ink: #f4a6a6; --st-new-bg: #1a2c47; --st-new-ink: #a9c7f0; --st-under: #e58a47; } }
-:root[data-theme="dark"]:not([data-app-theme="light"]), :root[data-app-theme="dark"] { --st-hold: #5d6b70; --st-stuck: #e58a47; --st-stuck-bg: #45260f; --st-stuck-ink: #f6b88e; --st-slip: #dc5a5a; --st-slip-bg: #481a1a; --st-slip-ink: #f4a6a6; --st-new-bg: #1a2c47; --st-new-ink: #a9c7f0; --st-under: #e58a47; }
-.stc { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: var(--t-cap); font-weight: 700; white-space: nowrap; flex: none; background: var(--surface-2); color: var(--ink-2); }
-.stc svg, .sti svg, .dtag svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.sti { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
-.sti svg { width: 16px; height: 16px; }
-.stc.st-climb, .sti.st-climb { background: var(--green-soft); color: var(--green-ink); }
-.stc.st-stuck, .sti.st-stuck { background: var(--st-stuck-bg); color: var(--st-stuck-ink); }
-.stc.st-slip, .sti.st-slip { background: var(--st-slip-bg); color: var(--st-slip-ink); }
-.stc.st-new, .sti.st-new { background: var(--st-new-bg); color: var(--st-new-ink); }
-i.st-climb { background: var(--green); } i.st-hold { background: var(--st-hold); } i.st-stuck { background: var(--st-stuck); } i.st-slip { background: var(--st-slip); } i.st-new { background: var(--st-new); }
-.cap { margin: 0; font-size: var(--t-label); color: var(--muted); }
-.spc { flex: 1; }
-.dlt { font-style: normal; flex: none; min-width: 50px; text-align: right; font-size: var(--t-body); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tsp { width: 72px; height: 24px; flex: none; }
-.mr-a .tsp { flex: 0 1 72px; min-width: 36px; }
-.tsp path { fill: none; stroke: var(--chart-dot); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tsp circle { fill: var(--chart-dot); }
-.chev svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* the period sits in the page header on Lifts home and beside the way back on the deeper pages, which have no page header */
-.bar-x:empty { display: none; }
-.bar.has-x .sync span { display: none; }
-.bar.has-x .bar-r { flex: none; }
-.bar.has-x .bar-l, .bar.has-x .bar-l h1 { overflow: hidden; }
-.bar.has-x .bar-l h1 { white-space: nowrap; text-overflow: ellipsis; }
-.mmenu.per .mlist { left: auto; right: 0; }
+/* ---------- the deeper pages of Lifts: the way back and the title in place of the section switch ---------- */
 body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
-.lv-r { display: flex; align-items: center; gap: 6px; }
-.lv-r .icon-btn { width: 44px; height: 44px; border-radius: 999px; background: var(--surface); color: var(--ink); }
-.lv-head h2 { font-size: var(--t-d1); font-weight: 800; line-height: 1; }
+.lv-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: -4px 0 0 -8px; }
+.lv-back { appearance: none; border: 0; background: none; display: inline-flex; align-items: center; gap: 2px; height: 44px; min-width: 0; padding: 0 12px 0 2px; border-radius: 999px; color: var(--accent-ink); font-size: var(--t-lead); font-weight: 600; }
+.lf .lv-back { display: inline-flex; padding: 0 12px 0 2px; color: var(--accent-ink); font-size: var(--t-lead); font-weight: 600; }
+.lv-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.lv-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-head h2 { min-width: 0; font-size: var(--t-d1); font-weight: 800; line-height: 1; }
 .lv-head h2.long { font-size: var(--t-num); }
-.lv-top > .cap { margin-top: 2px; }
-/* sections that are a heading and a card of rows */
-.sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 4px 0; margin-bottom: -6px; }
-.sec-h span { font-size: var(--t-cap); color: var(--muted); white-space: nowrap; }
-.card.flush { padding: 0; gap: 0; overflow: hidden; }
-.card.flush > * + * { border-top: 1px solid var(--line); }
-.arow, .mrow, .xrow, .brow, .more-row, button.trow { appearance: none; border: 0; background: none; width: 100%; text-align: left; color: var(--ink); font: inherit; }
-.arow:active, .mrow:active, .xrow:active, .brow:active, button.trow:active { background: var(--surface-2); }
-.arow, .brow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; }
-.arow .txt, .brow .txt, .xrow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.arow .txt b, .brow .txt b { font-size: var(--t-body); font-weight: 700; line-height: 1.3; }
-.arow .txt small, .brow .txt small { font-size: var(--t-label); color: var(--muted); line-height: 1.35; }
-.brow .txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.brow .tsp { width: 56px; }
-.arow .chev { padding: 0; }
-.more-row { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 16px; font-size: var(--t-body); font-weight: 600; color: var(--accent-ink); }
-.more-row svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* Lifts home */
-.lsum { gap: 0; padding: 18px 18px 6px; }
-.lsum h2, .story h2 { font-family: var(--font-body); font-size: var(--t-title); font-weight: 700; text-transform: none; letter-spacing: -0.01em; line-height: 1.3; }
-.lsum h2 { margin-top: 4px; }
-.lsum .sub { margin: 8px 0 0; font-size: var(--t-label); }
-.lsum-bar { display: flex; gap: 2px; height: 10px; margin-top: 12px; }
-.lsum-bar i { min-width: 5px; }
-.lsum-bar i:first-child { border-radius: 999px 0 0 999px; }
-.lsum-bar i:last-child { border-radius: 0 999px 999px 0; }
-.lsum-bar i:only-child { border-radius: 999px; }
-.lsum-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: var(--t-cap); color: var(--ink-2); }
-.lsum-leg span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.lsum-leg i { width: 8px; height: 8px; border-radius: 50%; }
-.lsum-link { appearance: none; border: 0; border-top: 1px solid var(--line); background: none; display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin-top: 10px; padding: 0; font: inherit; font-size: var(--t-body); font-weight: 600; color: var(--accent-ink); }
-.lsum-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.mrow { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
-.mr-a { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.mr-a > b { font-size: var(--t-body); font-weight: 700; white-space: nowrap; }
-.mr-b { display: flex; align-items: center; gap: 10px; }
-.mr-b small, .trow small { font-size: var(--t-cap); color: var(--muted); white-space: nowrap; }
-.mr-b small b, .trow small b { color: var(--ink); font-weight: 700; }
+.lift-nav { display: flex; align-items: center; gap: 2px; flex: none; }
+.lift-nav .icon-btn { width: 44px; height: 44px; border-radius: 999px; color: var(--ink-2); }
+.lift-nav .icon-btn svg { width: 20px; height: 20px; }
+.lift-nav small { min-width: 48px; text-align: center; font-size: var(--t-label); font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+/* ---------- Progress, Lifts: one number, one sentence, one line (23 Dec 2026, from the canvas "Hitit Lifts redesign") ---------- */
+/* Everything lies on the page; only what can be acted on sits on a card. Text starts 20 px from the edge, where the graphs start. */
+.lf { display: flex; flex-direction: column; margin: 0 -16px; min-width: 0; }
+.lf .lv-bar { margin: -4px 8px 0; }
+.lf h3 { font-family: var(--font-body); font-size: var(--t-title); font-weight: 700; line-height: 1.25; letter-spacing: -0.005em; text-transform: none; }
+.lf button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.lf svg text { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+.lf svg .lf-name { font-weight: 600; fill: var(--ink-2); stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+.lf-card svg .lf-name { stroke: var(--surface); }
+/* the top of a page */
+.lf-top { padding: 4px 20px 0; }
+.lf-top[data-swipe] { touch-action: pan-y; }
+.lf-top .lv-head { margin-bottom: 4px; }
+.lf-t { display: flex; align-items: center; gap: 10px; }
+.lf .lf-t h3 { font-size: var(--t-lead); font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+.lf .info-btn { width: 26px; height: 26px; border: 1.5px solid var(--line-strong); text-align: center; font-size: var(--t-label); font-weight: 700; color: var(--muted); }
+.lf-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-top: 4px; }
+.lf-num b { margin-left: -2px; font-family: var(--font-display); font-weight: 800; font-size: var(--t-d3); line-height: 0.98; letter-spacing: -0.005em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lf-num b.sm, .lf-lead { font-size: var(--t-d2); }
+.lf-lead { margin-top: 4px; font-family: var(--font-display); font-weight: 800; line-height: 1; text-transform: uppercase; }
+.lf-num span { font-size: var(--t-body); font-weight: 500; color: var(--muted); white-space: nowrap; }
+.lf-say { min-height: 2.8em; margin-top: 7px; font-size: var(--t-lead); line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
+.lf-hero.plain .lf-say { min-height: 0; }
+.lf-cap { margin-top: 4px; font-size: var(--t-body); line-height: 1.4; color: var(--muted); }
+/* the graph: one bold line for the whole, thin ones for its parts, all from the same 0 */
+.lf-g { display: block; margin-top: 6px; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.lf-g:focus-visible { outline-offset: -4px; border-radius: var(--r-l); }
+.lf-g svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+.lf-zero { stroke: var(--lf-rule); stroke-width: 1; }
+.lf-ten { stroke: var(--lf-rule); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; }
+.lf-mark { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.lf-hair { stroke: var(--ink-2); stroke-width: 1; }
+.lf-thin { fill: none; stroke: var(--lf-mid); stroke-width: 1.25; stroke-opacity: 0.36; stroke-linejoin: round; }
+.lf-line { fill: none; stroke: var(--lf-hi); stroke-width: 3.25; stroke-linecap: round; stroke-linejoin: round; }
+.lf-s0 { stop-color: var(--lf-lo); } .lf-s1 { stop-color: var(--lf-mid); } .lf-s2 { stop-color: var(--lf-hi); }
+.lf-bead { fill: var(--bg); stroke: var(--lf-mid); stroke-width: 1.6; }
+.lf-rec { fill: var(--lf-rec); stroke: var(--bg); stroke-width: 1.6; }
+.lf-end { fill: var(--lf-hi); stroke: var(--bg); stroke-width: 3; }
+.lf-dot { fill: var(--lf-now); } .lf-past { fill: var(--lf-past); } .lf-open { fill: none; stroke: var(--lf-open); stroke-width: 1.2; }
+.lf-ax { position: relative; height: 20px; margin: 0 20px; font-size: var(--t-cap); color: var(--muted); white-space: nowrap; }
+.lf-ax span { position: absolute; left: 0; top: 0; } .lf-ax .r { left: auto; right: 0; } .lf-ax .m { transform: translateX(-50%); }
+.lf-ax2 { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; padding-left: 34px; font-size: var(--t-cap); color: var(--muted); white-space: nowrap; }
+.lf-ax2 .r { margin-left: auto; }
+.lf-strip { position: relative; height: 24px; margin: 6px 20px 0; font-size: var(--t-cap); font-weight: 600; color: var(--ink-2); }
+.lf-strip span { position: absolute; top: 0; padding-top: 4px; border-top: 2px solid var(--lf-rule); white-space: nowrap; overflow: hidden; }
+.lf-strip b { position: absolute; left: 0; top: 6px; font-weight: 600; } .lf-strip b.r { left: auto; right: 0; }
+.lf-pills, .lf-sw { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2); }
+.lf-pills { width: fit-content; margin: 12px auto 0; }
+.lf .lf-pills button, .lf .lf-sw button { position: relative; height: 40px; min-width: 44px; padding: 0 17px; border-radius: 999px; font-size: var(--t-body); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.lf .lf-sw button { height: 32px; padding: 0 12px; font-size: var(--t-label); }
+.lf-pills button::before { content: ''; position: absolute; inset: -2px 0; } .lf-sw button::before { content: ''; position: absolute; inset: -6px 0; }
+.lf .lf-pills button[aria-pressed="true"], .lf .lf-sw button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(8, 32, 36, 0.16); }
+/* a section: a finding as its heading, what the marks mean below it, then the marks */
+.lf-sec { margin-top: 30px; min-width: 0; }
+.lf-h { padding: 0 20px; margin-bottom: 10px; }
+.lf-h p { margin-top: 3px; font-size: var(--t-label); line-height: 1.4; color: var(--muted); text-wrap: pretty; }
+.lf-hr { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.lf-sw { flex: none; margin: -4px -4px 0 0; }
+.lf h3.lf-rh::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--lf-rec); vertical-align: 2px; }
+.lf-in { margin: 0 20px; } .lf-in svg { display: block; }
+/* a part as a bar from the same 0 */
+.lf-rows, .lf-off { margin: 0 8px 0 20px; }
+.lf .lf-row { display: block; width: 100%; padding: 0 12px 0 0; }
+.lf-row:active, .lf-ses:active, .lf-do:active, .lf-links button:active, button.lf-card:active { opacity: 0.6; }
+.lf .lf-row.m { display: grid; grid-template-columns: 94px minmax(0, 1fr) 70px 15px; align-items: center; height: 44px; }
+.lf .lf-row.x { padding: 11px 12px 11px 0; } .lf .lf-row.x.t { padding: 8px 12px 7px 0; }
+.lf .lf-row.o, .lf .lf-row.n { display: flex; align-items: center; gap: 9px; min-height: 48px; }
+.lf .lf-off .lf-row.o { min-height: 44px; }
+.lf-a { display: flex; align-items: center; gap: 9px; }
+.lf-n { min-width: 0; font-size: var(--t-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-a .lf-n, .lf-row.o .lf-n, .lf-row.n .lf-n { flex: 1; }
+.lf-v, .lf-cl b, .lf-set > b { font-family: var(--font-display); font-weight: 700; font-size: var(--t-title); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lf-row.m .lf-v { padding-right: 9px; text-align: right; }
+.lf-none { font-size: var(--t-label); color: var(--muted); white-space: nowrap; }
+.lf-row > svg, .lf-a > svg, .lf-ses > svg, .lf-links svg, .lf-card.say > svg:last-child { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
+.lf-tr { position: relative; display: block; height: 44px; }
+.lf-row.m .lf-tr { margin-right: 8px; }
+.lf-row.x .lf-tr { height: 20px; margin: 1px 0 2px; } .lf-row.x.t .lf-tr { height: 16px; margin: 0; }
+.lf-tr::before { content: ''; position: absolute; left: var(--z); top: 0; bottom: 0; width: 1px; background: var(--lf-rule); }
+.lf-row.x .lf-tr::before { top: 3px; bottom: 3px; } .lf-row.x.t .lf-tr::before { top: 1px; bottom: 1px; }
+.lf-tr i { position: absolute; left: var(--a); width: var(--w); top: calc(50% - 1.5px); height: 3px; border-radius: 999px; background: linear-gradient(90deg, var(--lf-lo), var(--lf-now)); }
+.lf-tr b { position: absolute; left: calc(var(--x) - 5.5px); top: calc(50% - 5.5px); width: 11px; height: 11px; border-radius: 50%; background: var(--lf-now); }
+.lf-tr.flat i { background: var(--lf-open); } .lf-tr.flat b { border: 2.5px solid var(--lf-open); background: var(--bg); }
+.lf-c { display: flex; align-items: center; gap: 7px; font-size: var(--t-label); color: var(--muted); }
+.lf-c b { font-weight: 600; color: var(--ink-2); }
+.lf-c svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lf-nil { padding: 14px 0; color: var(--muted); }
+.lf-find { margin: 14px 16px 6px; }
+/* dots: a rep, a set, a session. An open one is missing, a lighter one is from before */
+.lf-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.lf-dots i, .lf-key i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--lf-now); }
+.lf-dots i.p { background: var(--lf-past); }
+.lf-dots i.o, .lf-key i.o { border: 1.5px solid var(--lf-open); background: none; }
+/* cards: what to do next, and what the log says */
+.lf-card, .lf-do { background: var(--surface); border-radius: var(--r-l); box-shadow: var(--card-shadow); }
+.lf .lf-card, .lf .lf-do { border: 1px solid var(--card-line); background: var(--surface); }
+.lf-card { margin: 0 16px; padding: 15px 20px 16px; }
+.lf-todo { display: flex; gap: 10px; overflow-x: auto; margin-bottom: -28px; padding: 2px 16px 40px; scroll-snap-type: x proximity; scroll-padding-left: 16px; scrollbar-width: none; }
+.lf-todo::-webkit-scrollbar { display: none; }
+.lf .lf-do { flex: none; display: flex; flex-direction: column; width: 228px; padding: 14px 18px 15px; scroll-snap-align: start; }
+.lf-do small { font-size: var(--t-label); font-weight: 600; color: var(--muted); }
+.lf-do strong { font-size: var(--t-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-do .s, .lf-card > .s { font-size: var(--t-label); color: var(--ink-2); white-space: nowrap; }
+.lf-ft { display: flex; align-items: center; gap: 9px; margin: 9px 0 7px; font-family: var(--font-display); font-weight: 800; font-size: var(--t-d1); line-height: 1; white-space: nowrap; }
+.lf-card > .lf-ft { margin-top: 0; }
+.lf-ft i { font-style: normal; font-weight: 700; color: var(--muted); }
+.lf-ft svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lf-ft small { align-self: flex-end; margin-left: -3px; padding-bottom: 4px; font-family: var(--font-body); font-size: var(--t-body); font-weight: 600; color: var(--ink-2); }
+.lf-ft b.w { font-size: var(--t-num); line-height: 1.22; }
+.lf-card.sets { padding: 11px 18px 11px 20px; }
+.lf-set { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; min-height: 32px; }
+.mix .lf-set { grid-template-columns: 92px minmax(0, 1fr) auto; }
+.lf-set > span:first-child { font-size: var(--t-label); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.lf-set .lf-dots { flex-wrap: nowrap; gap: var(--g); } .lf-set .lf-dots i { width: var(--z); height: var(--z); }
+.lf-nx .lf-dots i.o { border-color: var(--ink-2); }
+.lf-set > b { min-width: 30px; text-align: right; }
+.lf .lf-card.say { display: grid; grid-template-columns: minmax(0, 1fr) 118px 15px; gap: 14px; align-items: center; width: calc(100% - 32px); padding: 16px 14px 16px 20px; }
+.lf-card.say strong, .lf-card.wait strong { display: block; font-size: var(--t-body); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.lf-card.say small { display: block; margin-top: 3px; font-size: var(--t-label); color: var(--muted); }
+.lf-card.say svg { overflow: visible; }
+.lf-card.wait .lf-dots { gap: 5px; margin-top: 10px; }
+.lf-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 16px 0; }
+.lf .lf-links button { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 52px; padding: 0 14px 0 20px; border: 1px solid var(--card-line); border-radius: 999px; background: var(--surface); box-shadow: var(--card-shadow); font-size: var(--t-body); font-weight: 600; white-space: nowrap; }
+.lf-sec + .lf-links { margin-top: 24px; }
+/* the map: work to the right, gain upwards */
+.lf-map { position: relative; margin: 14px 20px 0; cursor: pointer; }
+.lf-map svg { display: block; overflow: visible; }
+.lf .lf-map button { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%; pointer-events: none; }
+/* volume */
+.lf-vol .lf-g { margin-top: 0; }
+.lf-stem { fill: none; stroke: var(--lf-past); stroke-linecap: round; } .lf-knob { fill: var(--lf-past); }
+.lf-stem.now { stroke: var(--lf-now); } .lf-knob.now { fill: var(--lf-now); }
+.lf-stem.top { stroke: var(--lf-rec); } .lf-knob.top { fill: var(--lf-rec); }
+/* how long each weight took, the last sessions, the records */
+.lf-cl { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 34px; }
+.lf-cl .lf-dots { padding: 7px 0; } .tiny .lf-cl .lf-dots { gap: 3px; } .tiny .lf-cl .lf-dots i { width: 7px; height: 7px; }
+.lf-cl small { font-size: var(--t-label); color: var(--ink-2); white-space: nowrap; } .lf-cl.cur small { font-weight: 700; color: var(--ink); }
+.lf-cl.nx b, .lf-cl.nx small { color: var(--muted); } .lf-cl.nx .lf-dots i { border-color: var(--ink-2); }
+.lf .lf-ses { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto 15px; align-items: center; gap: 6px; width: 100%; min-height: 46px; padding: 6px 12px 6px 0; }
+.lf-ses span, .lf-ses em { font-style: normal; font-size: var(--t-label); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.lf-ses b { font-size: var(--t-body); font-weight: 500; line-height: 1.3; }
+.lf-ses em.up { color: var(--ink); }
+.lf .lf-more { min-height: 46px; padding: 0 20px 0 0; font-size: var(--t-body); font-weight: 600; color: var(--accent-ink); }
+.lf-recs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 0 20px; }
+.lf-recs b { display: block; font-family: var(--font-display); font-weight: 700; font-size: var(--t-num); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lf-recs span { display: block; font-size: var(--t-label); font-weight: 600; color: var(--ink-2); } .lf-recs small { font-size: var(--t-cap); color: var(--muted); }
+/* the lessons */
+.lf .lf-card.les { margin-top: 14px; padding: 18px 20px; }
+.lf-b { margin-top: 12px; } .lf-b > svg { display: block; overflow: visible; }
+.les > p { margin-top: 10px; font-size: var(--t-label); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.lf-l { fill: none; stroke: var(--lf-now); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .lf-l.past { stroke: var(--lf-past); } .say .lf-l { stroke-width: 2.25; }
+.lf-gap { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; }
+.lf-node { fill: var(--surface); stroke: var(--lf-now); stroke-width: 1.5; }
+.lf-avg { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.lf-pace { display: grid; gap: 14px; } .lf-pace p { display: flex; justify-content: space-between; font-size: var(--t-body); } .lf-pace b { font-weight: 600; }
+.lf-pace .lf-dots { gap: 5px; margin: 6px 0 4px; } .lf-pace small { font-size: var(--t-label); color: var(--muted); }
+.lf-mini-d { display: grid; gap: 9px; justify-items: end; } .lf-mini-d .lf-dots { flex-wrap: nowrap; gap: 3px; } .lf-mini-d .lf-dots i { width: 6.6px; height: 6.6px; }
+.lf-rest { position: relative; } .lf-rest b { position: absolute; left: 0; top: 2px; font-size: var(--t-label); font-weight: 600; } .lf-rest small { position: absolute; left: 0; top: 21px; font-size: var(--t-cap); color: var(--muted); } .lf-rest svg { position: absolute; left: 0; top: 0; overflow: visible; }
+/* the sheets of Lifts: one session set by set, and how the number is made */
+.lf-sh { font-size: var(--t-title); font-weight: 700; line-height: 1.3; }
+.lf-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--t-label); color: var(--muted); } .lf-key span { display: inline-flex; align-items: center; gap: 7px; }
+.sheet .lf-facts { gap: 0; margin: 4px 0 0; border-top: 1px solid var(--line); } .lf-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: var(--t-body); }
+.sheet .lf-facts dt { font-size: inherit; font-weight: 400; } .lf-facts dd { margin: 0; font-weight: 600; text-align: right; }
+.sheet .lf-dl { gap: 13px; margin: 4px 0 8px; } .lf-dl > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; font-size: var(--t-body); line-height: 1.42; } .sheet .lf-dl dt { font-size: inherit; font-weight: 700; color: var(--ink); } .lf-dl dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 360px) {
+  .lf .lf-row.m { grid-template-columns: 88px minmax(0, 1fr) 62px 15px; } .lf-row.m .lf-v { padding-right: 6px; }
+  .lf .lf-pills button { padding: 0 12px; } .lf-num b { font-size: var(--t-d2); } .lf-recs b { font-size: var(--t-title); }
+  .lf .lf-links button { padding: 0 10px 0 15px; } .lf .lf-ses { grid-template-columns: 50px minmax(0, 1fr) auto 15px; } .lf-ses b { font-size: var(--t-label); }
+  .lf .lf-card.say { grid-template-columns: minmax(0, 1fr) 96px 15px; } .lf-card.say > svg:not(:last-child) { width: 96px; height: auto; }
+}
+
+/* ---------- Overview: which muscle groups are on target; the bars against the weekly target follow the theme ---------- */
+:root { --st-under: #e0792f; --bb-fill: var(--accent); --bb-band: var(--accent-soft); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-app-theme="light"]) { --st-under: #e58a47; } }
+:root[data-theme="dark"]:not([data-app-theme="light"]), :root[data-app-theme="dark"] { --st-under: #e58a47; }
+.cap { margin: 0; font-size: var(--t-label); color: var(--muted); }
+.chev svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .bbar { position: relative; flex: none; display: block; width: 180px; max-width: 55%; height: 16px; }
 .bbar::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 8px; border-radius: var(--r-xs); background: var(--surface-2); }
 .bb-band { position: absolute; top: 0; height: 16px; border-radius: var(--r-xs); background: var(--bb-band); }
 .bb-fill { position: absolute; left: 0; top: 4px; height: 8px; border-radius: 0 var(--r-xs) var(--r-xs) 0; background: var(--bb-fill); }
 .bbar.under .bb-fill { background: var(--st-under); }
-.bb-key { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; padding: 0 4px; font-size: var(--t-cap); color: var(--muted); }
-.bb-key i { flex: none; width: 28px; height: 14px; border-radius: var(--r-xs); background: var(--bb-band); }
-.btn.dark { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; min-height: 54px; }
-.btn.dark svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.btn.dark:active { background: var(--ink-2); }
-/* one muscle group */
-.story { gap: 8px; padding: 18px; }
-.story > div { display: flex; }
-.story p { margin: 0; font-size: var(--t-body); color: var(--ink-2); line-height: 1.4; text-wrap: pretty; }
-.ch-h { margin: 0; font-family: var(--font-body); font-size: var(--t-body); font-weight: 700; }
-.shade { fill: var(--ink); opacity: 0.06; }
-.chart text.shade-t { fill: var(--muted); }
-.sc-band { fill: var(--bb-band); }
-.sc-bar { fill: var(--bb-fill); }
-.sc-bar.under { fill: var(--st-under); }
-.wtick { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.xrow { display: flex; align-items: center; gap: 12px; padding: 14px; }
-.xrow .txt { gap: 6px; }
-.xrow .txt > b { font-size: var(--t-body); font-weight: 700; line-height: 1.3; }
-.xr-m { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.xr-m small { font-size: var(--t-label); color: var(--ink-2); white-space: nowrap; }
-.xr-n { font-size: var(--t-label); color: var(--ink-2); line-height: 1.35; }
-.xr-n b { font-weight: 700; color: var(--ink); }
-.xr-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-/* one exercise */
-.xhead { gap: 14px; padding: 18px; }
-.xh-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.xh-top > div:first-child { min-width: 0; }
-.xh-big { margin: 0; font-size: var(--t-d2); font-weight: 800; line-height: 1.12; white-space: nowrap; }
-.xh-big i { font-style: normal; }
-.xh-sets { margin: -10px 0 0; font-size: var(--t-body); color: var(--ink-2); }
-.xh-st { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.xh-st p { margin: 0; font-size: var(--t-label); color: var(--ink-2); text-align: right; white-space: nowrap; }
-.xh-st p b { color: var(--ink); }
-.xh-line { margin: -6px 0 0; font-size: var(--t-body); font-weight: 600; }
-.nextp { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--r-m); background: var(--surface-2); }
-.nextp h3 { font-size: var(--t-lead); font-weight: 800; color: var(--accent-ink); }
-.nextp p { margin: 0; font-size: var(--t-body); font-weight: 600; line-height: 1.4; text-wrap: pretty; }
-.nextp.solo { border-radius: var(--r-l); padding: 14px 16px; background: var(--accent-soft); }
-.rgrid { display: grid; align-items: center; gap: 6px 4px; margin-top: 2px; }
-.rg-l { font-size: var(--t-cap); color: var(--ink-2); white-space: nowrap; }
-.rg-h { text-align: center; font-size: var(--t-cap); color: var(--muted); font-variant-numeric: tabular-nums; }
-.rgrid i { height: 10px; border-radius: 999px; background: var(--line-strong); }
-.rgrid i.on { background: var(--green); }
-.rgrid b { text-align: right; font-size: var(--t-label); font-weight: 700; font-variant-numeric: tabular-nums; }
-.rg-ok { display: grid; place-items: center; }
-.rg-ok svg { width: 14px; height: 14px; fill: none; stroke: var(--green-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.segs { display: flex; gap: 4px; }
-.segs i { flex: 1; height: 8px; border-radius: 999px; background: var(--line-strong); }
-.segs i.on { background: var(--st-new); }
-.lens-h p { margin: 0; }
-.lens-h > p:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
-.lens-h .num { font-size: var(--t-d1); font-weight: 800; line-height: 1.15; white-space: nowrap; }
-.lens-h span { font-size: var(--t-label); color: var(--muted); }
-.lens-h .lens-d { margin-top: 4px; font-size: var(--t-body); font-weight: 700; }
-.lens-h .lens-x { margin-top: 4px; min-height: 54px; font-size: var(--t-label); color: var(--muted); line-height: 1.4; text-wrap: pretty; }
-.rseg { align-self: center; display: inline-flex; border-radius: 999px; background: var(--surface-2); }
-.rseg .opt { min-width: 64px; min-height: 40px; font-size: var(--t-body); font-weight: 700; color: var(--ink); }
-.rseg .opt[aria-pressed="true"] { color: var(--bg); }
-.rseg .opt::before { inset: -2px 0; }
-.bests3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.bests3 > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.bests3 span { font-size: var(--t-cap); color: var(--muted); }
-.bests3 b { font-size: var(--t-num); font-weight: 800; line-height: 1.1; white-space: nowrap; }
-.bests3 small { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: var(--t-cap); color: var(--ink-2); }
-.bests3 .pill { font-style: normal; padding: 1px 7px; font-size: var(--t-cap); }
-.srow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 16px; }
-.srow span { flex: none; width: 56px; font-size: var(--t-label); font-weight: 600; }
-.srow b { flex: 1; min-width: 0; font-size: var(--t-body); font-weight: 400; font-variant-numeric: tabular-nums; }
-.dtag { font-style: normal; display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: var(--t-label); font-weight: 700; color: var(--ink-2); white-space: nowrap; }
-.dtag.up { color: var(--green-ink); }
-.dtag.dn { color: var(--st-slip-ink); }
-.vs { gap: 14px; }
-.vs-leg { display: flex; align-items: center; gap: 14px; font-size: var(--t-cap); color: var(--ink-2); }
-.vs-leg span { display: inline-flex; align-items: center; gap: 5px; }
-.vs-leg small { font-size: var(--t-cap); color: var(--muted); }
-.vs-leg i { width: 10px; height: 10px; border-radius: var(--r-xs); }
-.vs-leg i, .vs-bar i { background: var(--chart-dot); }
-.vs-leg i.old, .vs-bar i.old { opacity: 0.5; }
-.vs-set { display: flex; flex-direction: column; gap: 5px; }
-.vs-top { display: flex; justify-content: space-between; align-items: center; min-height: 18px; }
-.vs-top b { font-size: var(--t-label); font-weight: 600; }
-.vs-top small { font-size: var(--t-label); color: var(--muted); }
-.vs-bar { display: flex; align-items: center; gap: 6px; height: 12px; }
-.vs-bar i { height: 8px; min-width: 4px; border-radius: 0 var(--r-xs) var(--r-xs) 0; }
-.vs-bar b { font-size: var(--t-cap); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-/* every lift on one board */
-.bd-ctl { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px; min-height: 44px; }
-.bd-ctl p { margin: 0; font-size: var(--t-body); color: var(--muted); white-space: nowrap; }
-.bd-ctl p b { color: var(--ink); font-weight: 700; }
-.mbtn.plain { border-color: transparent; background: none; color: var(--accent-ink); padding: 0 0 0 8px; font-size: var(--t-body); }
-.mbtn.plain svg { stroke: var(--accent-ink); }
 .bd-h { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; }
 .bd-h b { font-size: var(--t-body); font-weight: 700; color: var(--ink-2); }
 .bd-h i { font-style: normal; font-size: var(--t-cap); font-weight: 700; background: var(--surface-2); color: var(--ink-2); border-radius: 999px; padding: 2px 8px; }
-.bd-all { appearance: none; border: 0; background: none; margin-left: auto; min-height: 44px; padding: 0 0 0 12px; font: inherit; font-size: var(--t-body); font-weight: 600; color: var(--accent-ink); }
-/* Overview: which muscle groups are on target */
+button.trow { appearance: none; border: 0; background: none; width: 100%; text-align: left; color: var(--ink); font: inherit; }
+button.trow:active { background: var(--surface-2); }
 .seg.mus3 { grid-auto-columns: auto; }
 .seg.mus3 button { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
 .tgt { display: flex; flex-direction: column; gap: 12px; }
@@ -1449,14 +1421,9 @@ body.lv-deep main { padding-top: calc(16px + var(--safe-t)); }
 .trow .bbar { width: 130px; max-width: 36%; }
 .trow small { flex: none; min-width: 56px; text-align: right; }
 .trow .chev { flex: none; width: 18px; padding: 0; }
-@media (max-width: 360px) {
-  .seg.mus3 button { font-size: var(--t-label); padding-left: 4px; padding-right: 4px; }
-  .xh-big { font-size: var(--t-d1); } .bests3 { gap: 8px; } .bests3 b { font-size: var(--t-title); } .bests3 span { min-height: 32px; }
-  .bbar { width: 140px; } .brow .tsp, .bd-ctl p span { display: none; }
-  .srow { gap: 8px; padding: 6px 12px; } .srow span { width: 48px; } .srow b { font-size: var(--t-label); }
-}
-/* on the narrowest phones the status of a muscle is its icon alone; the word is still read out */
-@media (max-width: 340px) { .mr-a .stc { width: 24px; padding: 0; justify-content: center; gap: 0; } .mr-a .stc span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.trow small { font-size: var(--t-cap); color: var(--muted); white-space: nowrap; }
+.trow small b { color: var(--ink); font-weight: 700; }
+@media (max-width: 360px) { .seg.mus3 button { font-size: var(--t-label); padding-left: 4px; padding-right: 4px; } .bbar { width: 140px; } }
 
 /* ---------- the Rest / Go pill on a running workout's bar (7 Dec 2026) ---------- */
 .wbar-state { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 40px; border-radius: 999px; background: var(--lime); color: var(--lime-ink); font-family: var(--font-display); font-weight: 700; font-size: var(--t-lead); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 0.25s, color 0.25s; }

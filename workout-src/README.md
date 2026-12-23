@@ -13,7 +13,7 @@ Python 3.9 or newer, nothing to install. `dist/` is not kept in git.
 ## Test
 
     pip install playwright
-    python3 test/all.py             # everything, about 12 minutes
+    python3 test/all.py             # everything, about 20 minutes
     python3 test/all.py lifts tod   # only the tests whose name matches
 
 The tests drive the built app in a phone-sized browser. They use Google Chrome where it is
@@ -34,7 +34,7 @@ The files in `test/` that `all.py` does not list (`step12.py`, `step34.py`, `edg
 
 | Path | What it is |
 |---|---|
-| `src/app-*.js` | The app in ten parts that share one function scope: state and storage, coaching, first run, endurance, views, the Lifts pages (`app-2e-lifts.js`), events |
+| `src/app-*.js` | The app in thirteen parts that share one function scope: state and storage, coaching, first run, endurance, views, the Lifts pages (`app-2e-lifts.js`, and `app-2h-lessons.js` for "What your log says"), warm-up and stretching (`app-2f-prep.js`), the share picture and the spreadsheet (`app-2g-share.js`), events |
 | `src/illo-*.js`, `src/library.js` | The drawn figures and the exercise library |
 | `src/plan.json`, `src/palettes.json` | The built-in training plan and the colour themes |
 | `src/app.css`, `src/index.tpl.html`, `src/sw.tpl.js` | Styling, the page, and the offline cache |

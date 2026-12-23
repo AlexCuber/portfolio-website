@@ -200,6 +200,19 @@
     for (i = h.length - 1; i > 0; i--) { if (mets[i] <= Math.max.apply(null, mets.slice(Math.max(0, i - 8), i)) + 1e-9) n++; else break; }
     return { n: Math.max(3, n), last: l4[3] };
   }
+  /* A stalled lift is stuck when going lighter would help. It is not when it is close to its next weight (three reps or fewer
+     missing), when its other sets gained reps meanwhile, when it is already being done lighter to build back up, or after two
+     weeks without it, when the coach repeats the last time first.
+     Overview and Lifts both ask this, so they never give two answers. */
+  function stuckOf(e, id, it, list) {
+    var so = stallOf(e, id, list); if (!so || so.last.date <= addDays(today(), -14)) return null;
+    var h = historyOf(id, list).filter(function (x) { return !x.easy; }), n = it.sets || 1, last = h[h.length - 1], W = workSplit(e, it, last.sets).W, was = h.slice(-9, -1), i;
+    if (it.hi && (W > 0 || e.log === 'bw')) { var miss = 0; for (i = 0; i < n; i++) miss += Math.max(0, it.hi - (last.sets[i] ? last.sets[i].r : 0)); if (miss <= 3) return null; }
+    var top = was.reduce(function (a, x) { return progressScore(e, x.sets) > progressScore(e, a.sets) ? x : a; }), Wt = workSplit(e, it, top.sets).W;
+    if (W > 0 && Wt > 0 && W < Wt * 0.97) return null;
+    var ref = h[h.length - 1 - so.n]; if (ref && Math.abs(workSplit(e, it, ref.sets).W - W) < 1e-9 && repSum(last.sets, n) > repSum(ref.sets, n)) return null;
+    return so;
+  }
   /* What to try when a lift is stuck: about a tenth lighter for the top of the rep range, two weeks, then build back.
      Overview's card and the Lifts pages both say this (before December 2026 Overview said the next weight up for the
      bottom of the range, and the two would have disagreed). */
@@ -210,16 +223,17 @@
   }
   /* things worth a look: lifts that stopped moving, muscles that stay under their weekly sets, no easier week for a long time */
   function attention(list) {
-    var out = [], t = today(), ws = weekStart(t), seen = {}, stalled = [], i;
+    var out = [], t = today(), ws = weekStart(t), seen = {}, stalled = [], book = null, i;
     routineList().forEach(function (r) {
       r.items.forEach(function (it) {
         if (seen[it.ex]) return; seen[it.ex] = 1;
-        var e = exi(it.ex), so = stallOf(e, it.ex, list); if (!so) return;
+        var e = exi(it.ex), so = stuckOf(e, it.ex, it, list); if (!so) return;
         stalled.push({ it: it, e: e, n: so.n, last: so.last });
       });
     });
     stalled.sort(function (a, b) { return b.n - a.n; }).slice(0, 2).forEach(function (s) {
-      var e = s.e, it = s.it, swap = it.swap || e.swap, tip = stallTip(e, it.ex, it, s.last.sets);
+      /* a muscle with little work gets more sets first, on Lifts too (lfThin) */
+      var e = s.e, it = s.it, swap = it.swap || e.swap, g = liftGroupOf(e), B = book || (book = liftBook(list)), tip = lfThin(B, g) ? { s: 'More sets for ' + lcFirst(g) + ' first', l: ucFirst(g) + ' get' + (many(g) ? ' ' : 's ') + halves(B.gBy[g].sets) + ' hard sets a week, so more sets is the first thing to try' } : stallTip(e, it.ex, it, s.last.sets);
       out.push({ k: 'stall', ex: it.ex, t: e.name + ' is stuck', s: tip.s, d: setsText(e, s.last.sets) + ' last time, and no better set in the last ' + NUM_WORDS[Math.min(s.n, 12)].toLowerCase() + ' sessions. ' + tip.l + (swap ? ', or swap it for a few weeks: ' + swap.charAt(0).toLowerCase() + swap.slice(1) + '.' : ', or swap it for a similar exercise for a few weeks.') });
     });
     var from = addDays(ws, -28), plan = planTargets(), got = {}, weeks = {};

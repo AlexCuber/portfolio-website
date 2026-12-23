@@ -90,13 +90,13 @@ try:
         ok(pg.locator('.tile:has-text("workouts") b').first.inner_text() == '1', '   one workout')
         pg.goto('http://127.0.0.1:%d/index.html#exercises' % PORT); pg.wait_for_timeout(700)
         hs = pg.locator('[data-act="hist-open"]').first.inner_text().replace('\n', ' '); ok('2 sets' in hs and ('1,200' in hs or '1.2' in hs), '   History says 2 sets and 1,200 kg: %s' % hs)
-        # the page of a lift draws its graph after four sessions, so three older ones without a warm-up are put in first
+        # the page of a lift draws its graph after three sessions, so three older ones without a warm-up are put in first
         pg.goto('http://127.0.0.1:%d/index.html#progress' % PORT); pg.wait_for_timeout(600)
-        pg.evaluate("(function () { var s = %s, one = Object.values(s.sessions)[0]; %s.forEach(function (d, i) { var c = JSON.parse(JSON.stringify(one)); c.id = 'old' + i; c.date = d; delete c.entries[0].warm; s.sessions[c.id] = c; }); s.ui.tab = 'progress'; s.ui.prog = 'lifts'; s.ui.liftAt = 'one'; s.ui.ex = 'lat-pulldown'; s.ui.liftLens = 'vol'; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % (LS, json.dumps([D(8), D(15), D(22)])))
+        pg.evaluate("(function () { var s = %s, one = Object.values(s.sessions)[0]; %s.forEach(function (d, i) { var c = JSON.parse(JSON.stringify(one)); c.id = 'old' + i; c.date = d; delete c.entries[0].warm; s.sessions[c.id] = c; }); s.ui.tab = 'progress'; s.ui.prog = 'lifts'; s.ui.liftAt = 'one'; s.ui.ex = 'lat-pulldown'; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % (LS, json.dumps([D(8), D(15), D(22)])))
         pg.reload(); pg.wait_for_timeout(900)
-        st = pg.locator('.lens-h .num').inner_text().replace('\n', ' '); dl = pg.locator('.lens-d').inner_text()
-        ok(st == '1,200 kg' and dl == '+200 kg vs last session', '   on Lifts the Volume of that session includes the warm-up: %s, %s' % (st, dl))
-        top = pg.locator('.xh-big').inner_text().replace('\n', ' '); ok(top == '50 kg × 10', '   and its best set is still 50 kg × 10: %s' % top)
+        st = pg.locator('#lf-vh').inner_text(); hs = pg.evaluate("[].map.call(document.querySelectorAll('#lf-vs .lf-stem'), function (p) { var m = /M[\\d.]+ ([\\d.]+)V([\\d.]+)/.exec(p.getAttribute('d')); return m[1] - m[2]; })")
+        ok(st == 'Volume: 1,200 kg last time' and len(hs) == 4 and abs(hs[3] / hs[2] - 1.2) < 0.02, '   on Lifts the volume of that session includes the warm-up and stands a fifth above the ones without: %s, %s' % (st, [round(h) for h in hs]))
+        top = pg.locator('.lf-ses b').first.inner_text(); ok(top == '50 kg × 10, 10' and pg.locator('#lf-num').inner_text() == '0%', '   and its sets are still 50 kg × 10, its strength unchanged: %s' % top)
         c.close(); b.close()
 finally:
     srv.terminate()

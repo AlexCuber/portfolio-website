@@ -1,40 +1,67 @@
-  /* ================= Progress, Lifts: the flow of December 2026 (pull request #45) =================
-     Built from Oleksandr's mock-ups "Lift progress redesign". Lifts home says how the lifts are doing and what to do
-     next, then goes deeper: home -> one muscle -> one exercise. "All lifts" is every lift on one board, and the new
-     bests link opens Personal bests. ui.liftAt is '' (home), 'mus' (ui.liftGrp), 'one' (ui.ex), 'all' or 'pb'.
-     Every statement on these pages carries a number and, where there is one, the next thing to do.
+  /* ================= Progress, Lifts: one number, one sentence, one line (23 Dec 2026) =================
+     Built from the canvas "Hitit Lifts redesign", which Oleksandr chose with bars for the muscles, the map beside them
+     and the graph of the volume kept. The pages: Lifts home -> one muscle -> one lift -> one session, and beside them
+     every lift, Personal bests and "What your log says" (app-2h-lessons.js).
+     ui.liftAt is '' (home), 'mus' (ui.liftGrp), 'one' (ui.ex), 'all', 'pb' or 'say'; ui.liftRange is how far back.
 
-     The words. A lift is NEW until it has three sessions (four until 3 Dec 2026). After that its strength in the last P weeks (ui.liftPer: 4, 8
-     or 12) is compared with the P weeks before: CLIMBING from +1.75 %, SLIPPING from -1.75 %, STUCK when its last three
-     sessions did not beat the one before them (stallOf), otherwise HOLDING. A lift not trained in the last P weeks is
-     left out of the counts. A muscle group is on target at 10 to 20 hard sets a week. */
-  var SETS_LO = 10, SETS_HI = 20, TREND_MIN = 3, TREND_PCT = 1.75, PERIODS = [4, 8, 12], IDX_WEEKS = 12;
-  var ST = { climb: ['Climbing', 'stUp'], hold: ['Holding', 'stEq'], stuck: ['Stuck', 'stPause'], slip: ['Slipping', 'stDn'], 'new': ['New lift', 'plus'], idle: ['Resting', 'stEq'] };
-  IC.stUp = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
-  IC.stDn = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"/></svg>';
-  IC.stEq = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5h12M6 14.5h12"/></svg>';
-  IC.stPause = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
-  var liftMenu = false, attAll = false, sessAll = false, boardOpen = {};
-  function liftPer() { var p = +state.ui.liftPer; return PERIODS.indexOf(p) >= 0 ? p : 4; }
-  function liftLevel() { var a = state.ui.liftAt; return a === 'mus' || a === 'one' || a === 'all' || a === 'pb' ? a : ''; }
+     What holds on every page
+     - The top is the same: one large number, one sentence, one line that starts at 0. 0 is the first day in view.
+     - The number in a row is the number on the page it opens. All pages read the same ranges (lfRange) for that.
+     - A line is strength. A dot is something done: a rep, a set, a session. An open dot is one that is missing.
+     - One colour, light for then and dark for now (bright in the dark theme). Orange is a record and nothing else.
+       A hollow grey dot stands still. No red, no green, no filled areas, no grid.
+     - Dragging on a graph reads it: the number, its date and the bars below follow the finger.
+
+     How the numbers are made
+     - A session counts as its best set turned into one number (setStr). A lift gets a line after three sessions.
+     - The line of a lift is a local straight-line fit over about three weeks of sessions, so one good or bad day does
+       not move it. After the last session it stays where it was; it never guesses ahead.
+     - A muscle moves by the average move of its lifts, the whole by the average move of the muscles. */
+  var SETS_LO = 10, SETS_HI = 20, TREND_MIN = 3;
+  var LF_N = 60, LF_NEAR = 10, LF_REST = 28, LF_MOVE = 1.75, LF_PAD = 20;
+  var LF_DAYS = [['4w', '4 weeks', 28], ['3m', '3 months', 91], ['1y', '1 year', 365], ['all', 'All', 0]];
+  var LF = null, lfFrom = null, lfRaf = 0, lfHold = 0, lfQ = '', sessAll = false;
+  IC.go = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>';
+  IC.to = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+
+  /* ---- words and days ---- */
+  function liftLevel() { var a = state.ui.liftAt; return a === 'mus' || a === 'one' || a === 'all' || a === 'pb' || a === 'say' ? a : ''; }
   function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
-  function signPct(v) { var r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(1) + '%'; }
-  function signed(v, unit) { var r = Math.round(v * 10) / 10; return r ? (r > 0 ? '+' : '−') + big(Math.abs(r)) + (unit || '') : 'No change'; }
+  function pct(v) { var r = Math.round(v * 10) / 10; return r === 0 ? '0%' : (r > 0 ? '+' : '−') + pctN(r); }
+  function pctN(v) { v = Math.abs(v); return (v >= 100 ? String(Math.round(v)) : v.toFixed(1)) + '%'; }
   function lcFirst(s) { return s.length > 1 && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function ucFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function numWord(n) { return n >= 0 && n <= 12 ? NUM_WORDS[n].toLowerCase() : String(n); }
   function halves(v) { return fmt(Math.round(v * 2) / 2); }
+  function many(s) { return /s$/.test(s); }
   function dayGap(a, b) { return Math.round((toDate(b) - toDate(a)) / 864e5); }
+  function dayNo(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5; }
+  function dayOf(n) { return new Date(Math.round(n) * 864e5).toISOString().slice(0, 10); }
   function dateY(d) { return fmtDate(d, true) + (d.slice(0, 4) !== today().slice(0, 4) ? ' ' + d.slice(2, 4) : ''); }
+  function lfDay(n) { return dateY(dayOf(n)); }
+  /* what a set was done with: "50 kg", "+10 kg", or nothing for a hold and for a move logged without weight */
+  function loadText(e, w) { return w > 0 && (e.log === 'wr' || e.log === 'bw') ? (e.log === 'bw' ? '+' : '') + fmt(w) + ' ' + UW() : ''; }
+  function loadX(e, w) { var t = loadText(e, w); return t ? t + ' × ' : ''; }
+  function setOne(e, s) { return e.log === 'time' ? fmt(s.r) + ' s' : loadX(e, s.w || 0) + fmt(s.r) + (s.w > 0 ? '' : s.r === 1 ? ' rep' : ' reps'); }
+  /* the sets of a session on one line, a weight written once for the sets it was used for: "50 kg × 10, 9 · 47.5 kg × 12" */
+  function setsLine(e, sets) {
+    if (e.log === 'time') return sets.map(function (s) { return fmt(s.r); }).join(', ') + ' s';
+    var runs = []; sets.forEach(function (s) { var q = runs[runs.length - 1], w = s.w || 0; if (q && q.w === w) q.r.push(fmt(s.r)); else runs.push({ w: w, r: [fmt(s.r)] }); });
+    return runs.map(function (q) { return loadX(e, q.w) + q.r.join(', '); }).join(' · ') + (runs.some(function (q) { return q.w > 0; }) ? '' : ' reps');
+  }
+
+  /* ---- what a set is worth ----
+     Weights: weight x (1 + reps / 30), with reps counted up to 30, so the line rises with a rep at 14 as it does at 9.
+     Records keep the stricter estimate that stops at 12 (metric). Body-weight moves: the same with the body weight added.
+     Holds: four seconds count as one rep, so going from 30 to 45 seconds weighs about as much as going from 8 to 11 reps. */
   /* the body weight that body-weight moves are measured with: the latest weigh-in, or a round number when there is none */
   function liftBody() { var ks = Object.keys(state.body).filter(function (k) { return state.body[k].weight != null; }).sort(); return ks.length ? state.body[ks[ks.length - 1]].weight : (isLb() ? 155 : 70); }
-  /* What the trend of a lift is measured in. Weights: weight x (1 + reps / 30) of the best set, with reps counted up to
-     30, so the line rises with a rep at 14 as it does at 9. Records keep the stricter estimate that stops at 12 (metric).
-     Body-weight moves: the same with the body weight added to the load. Holds: the longest one, in seconds. */
-  function strVal(e, x, bw) {
-    if (e.log === 'time') return Math.max.apply(null, x.sets.map(function (s) { return s.r || 0; }));
-    var add = e.log === 'bw' ? bw : 0;
-    return Math.max.apply(null, x.sets.map(function (s) { return ((s.w || 0) + add) * (1 + Math.min(s.r || 0, 30) / 30); }));
+  function setStr(e, s, bw, bare) {
+    var r = s.r || 0; if (e.log === 'time') return r > 0 ? 1 + Math.min(r, 600) / 120 : 0;
+    return (bare ? 1 : (s.w || 0) + (e.log === 'bw' ? bw : 0)) * (r > 0 ? 1 + Math.min(r, 30) / 30 : 0);
   }
+  function strSet(e, sets, bw, bare) { return sets.reduce(function (a, s) { return setStr(e, s, bw, bare) > setStr(e, a, bw, bare) + 1e-9 ? s : a; }); }
+
   /* ---- sets per muscle group: a set counts once for the group, at the largest share any of the group's muscles has ---- */
   var MUS_GROUP = { chest: 'Chest', back: 'Back', traps: 'Back', frontDelts: 'Shoulders', sideDelts: 'Shoulders', rearDelts: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', quads: 'Quads', hams: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', abs: 'Core' };
   function groupShare(e) { var o = {}; Object.keys(e.muscles || {}).forEach(function (m) { var g = MUS_GROUP[m]; if (g) o[g] = Math.max(o[g] || 0, e.muscles[m]); }); return o; }
@@ -51,399 +78,564 @@
   /* how many weeks a window of n weeks really covers: a log younger than the window is not divided by all of it */
   function weeksCovered(list, n) { return list.length ? Math.max(1, Math.min(n, (dayGap(list[0].date, today()) + 1) / 7)) : n; }
   function liftGroupNames() { return GROUPS.filter(function (g) { return g !== 'Cardio' && g !== 'Endurance'; }); }
+  function liftGroupOf(e) { return !e.gone && liftGroupNames().indexOf(e.group) >= 0 ? e.group : 'Other'; }
+  function grpName(g) { return g === 'Other' ? 'Other lifts' : g; }
   function planItem(id, key) { var first = null, hit = null; routineList().forEach(function (r) { r.items.forEach(function (it) { if (it.ex !== id) return; if (!first) first = it; if (r.id === key) hit = it; }); }); return hit || first; }
 
-  /* ---- the model: every lift with its history, strength, change and status; every muscle group with its lifts and sets ---- */
-  function liftModel(list) {
-    var P = liftPer(), td = today(), cutA = addDays(td, -7 * P + 1), cutB = addDays(cutA, -7 * P), by = {}, nm = {}, order = [], bw = liftBody(), rank = {}, rk = 0;
+  /* ================= the numbers ================= */
+  /* every lift with its sessions, every muscle with its lifts and its sets a week over the last four weeks */
+  function liftBook(list) {
+    var bw = liftBody(), T = dayNo(today()), by = {}, nm = {}, order = [], work = [], names = liftGroupNames();
     list.forEach(function (s) {
+      var d = dayNo(s.date), any = false;
       (s.entries || []).forEach(function (en) {
         if (!en.sets || !en.sets.length) return; var e = exi(en.ex, en.name); if (e.sport || e.log === 'cardio') return;
         if (!by[en.ex]) { by[en.ex] = []; order.push(en.ex); }
-        by[en.ex].push({ date: s.date, key: s.key, id: s.id, sets: en.sets, warm: en.warm, easy: s.easy }); nm[en.ex] = en.name;
+        by[en.ex].push({ date: s.date, d: d, key: s.key, id: s.id, sets: en.sets, warm: en.warm, easy: s.easy, wi: work.length }); nm[en.ex] = en.name; any = true;
       });
+      if (any) work.push({ d: d, s: s });
     });
-    routineList().forEach(function (r) { r.items.forEach(function (it) { if (rank[it.ex] == null) rank[it.ex] = rk++; }); });
-    var names = liftGroupNames(), lifts = order.map(function (id) {
-      var e = exi(id, nm[id]), h = by[id], vals = h.map(function (x) { return strVal(e, x, bw); }), n = h.length, last = h[n - 1];
-      var o = { id: id, e: e, name: e.gone ? nm[id] : e.name, group: names.indexOf(e.group) >= 0 ? e.group : 'Other', h: h, vals: vals, n: n, last: last, active: last.date >= cutA, chg: null, st: 'idle', stall: null };
-      if (!o.active) return o;
-      if (n < TREND_MIN) { o.st = 'new'; return o; }
-      var cur = [], prev = [], before = null;
-      h.forEach(function (x, i) { if (x.date >= cutA) cur.push(vals[i]); else { before = vals[i]; if (x.date >= cutB) prev.push(vals[i]); } });
-      var now = mean(cur), base = prev.length ? mean(prev) : before;
-      if (base == null) { var k = Math.floor(cur.length / 2); base = mean(cur.slice(0, k)); now = mean(cur.slice(cur.length - k)); } /* everything is inside the window: its later half against its earlier half */
-      o.chg = base > 0 ? (now / base - 1) * 100 : 0;
-      o.stall = stallOf(e, id, list);
-      o.st = o.chg <= -TREND_PCT ? 'slip' : o.stall ? 'stuck' : o.chg >= TREND_PCT ? 'climb' : 'hold';
-      return o;
+    if (work.length) T = Math.max(T, work[work.length - 1].d);
+    var B = { list: list, T: T, first: work.length ? work[0].d : T, work: work, bw: bw, by: {}, gBy: {}, groups: [], rg: {} };
+    B.lifts = order.map(function (id) {
+      var e = exi(id, nm[id]), h = by[id], bare = e.log === 'wr' && !h.some(function (x) { return x.sets.some(function (s) { return s.w > 0; }); });
+      h.forEach(function (x) { x.top = strSet(e, x.sets, bw, bare); x.v = setStr(e, x.top, bw, bare); });
+      var o = { id: id, e: e, name: e.gone ? nm[id] : e.name, group: liftGroupOf(e), h: h, n: h.length, last: h[h.length - 1], tr: h.filter(function (x) { return x.v > 0; }) };
+      o.on = o.tr.length >= TREND_MIN; o.idle = T - o.last.d > LF_REST; return B.by[id] = o;
     });
-    lifts.sort(function (a, b) { var ra = rank[a.id] == null ? 1e6 : rank[a.id], rb = rank[b.id] == null ? 1e6 : rank[b.id]; return ra - rb || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
-    var byId = {}; lifts.forEach(function (o) { byId[o.id] = o; });
-    var gs = groupSetsIn(list, cutA, td), wk = weeksCovered(list, P), plan = planGroups(), groups = [], gBy = {};
-    if (lifts.some(function (o) { return o.group === 'Other'; })) names = names.concat(['Other']);
+    if (B.lifts.some(function (o) { return o.group === 'Other'; })) names = names.concat(['Other']);
+    var got = groupSetsIn(list, addDays(dayOf(T), -27), dayOf(T)), wk = weeksCovered(list, 4);
     names.forEach(function (g) {
-      var ls = lifts.filter(function (o) { return o.group === g; }), act = ls.filter(function (o) { return o.active; }), ch = act.filter(function (o) { return o.chg != null; }), chg = ch.length ? mean(ch.map(function (o) { return o.chg; })) : null;
-      var G = { name: g, lifts: ls, act: act, sets: (gs[g] || 0) / wk, plan: plan[g] || 0, chg: chg, st: chg == null ? (act.length ? 'new' : 'idle') : chg <= -TREND_PCT ? 'slip' : chg >= TREND_PCT ? 'climb' : 'hold' };
-      G.under = G.sets < SETS_LO - 0.25;
-      groups.push(G); gBy[g] = G;
+      var ls = B.lifts.filter(function (o) { return o.group === g; }); if (!ls.length) return;
+      var G = { name: g, lifts: ls, sets: (got[g] || 0) / wk, last: Math.max.apply(null, ls.map(function (o) { return o.last.d; })) };
+      G.idle = T - G.last > LF_REST; B.groups.push(G); B.gBy[g] = G;
     });
-    return { P: P, list: list, lifts: lifts, byId: byId, groups: groups, gBy: gBy, act: lifts.filter(function (o) { return o.active; }) };
+    B.weeks = Math.floor((T - B.first) / 7) + 1; /* the week it is in: 1 on the first day */
+    /* of the last four weeks, how many had a workout: a break is not the same as little work */
+    var had = {}; work.forEach(function (w) { if (w.d > T - 28) had[Math.floor((T - w.d) / 7)] = 1; }); B.busy = Object.keys(had).length / 4;
+    return B;
   }
-  /* the strength of a group week by week, chained: each week moves by the average move of the lifts that have a number in
-     both weeks, so a lift that joins or leaves does not bend the line. The first week with a number is 100. */
-  function groupIndex(G) {
-    var td = today(), pts = [], prev = null, idx = null;
-    for (var w = IDX_WEEKS; w >= 0; w--) {
-      var t = addDays(td, -7 * w), lo = addDays(t, -13), cur = {}, any = false;
-      G.lifts.forEach(function (o) {
-        var s = 0, n = 0, bf = null;
-        o.h.forEach(function (x, i) { if (x.date > t) return; bf = o.vals[i]; if (x.date >= lo) { s += o.vals[i]; n++; } });
-        var v = n ? s / n : bf; if (v != null && v > 0) { cur[o.id] = v; any = true; }
-      });
-      if (idx == null) { if (any) idx = 100; }
-      else { var rs = []; Object.keys(cur).forEach(function (id) { if (prev[id]) rs.push(cur[id] / prev[id]); }); if (rs.length) idx *= mean(rs); }
-      if (idx != null) pts.push({ x: t, y: Math.round(idx * 10) / 10 });
-      prev = cur;
-    }
-    return pts;
+  /* The strength at day t. Sessions count more the nearer they are to t; the window reaches about as far as the third
+     nearest session, so the line stays smooth across a break. s: [{ d, v }], oldest first. */
+  function trendAt(s, t) {
+    var n = s.length, lo = 0, hi = n, m, i, j, k, far = 0, W = 0, X = 0, Y = 0, XX = 0, XY = 0;
+    if (t > s[n - 1].d) t = s[n - 1].d;
+    while (lo < hi) { m = (lo + hi) >> 1; if (s[m].d < t) lo = m + 1; else hi = m; }
+    for (i = lo - 1, j = lo, k = 0; k < Math.min(3, n); k++) { if (i < 0 || (j < n && s[j].d - t <= t - s[i].d)) { far = s[j].d - t; j++; } else { far = t - s[i].d; i--; } }
+    var h = Math.max(LF_NEAR, far * 0.8);
+    function add(q) { var x = q.d - t, w = Math.exp(-0.5 * x * x / (h * h)); W += w; X += w * x; Y += w * q.v; XX += w * x * x; XY += w * x * q.v; }
+    for (k = lo - 1; k >= 0 && t - s[k].d <= 3.5 * h; k--) add(s[k]);
+    for (k = lo; k < n && s[k].d - t <= 3.5 * h; k++) add(s[k]);
+    var den = W * XX - X * X; return n > 1 && den > 1e-6 ? (XX * Y - X * XY) / den : Y / W;
   }
-  /* hard sets of a group in each of the last n seven-day windows; the last one ends today */
-  function groupWeeks(list, g, n) {
-    var td = today(), out = [];
-    for (var w = n - 1; w >= 0; w--) { var to = addDays(td, -7 * w), from = addDays(to, -6); out.push({ from: from, to: to, v: groupSetsIn(list, from, to)[g] || 0 }); }
+  function lfIn(o, from) { var n = 0; o.tr.forEach(function (x) { if (x.d >= from) n++; }); return n; }
+  /* a light smoothing that leaves both ends where they are; a line starts at i0 */
+  function lfSmooth(v, i0) { var q = v.slice(); for (var k = 0; k < 3; k++) { var p = q.slice(); for (var i = i0 + 1; i < q.length - 1; i++) q[i] = (p[i - 1] + 2 * p[i] + p[i + 1]) / 4; } return q; }
+  /* the last week runs straight to the last value: lifts are trained on different days, and a line would flatten on the days since */
+  function lfTail(v, i0, k) { var n = v.length - 1, a = Math.max(i0, n - k); return v.map(function (y, i) { return i <= a || n === a ? y : v[a] + (v[n] - v[a]) * (i - a) / (n - a); }); }
+  /* moves of several lines taken together: each step is the average step of the lines that have a value on both sides of it */
+  function lfChain(ts, rows) {
+    var x = 1, on = -1, v = ts.map(function (t, i) {
+      if (i) { var s = 0, n = 0; rows.forEach(function (q) { var a = q.x[i - 1], b = q.x[i]; if (a > 0 && b > 0 && t <= q.to + 1e-6) { s += b / a; n++; } }); if (n) { x *= s / n; if (on < 0) on = i - 1; } }
+      return (x - 1) * 100;
+    });
+    return { v: v, i0: Math.max(0, on) };
+  }
+  /* Everything one range needs: 61 points from its first day to today and every line as the change since that day.
+     A lift is left out when it has fewer than two sessions in view, and a lift that is no longer trained stops at its last one. */
+  function lfRange(B, r) {
+    if (B.rg[r[0]]) return B.rg[r[0]];
+    var a = Math.max(B.first, r[2] ? B.T - r[2] : B.first), b = Math.max(B.T, a + 1), ts = [], i, k = Math.ceil(7 / ((b - a) / LF_N)), R = { r: r, a: a, b: b, lift: {}, grp: {}, all: null };
+    for (i = 0; i <= LF_N; i++) ts.push(a + (b - a) * i / LF_N);
+    function draw(c) { return { v: lfSmooth(lfTail(c.v, c.i0, k), c.i0), i0: c.i0, i1: c.i1 == null ? LF_N : c.i1 }; }
+    B.lifts.forEach(function (o) {
+      if (!o.on || lfIn(o, a) < 2) return;
+      var f = Math.max(a, o.tr[0].d), l = o.tr[o.tr.length - 1].d, i0 = 0; while (i0 < LF_N && ts[i0] < f - 1e-6) i0++;
+      var base = trendAt(o.tr, f), x = ts.map(function (t, j) { return j < i0 ? null : j === i0 ? base : trendAt(o.tr, t); }), v = x.map(function (y) { return y == null ? 0 : (y / base - 1) * 100; }), at = (l - a) / (b - a) * LF_N;
+      R.lift[o.id] = { v: draw({ v: v, i0: i0 }).v, one: lfSmooth(v, i0), x: x, i0: i0, i1: o.idle ? Math.max(i0, at) : LF_N, end: Math.max(i0, at), base: base, from: f, to: o.idle ? l : Infinity };
+    });
+    B.groups.forEach(function (G) {
+      var rows = G.lifts.map(function (o) { return R.lift[o.id]; }).filter(Boolean); if (!rows.length) return;
+      var q = lfChain(ts, rows); q.i1 = G.idle ? Math.max(q.i0, (G.last - a) / (b - a) * LF_N) : LF_N; q = draw(q); q.to = G.idle ? G.last : Infinity; q.from = Math.min.apply(null, rows.map(function (x) { return x.from; })); R.grp[G.name] = q;
+    });
+    var gs = Object.keys(R.grp).map(function (g) { return { x: R.grp[g].v.map(function (y, j) { return j < R.grp[g].i0 ? null : 1 + y / 100; }), to: R.grp[g].to }; });
+    if (gs.length) { R.all = draw(lfChain(ts, gs)); R.all.from = a; }
+    return B.rg[r[0]] = R;
+  }
+  function lfEnd(q) { return q.v[LF_N]; }
+  /* The ranges a page offers and the one it shows. A range is offered when the log is longer than it and one of the page's
+     lifts has two sessions in it; when the chosen one is not, the next longer one is shown. */
+  function lfRanges(B, ls) {
+    if (!ls.some(function (o) { return o.on; })) return null;
+    var opts = LF_DAYS.filter(function (r) { return !r[2] || (r[2] < B.T - B.first - 6 && ls.some(function (o) { return o.on && lfIn(o, B.T - r[2]) >= 2; })); }), at = 1;
+    LF_DAYS.forEach(function (r, i) { if (r[0] === state.ui.liftRange) at = i; });
+    return { opts: opts, cur: opts.filter(function (r) { return LF_DAYS.indexOf(r) >= at; })[0] };
+  }
+  function lfKey(B, k) { var hit = LF_DAYS.filter(function (r) { return r[0] === k; })[0]; return lfRange(B, hit); }
+  /* a change smaller than this is drawn as standing still */
+  function lfCalm(R) { return R.b - R.a <= 56 ? 0.45 : 0.95; }
+
+  /* The working weight over time, for the strip under the graph: a new stretch when it goes up, and when it stays lower for
+     three sessions. A single lighter day, or a second session a week with another rep range, does not start one. */
+  function liftW(o, x) { var it = planItem(o.id, x.key) || { lo: o.e.lo }; return workSplit(o.e, it, x.sets).W; }
+  function liftSpans(o) {
+    var out = [], cur = null, low = [];
+    o.tr.forEach(function (x) {
+      var w = liftW(o, x); if (!(w > 0)) return;
+      if (!cur || w > cur.w + 1e-9) { cur = { w: w, a: x.d }; out.push(cur); low = []; }
+      else if (w < cur.w - 1e-9) { low.push({ w: w, d: x.d }); if (low.length === 3) { cur = { w: Math.max.apply(null, low.map(function (q) { return q.w; })), a: low[0].d }; out.push(cur); low = []; } }
+      else low = [];
+    });
     return out;
   }
-  /* What to do next time, in one sentence, and whether the lift is about to go up in weight.
-     ready: at most two reps short of the top of the range on every planned set, or already there. */
-  function liftNext(o) {
+  /* every weight that was a new high, with the sessions it took until the next one */
+  function liftHighs(o) { var out = []; o.tr.forEach(function (x) { var w = liftW(o, x), q = out[out.length - 1]; if (!(w > 0) && !q) return; if (!q || w > q.w + 1e-9) out.push({ w: w, n: 1, d: x.d }); else q.n++; }); return out; }
+
+  /* ---- what to do next time ----
+     k: 'up' (every set reached the top of the range), 'reps' (miss are left), 'back' (the coach goes back or lighter after a
+     break, two weak sessions or one bad day) or 'stuck'. head and cap are the words of the lift's page; the weights are the
+     coach's own (targetFor, nextWeight, lighterWeight), so Train, Overview and this page say the same. */
+  function liftNext(B, o) {
     if (o.next) return o.next;
-    var e = o.e, it = planItem(o.id, o.last.key) || { ex: o.id, sets: Math.max(1, Math.min(o.last.sets.length, 4)), lo: e.lo, hi: e.hi };
-    var t = targetFor(it, e, o.last, o.h), sp = workSplit(e, it, o.last.sets), n = it.sets || 1, planned = o.last.sets.slice(0, n), kg = ' ' + UW();
-    var res = { it: it, t: t, text: t.text, line: t.sets ? setsText(e, [topSet(e, t.sets, 'top')]) : t.short, ready: false, miss: null, W: sp.W, nextW: null, n: n };
-    if (e.log === 'wr' && it.hi && sp.W > 0 && !t.back) {
-      var same = planned.length >= n && planned.every(function (s) { return Math.abs((s.w || 0) - sp.W) < 1e-9; });
-      res.nextW = nextWeight(e, o.id, sp.W);
-      if (t.up && t.step) { res.ready = true; res.miss = 0; res.text = 'Every set reached ' + it.hi + ' reps. Move up to ' + fmt(res.nextW) + kg + ' and build back from ' + it.lo + '.'; res.line = fmt(res.nextW) + kg + ' × ' + it.lo; }
-      else if (same && !t.up) {
-        res.miss = planned.reduce(function (a, s) { return a + Math.max(0, it.hi - s.r); }, 0);
-        res.text = it.hi + ' reps on ' + (n === 1 ? 'the set' : n === 2 ? 'both sets' : 'all ' + numWord(n) + ' sets') + ' at ' + fmt(sp.W) + kg + ', then move up to ' + fmt(res.nextW) + kg + '.';
-        res.ready = res.miss > 0 && res.miss <= 2;
-        if (res.ready) res.line = it.hi + ' on ' + (n === 1 ? 'the set' : 'all ' + n + ' sets') + ', then ' + fmt(res.nextW) + kg;
-      }
+    var e = o.e, last = o.last; if (last.easy) o.h.forEach(function (x) { if (!x.easy && x.key === o.last.key) last = x; });
+    var it = planItem(o.id, last.key) || { ex: o.id, sets: Math.max(1, Math.min(last.sets.length, 4)), lo: e.lo, hi: e.hi }, hi = it.hi || e.hi || 12, lo = it.lo || e.lo || 1, n = it.sets || 1;
+    var t = targetFor(it, e, o.last, o.h), W = workSplit(e, it, last.sets).W, got = last.sets.slice(0, n), kg = ' ' + UW(), pre = e.log === 'bw' ? '+' : '', secs = e.log === 'time', miss = 0, i;
+    for (i = 0; i < n; i++) miss += Math.max(0, hi - (got[i] ? got[i].r || 0 : 0));
+    var N = { it: it, lo: lo, hi: hi, n: n, W: W, got: got, last: last, miss: miss, k: 'reps', to: W > 0 ? nextWeight(e, o.id, W) : null }, up = N.to != null ? pre + fmt(N.to) + kg : '';
+    var so = o.idle ? null : stuckOf(e, o.id, it, B.list), what = secs ? (miss === 1 ? ' second' : ' seconds') : miss === 1 ? ' rep' : ' reps', at = secs ? '' : 'Last time ' + (W > 0 ? 'at ' + pre + fmt(W) + kg : 'without extra weight') + '. ';
+    if (so) {
+      N.k = 'stuck'; N.flat = so.n; N.thin = lfThin(B, o.group); N.light = W > 0 ? lighterWeight(e, o.id, W, 0.9) : null;
+      N.head = N.thin ? 'More sets first' : N.light != null ? 'Go lighter for two weeks' : 'Try something new for two weeks'; N.cap = 'No better set in the last ' + numWord(so.n) + ' sessions.';
     }
-    /* a lift with no better session for a while gets the same advice whether it reads Stuck or, when it also lost ground, Slipping */
-    if (o.stall && (o.st === 'stuck' || o.st === 'slip')) {
-      var tip = stallTip(e, o.id, it, o.last.sets); res.tip = true;
-      res.line = o.stall.n + ' sessions flat. ' + tip.s;
-      res.text = 'No better session in the last ' + numWord(o.stall.n) + '. ' + tip.l + '.';
+    else if (t.back) { N.k = 'back'; N.head = 'Next time: ' + setsLine(e, t.sets.slice(0, n)); N.cap = t.text; }
+    else if (t.up) {
+      N.k = 'up'; N.miss = t.easy ? miss : 0;
+      N.head = up ? 'Next time: ' + up : secs ? 'Next time: make it harder' : 'Next time: add a little weight';
+      N.cap = t.easy ? 'You had three or more reps left on every set. Same reps, more weight.' : secs ? 'Every hold reached ' + hi + ' s. One more set works too.' : 'Every set reached ' + hi + '. Start again from ' + lo + ' reps.';
     }
-    o.next = res; return res;
+    else { N.head = ucFirst(numWord(miss)) + what + ' to go, then ' + (up || (secs ? 'harder' : 'add weight')); N.cap = at + 'Open dots are ' + (secs ? 'seconds' : 'reps') + ' still missing.'; }
+    return o.next = N;
   }
-  /* things worth a look on Lifts home, most useful first: a lift about to go up, lifts that are stuck or slipping, a muscle falling behind */
-  function liftAttention(M) {
-    var out = [], P = M.P, kg = ' ' + UW();
-    M.act.filter(function (o) { return o.st !== 'stuck' && o.st !== 'slip' && liftNext(o).ready; }).sort(function (a, b) { return a.next.miss - b.next.miss; }).slice(0, 2).forEach(function (o) {
-      var nx = o.next, what = nx.n + ' × ' + nx.it.hi + ' at ' + fmt(nx.W) + kg;
-      out.push({ k: 'climb', ex: o.id, t: o.name + ' is ready to move up', s: nx.miss ? plural(nx.miss, 'rep') + ' short of ' + what : 'Hit ' + what + '. Next: ' + fmt(nx.nextW) + kg });
+  /* little work and no change: under eight hard sets in each week trained of the last four, and under 2 % in three months */
+  function lfThin(B, g) {
+    var G = B.gBy[g]; if (!G || g === 'Other' || G.idle || B.T - B.first < 28 || !B.busy || G.sets / B.busy >= 8 || B.T - B.work[B.work.length - 1].d >= 14) return false;
+    var q = lfKey(B, '3m').grp[g]; return !!q && lfEnd(q) < 2;
+  }
+  /* the cards of "Do next", most useful first: lifts about to go up, the lift that has been flat longest, a muscle with little work */
+  function liftTodo(B) {
+    var out = [], kg = UW(), R4 = lfKey(B, '4w'), live = B.lifts.filter(function (o) { return o.on && !o.idle; });
+    function move(o) { var q = R4.lift[o.id]; return q ? Math.round(lfEnd(q) * 10) / 10 : 0; }
+    live.filter(function (o) { var N = liftNext(B, o); return N.k === 'up' || (N.k === 'reps' && N.miss <= 2); }).sort(function (a, b) { return a.next.miss - b.next.miss || move(b) - move(a); }).slice(0, 3).forEach(function (o) {
+      var N = o.next, up = N.k === 'up', e = o.e, pre = e.log === 'bw' ? '+' : '', secs = e.log === 'time';
+      out.push({ ex: o.id, k: up ? (N.miss ? 'Easy on every set' : 'Every ' + (secs ? 'hold' : 'set') + ' hit ' + N.hi) : ucFirst(numWord(N.miss)) + (secs ? (N.miss === 1 ? ' second' : ' seconds') : N.miss === 1 ? ' rep' : ' reps') + ' to go', n: o.name,
+        a: N.W > 0 ? pre + fmt(N.W) : null, b: N.W > 0 ? pre + fmt(N.to) : secs ? 'Make it harder' : 'Add weight', u: N.W > 0 ? kg : '', s: up ? 'next time' : 'when ' + (N.n === 1 ? 'the set reaches ' : N.n === 2 ? 'both sets reach ' : 'all ' + numWord(N.n) + ' sets reach ') + N.hi });
     });
-    M.act.filter(function (o) { return o.st === 'stuck'; }).sort(function (a, b) { return b.stall.n - a.stall.n; }).forEach(function (o) {
-      out.push({ k: 'stuck', ex: o.id, t: o.name + ' is stuck', s: 'Flat for ' + o.stall.n + ' sessions · ' + setsText(o.e, [topSet(o.e, o.last.sets, 'top')]) });
+    live.filter(function (o) { return liftNext(B, o).k === 'stuck' && !o.next.thin; }).sort(function (a, b) { return b.next.flat - a.next.flat; }).slice(0, 1).forEach(function (o) {
+      var N = o.next, pre = o.e.log === 'bw' ? '+' : '';
+      out.push({ ex: o.id, k: move(o) <= -LF_MOVE ? 'Down ' + pctN(move(o)) + ' in four weeks' : 'Flat for ' + numWord(N.flat) + ' sessions', n: o.name, a: N.light != null ? pre + fmt(N.W) : null, b: N.light != null ? pre + fmt(N.light) : 'One more set', u: N.light != null ? kg : '', s: N.light != null ? 'for two weeks, then build back' : 'for two weeks' });
     });
-    M.act.filter(function (o) { return o.st === 'slip'; }).sort(function (a, b) { return a.chg - b.chg; }).forEach(function (o) {
-      out.push({ k: 'slip', ex: o.id, t: o.name + ' is slipping', s: 'Down ' + Math.abs(o.chg).toFixed(1) + '% in ' + P + ' weeks' });
-    });
-    M.groups.filter(function (G) { return G.act.length && G.under && G.st === 'slip'; }).forEach(function (G) {
-      out.push({ k: 'slip', grp: G.name, t: G.name + (/s$/.test(G.name) ? ' are' : ' is') + ' falling behind', s: halves(G.sets) + ' sets a week, strength down ' + Math.abs(G.chg).toFixed(1) + '%' });
-    });
+    B.groups.filter(function (G) { return lfThin(B, G.name); }).slice(0, 1).forEach(function (G) { out.push({ grp: G.name, k: 'Little work, no change', n: G.name, a: halves(G.sets), b: String(SETS_LO), u: 'sets', s: 'a week, for the next month' }); });
     return out;
   }
 
-  /* ---- small pieces ---- */
-  function stChip(st, label) { var s = ST[st] || ST.hold; return '<span class="stc st-' + st + '">' + IC[s[1]] + '<span>' + (label || s[0]) + '</span></span>'; }
-  function stIcon(st) { var s = ST[st] || ST.hold; return '<span class="sti st-' + st + '" role="img" aria-label="' + s[0] + '">' + IC[s[1]] + '</span>'; }
-  /* a line with a dot at its end; no axes */
-  function trendSpark(vals) {
-    var W = 72, H = 24, p = 4;
-    if (vals.length < 2) return '<svg class="tsp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"></svg>';
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, Math.abs(hi) * 0.12, 1e-9), base = (hi + lo) / 2 - span / 2;
-    var P = vals.map(function (v, i) { return [p + i / (vals.length - 1) * (W - 2 * p), H - p - (v - base) / span * (H - 2 * p)]; }), e = P[P.length - 1];
-    return '<svg class="tsp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + P.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('') + '"/><circle cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="3"/></svg>';
+  /* ================= the graph every level shares ================= */
+  function lfW() { return Math.max(280, Math.min(640, view.clientWidth)); }
+  function lfRing(x, y, r) { return 'M' + (x - r).toFixed(1) + ' ' + y.toFixed(1) + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0'; }
+  /* a round number to mark on an axis that runs from 0 to max */
+  function lfStep(max, low) { var s = 0, p = Math.pow(10, Math.floor(Math.log10(max || 1)) - 1); [1, 2, 5, 10, 20, 50].forEach(function (k) { var q = k * p; if (!s && q <= max * 0.92 && q > max * low) s = q; }); return s; }
+  /* Puts together what the graph of a page needs. o: level ('home', 'mus' or 'one'), q (the line), parts [{ n, q }], beads (the sessions of a lift,
+     [{ i, y, rec, x }]), read(hit) (number, date and sentence), rows (the lines of the bars below), bars { lo, hi, calm }, vol */
+  function lfMake(B, R, o) {
+    var W = lfW(), lo = 0, hi = 0.5; function fit(y) { if (y < lo) lo = y; if (y > hi) hi = y; }
+    o.q.show = o.beads ? o.q.one : o.q.v; o.q.show.forEach(fit); (o.parts || []).forEach(function (p) { p.q.v.forEach(fit); }); (o.beads || []).forEach(function (b) { fit(b.y); });
+    LF = Object.assign({ R: R, W: W, H: W < 350 ? 190 : W > 500 ? 240 : 206, lo: lo, hi: hi, v: o.q.show, i0: o.q.i0, i1: o.beads ? o.q.end : o.q.i1, hit: null, shown: null, marks: lfMarks(B, R) }, o);
+    return LF;
   }
-  /* the strength of one lift over the last twelve weeks, for its small line */
-  function liftSpark(o) { var from = addDays(today(), -7 * IDX_WEEKS), v = []; o.h.forEach(function (x, i) { if (x.date >= from) v.push(o.vals[i]); }); return trendSpark(v); }
+  /* breaks of ten days and more, and easy weeks, as a thick stretch on the zero line */
+  function lfBreaks(B) {
+    var out = [], w = B.work, i;
+    for (i = 1; i < w.length; i++) if (w[i].d - w[i - 1].d > 10) out.push({ a: w[i - 1].d + 1, b: w[i].d - 1 });
+    if (w.length && B.T - w[w.length - 1].d >= 10) out.push({ a: w[w.length - 1].d + 1, b: B.T, open: 1 });
+    out.forEach(function (q) { q.n = q.b - q.a + 1; q.t = q.n < 12 ? q.n + ' days off' : ucFirst(numWord(Math.round(q.n / 7))) + ' weeks off'; }); return out;
+  }
+  function lfMarks(B, R) {
+    var ev = lfBreaks(B), ez = null; B.work.forEach(function (w) { if (!w.s.easy) return; var m = dayNo(weekStart(w.s.date)); if (ez && m <= ez.b + 1) ez.b = m + 6; else { ez = { a: m, b: m + 6, t: 'Easy week' }; ev.push(ez); } });
+    return ev.filter(function (q) { return q.b > R.a && q.a < R.b; }).map(function (q) { return { a: (Math.max(q.a, R.a) - R.a) / (R.b - R.a), b: (Math.min(q.b, R.b) - R.a) / (R.b - R.a), t: q.t }; });
+  }
+  /* the drawing at t, from 0 (the line the page came from) to 1 */
+  function lfDraw(L, t) {
+    var F = t < 1 ? L.from : null, e = 1 - Math.pow(1 - t, 3), W = L.W, H = L.H, P = LF_PAD, n = LF_N;
+    function mix(x, y) { return F ? x + (y - x) * e : y; }
+    var lo = mix(F && F.lo, L.lo), hi = mix(F && F.hi, L.hi), line = L.v.map(function (y, i) { return mix(F && F.v[i], y); }); L.now = { lo: lo, hi: hi, v: line };
+    function X(i) { return P + i / n * (W - 2 * P); }
+    function Y(v) { return H - 12 - (v - lo) / (hi - lo) * (H - 30); }
+    function at(v, i) { var k = Math.min(n - 1, Math.floor(i)); return v[k] + (v[k + 1] - v[k]) * (i - k); }
+    function path(v, i0, i1) { var d = '', i, k = Math.floor(i1 + 1e-6); for (i = Math.min(i0, k); i <= k; i++) d += (d ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v[i]).toFixed(1); return i1 - k > 0.02 ? d + 'L' + X(i1).toFixed(1) + ' ' + Y(at(v, i1)).toFixed(1) : d; }
+    var z = Y(0), bead = L.beads && L.hit != null ? L.beads[L.hit] : null, hx = L.hit == null ? L.i1 : bead ? bead.i : L.hit, hy = bead ? bead.y : at(line, hx), x = X(hx), y = Y(hy), neg = -lo > hi, big_ = neg ? -lo : hi, st = big_ > 1.1 ? lfStep(big_, 0.3) : 0, recs = '', h = '';
+    h += '<defs><linearGradient id="lf-grad" gradientUnits="userSpaceOnUse" x1="' + P + '" y1="0" x2="' + (W - P) + '" y2="0"><stop offset="0" class="lf-s0"/><stop offset="0.55" class="lf-s1"/><stop offset="1" class="lf-s2"/></linearGradient></defs>';
+    h += '<line class="lf-zero" x1="0" x2="' + W + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '"/>';
+    if (st) { var ty = Y(neg ? -st : st); h += '<line class="lf-zero" x1="' + P + '" x2="' + (P + 10) + '" y1="' + ty.toFixed(1) + '" y2="' + ty.toFixed(1) + '"/><text x="' + P + '" y="' + (ty - 6).toFixed(1) + '">' + (neg ? '−' : '+') + fmt(st) + '%</text>'; }
+    L.marks.forEach(function (m) { h += '<path class="lf-mark" d="M' + X(m.a * n).toFixed(1) + ' ' + z.toFixed(1) + 'H' + X(m.b * n).toFixed(1) + '"/>'; });
+    if (L.hit != null) h += '<line class="lf-hair" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="4" y2="' + (H - 6) + '"/>';
+    if (L.parts) h += '<path class="lf-thin" style="opacity:' + (F ? e : 1).toFixed(2) + '" d="' + L.parts.map(function (p) { return path(p.q.v, p.q.i0, p.q.i1); }).join('') + '"/>';
+    h += '<path class="lf-line" style="stroke:url(#lf-grad)" d="' + path(line, L.i0, L.i1) + '"/>';
+    if (L.beads) {
+      var br = L.beads.length > 70 ? 2.4 : L.beads.length > 34 ? 3 : 3.6, plain = ''; L.beads.forEach(function (b) { var bx = X(b.i), by = Y(b.y); if (b.rec) recs += lfRing(bx, by, br + 1); else if (!(Math.abs(bx - x) < 10 && Math.abs(by - y) < 10)) plain += lfRing(bx, by, br); });
+      h += '<path class="lf-bead" d="' + plain + '"/>';
+    }
+    /* records lie on top, so the one just set is not hidden by the end of the line */
+    h += '<circle class="lf-end" r="7" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '"/>' + (recs ? '<path class="lf-rec" d="' + recs + '"/>' : '');
+    if (L.parts && L.hit == null && !F) h += lfNames(L, X, Y, line);
+    return h;
+  }
+  /* the best and the weakest part get their names at the end of their lines, where there is room for them */
+  function lfNames(L, X, Y, line) {
+    var ps = L.parts.filter(function (p) { return p.q.i1 >= LF_N; }), all = L.parts.map(function (p) { return p.q.v; }).concat([line]), used = null, h = '', n = LF_N; if (ps.length < 2) return '';
+    [ps[0], ps[ps.length - 1]].forEach(function (p) {
+      var w = p.n.length * 6.4 + 4, from = Math.max(0, Math.floor(n * (1 - w / (L.W - 2 * LF_PAD)))), v = p.q.v, end = Y(v[n]), top = end, i; if (from < p.q.i0) return;
+      for (i = from; i <= n; i++) top = Math.min(top, Y(v[i])); var y = Math.max(12, top - 7); if (end - y > 20) return;
+      if (all.some(function (q) { if (q === v) return false; for (var j = from; j <= n; j++) { var s = Y(q[j]); if (s > y - 11 && s < y + 4) return true; } return false; }) || (used != null && Math.abs(used - y) < 15) || Math.abs(y - 4 - Y(line[n])) < 13) return;
+      h += '<text class="lf-name" x="' + (L.W - LF_PAD) + '" y="' + y.toFixed(1) + '" text-anchor="end">' + esc(p.n) + '</text>'; used = y;
+    });
+    return h;
+  }
+  /* ---- the top of a page: title, number, sentence, graph, dates, how far back ---- */
+  function lfTop(L, o) {
+    var r = L.read(null), R = L.R, W = L.W, w = W - 2 * LF_PAD, left = lfDay(R.a).length * 6.4 + 10, right = 44, taken = [[0, left], [w - right, w]];
+    var names = L.marks.slice().sort(function (a, b) { return (b.b - b.a) - (a.b - a.a); }).map(function (m) { var half = m.t.length * 3.1 + 5, c = Math.max(Math.min((m.a + m.b) / 2 * w, w - right - half - 1), left + half + 1); if (c < m.a * w - 6 || c > m.b * w + 6 || taken.some(function (q) { return c - half < q[1] && c + half > q[0]; })) return ''; taken.push([c - half, c + half]); return '<span class="m" style="left:' + (c / w * 100).toFixed(1) + '%">' + m.t + '</span>'; }).join('');
+    return '<section class="lf-hero"><div class="lf-top"' + (o.steps ? ' data-swipe="1"' : '') + '>' + o.title + '<p class="lf-num"><b id="lf-num">' + r.num + '</b><span id="lf-when">' + r.when + '</span></p><p class="lf-say" id="lf-say">' + r.say + '</p></div>' +
+      '<div class="lf-g" id="lf-g" tabindex="0" role="slider" aria-label="' + esc(o.label) + ' over time. Drag, or use the arrow keys, to read a day." aria-valuemin="0" aria-valuemax="' + (L.beads ? L.beads.length - 1 : LF_N) + '" aria-valuenow="' + (L.beads ? L.beads.length - 1 : LF_N) + '" aria-valuetext="' + esc(r.num + ' ' + r.when) + '"><svg id="lf-svg" viewBox="0 0 ' + W + ' ' + L.H + '" width="' + W + '" height="' + L.H + '" aria-hidden="true"></svg></div>' +
+      '<div class="lf-ax"><span>' + lfDay(R.a) + '</span>' + names + '<span class="r">Today</span></div>' + (o.strip || '') + lfPills(o.rg) + '</section>';
+  }
+  function lfPills(rg) { return rg.opts.length < 2 ? '' : '<div class="lf-pills" role="group" aria-label="How far back">' + rg.opts.map(function (r) { return '<button type="button" data-act="lift-range" data-v="' + r[0] + '" aria-pressed="' + (r === rg.cur) + '">' + r[1] + '</button>'; }).join('') + '</div>'; }
+  /* ---- a part as a bar that starts at the same 0 as the line ---- */
+  function lfBarVars(v, s) { var W = s.hi - s.lo, z = -s.lo / W * 100, x = (v - s.lo) / W * 100, a = Math.min(z, x); return '--z:' + z.toFixed(2) + '%;--a:' + a.toFixed(2) + '%;--w:' + Math.abs(x - z).toFixed(2) + '%;--x:' + x.toFixed(2) + '%'; }
+  function lfBar(v, s) { return '<span class="lf-tr' + (v > s.calm ? '' : ' flat') + '" style="' + lfBarVars(v, s) + '"><i></i><b></b></span>'; }
+
+  /* ---- putting it on the page: called at the end of render(). A page that is new gets its line moved into place ---- */
+  function lfPaint(t) {
+    var L = LF, g = document.getElementById('lf-svg'); if (!L || !g) return; if (t == null) t = 1;
+    g.innerHTML = lfDraw(L, t);
+    var r = L.read(L.hit), num = document.getElementById('lf-num'); num.innerHTML = t < 1 && !r.fixed ? pct(L.now.v[LF_N]) : r.num;
+    document.getElementById('lf-when').innerHTML = r.when; document.getElementById('lf-say').innerHTML = r.say;
+    var box = document.getElementById('lf-g'); box.setAttribute('aria-valuenow', L.hit == null ? box.getAttribute('aria-valuemax') : L.hit); box.setAttribute('aria-valuetext', (num.textContent + ' ' + document.getElementById('lf-when').textContent).trim());
+    if (L.rows && L.shown !== L.hit) { L.shown = L.hit; view.querySelectorAll('.lf-row[data-k]').forEach(function (el) { var q = L.rows[+el.dataset.k]; if (!q) return; var v = q.v[L.hit == null ? LF_N : L.hit], tr = el.querySelector('.lf-tr'); el.querySelector('.lf-v').textContent = pct(v); tr.style.cssText = lfBarVars(v, L.bars); tr.classList.toggle('flat', !(v > L.bars.calm)); }); }
+    if (L.vol) lfVolPaint(L);
+  }
+  function lfMount(fresh) {
+    cancelAnimationFrame(lfRaf); lfRaf = 0; clearTimeout(lfHold); lfPtr = null; var from = lfFrom, L = LF; lfFrom = null;
+    if (!L || !document.getElementById('lf-svg')) return;
+    if (reduceMotion || (!from && !fresh)) { lfPaint(1); return; }
+    L.from = from || { lo: L.lo, hi: L.hi, v: L.v.map(function () { return 0; }) }; lfPaint(0);
+    var t0 = performance.now(); (function step() { lfRaf = requestAnimationFrame(function (now) { if (LF !== L) return; var t = Math.max(0, Math.min(1, (now - t0) / 480)); lfPaint(t); if (t < 1) step(); else lfRaf = 0; }); })();
+  }
+  /* the line a tapped row stands for becomes the bold line of the page it opens; between two pages of the same level, and
+     on the way back, the line on the page turns into the next one */
+  function lfMark(kind, id) {
+    var L = LF; lfFrom = null; if (!L || !L.now) return; var q = kind === 'grp' && L.level === 'home' ? L.R.grp[id] : kind === 'lift' && L.level !== 'one' ? L.R.lift[id] : null;
+    lfFrom = { lo: L.now.lo, hi: L.now.hi, v: q ? q.v : L.now.v };
+  }
+  function lfRead(h) { var L = LF; if (!L || L.hit === h) return; if (lfRaf) { cancelAnimationFrame(lfRaf); lfRaf = 0; } L.hit = h; lfPaint(1); }
+  function lfReadAt(x, box) {
+    var L = LF; if (!L) return; var r = box.getBoundingClientRect(), f = Math.max(0, Math.min(1, ((x - r.left) / r.width * L.W - LF_PAD) / (L.W - 2 * LF_PAD))) * LF_N;
+    if (!L.beads) { lfRead(Math.max(L.i0, Math.min(Math.floor(L.i1), Math.round(f)))); return; }
+    var k = 0; L.beads.forEach(function (b, i) { if (Math.abs(b.i - f) < Math.abs(L.beads[k].i - f)) k = i; }); lfRead(k);
+  }
+
+  /* ================= the pages ================= */
+  function lfSec(head, cap, body, cls) { return '<section class="lf-sec' + (cls ? ' ' + cls : '') + '"><div class="lf-h">' + (head.charAt(0) === '<' ? head : '<h3>' + head + '</h3>') + (cap ? '<p>' + cap + '</p>' : '') + '</div>' + body + '</section>'; }
+  function lfBack(to, nav) { return '<div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>' + esc(to) + '</span></button>' + (nav || '') + '</div>'; }
+  function lfNav(act, prev, next, at, n, what) {
+    return n < 2 ? '' : '<div class="lift-nav"><button class="icon-btn" type="button" data-act="' + act[0] + '" data-' + act[1] + '="' + esc(prev) + '" data-step="-1" aria-label="Previous ' + what + '">' + IC.left + '</button><small>' + (at + 1) + ' of ' + n + '</small>' +
+      '<button class="icon-btn" type="button" data-act="' + act[0] + '" data-' + act[1] + '="' + esc(next) + '" data-step="1" aria-label="Next ' + what + '">' + IC.right + '</button></div>';
+  }
+  function lfBig(t) { return '<div class="lv-head"><h2' + (t.length > 18 ? ' class="long"' : '') + '>' + esc(t) + '</h2></div>'; }
+  function lfFromTo(a, b, u) { return '<span class="lf-ft">' + (a != null ? '<i>' + esc(a) + '</i>' + IC.to : '') + '<b' + (a == null ? ' class="w"' : '') + '>' + esc(b) + '</b>' + (u ? '<small>' + u + '</small>' : '') + '</span>'; }
+  /* muscles and lifts from the best to the weakest; what has no number in view comes last */
+  function lfOrder(names, val) { function at(n) { var v = val(n); return v == null ? -1e9 : Math.round(v * 10); } return names.slice().sort(function (a, b) { return at(b) - at(a); }); }
+  function musOrder(B, R) { return lfOrder(B.groups.map(function (G) { return G.name; }), function (g) { return R.grp[g] ? lfEnd(R.grp[g]) : null; }); }
+  function sibOrder(B, R, g) { return lfOrder(B.gBy[g].lifts, function (o) { return R.lift[o.id] ? lfEnd(R.lift[o.id]) : null; }); }
+  /* why a lift or a muscle has no number: too new, or not trained in the range */
+  function lfNone(o) { return o.on ? 'Last ' + lfDay(o.last.d) : o.n + ' of ' + TREND_MIN + ' sessions'; }
+
+  /* ---- level 0: everything ---- */
+  function homeSay(B, R, rk) {
+    var o = lfEnd(R.all), w = B.work[B.work.length - 1].d, gone = B.T - w, four = lfKey(B, '4w'), r4 = four.all ? lfEnd(four.all) : 0, wk = (R.b - R.a) / 7;
+    if (gone >= 14) return 'No workout since ' + lfDay(w) + '.' + (gone < 28 ? ' The next ones start from the same weights.' : ' Start about a tenth lighter.');
+    if (rk === '4w') { var m = lfKey(B, '3m'), long = m.all ? lfEnd(m.all) / ((m.b - m.a) / 7) : null; return (Math.abs(o) < 0.75 ? 'Level over these four weeks.' : (o > 0 ? 'About ' : 'Down about ') + pctN(o / 4) + ' a week.') + (long != null ? (m.b - m.a > 88 ? ' Over three months it was ' : ' Since you started it was ') + (long < 0 ? '−' : '') + pctN(long) + (Math.abs(o) < 0.75 ? ' a week.' : '.') : ''); }
+    if (lfYoung(B)) return 'Your first ' + (B.weeks < 2 ? 'week' : numWord(B.weeks) + ' weeks') + '. Early gains come fast, so expect this to slow down.';
+    if (rk === 'all' || rk === '1y') { var br = lfBreak(B); if (br && br.a >= R.a && br.cost >= 0.5) return br.t + ' in ' + MONTHS_FULL[+dayOf(br.a).slice(5, 7) - 1] + ' cost ' + pctN(br.cost) + '.' + br.say; }
+    var T = pct(r4) + ' in the last four weeks';
+    if (r4 <= -0.75) return 'Down ' + pctN(r4) + ' in the last four weeks.';
+    if (r4 < 0.75) return 'Level for the last four weeks.';
+    if (o <= 0) return 'Coming back, with ' + T + '.';
+    var pace = (r4 / 4) / (o / wk); return pace >= 0.85 ? 'Still climbing, with ' + T + '.' : pace >= 0.4 ? 'A little slower lately, with ' + T + '.' : 'Slowing down, with ' + T + '.';
+  }
+  /* the sentence over the muscles: which one leads, and which ones have not moved */
+  function homeHead(R, srt) {
+    function is(g, one, more) { return grpName(g) + (many(grpName(g)) ? more : one); }
+    var val = function (g) { return lfEnd(R.grp[g]); }, top = srt[0], down = srt.filter(function (g) { return val(g) <= -LF_MOVE; }), still = srt.filter(function (g) { return Math.abs(val(g)) < LF_MOVE; });
+    function names(a) { return a.map(function (g, i) { return i ? grpName(g).toLowerCase() : grpName(g); }).join(' and '); }
+    if (srt.length === 1) return is(top, val(top) >= LF_MOVE ? ' is up.' : val(top) <= -LF_MOVE ? ' is down.' : ' has not moved.', val(top) >= LF_MOVE ? ' are up.' : val(top) <= -LF_MOVE ? ' are down.' : ' have not moved.');
+    var tail = down.length > 2 ? ucFirst(numWord(down.length)) + ' muscles are down.' : down.length ? names(down) + (down.length > 1 || many(grpName(down[0])) ? ' are down.' : ' is down.') : still.length > 2 ? '' : still.length ? names(still) + (still.length > 1 || many(grpName(still[0])) ? ' have not moved.' : ' has not moved.') : 'Everything is up.';
+    return val(top) < LF_MOVE ? (down.length ? tail : 'No muscle has moved much.') : (is(top, ' leads. ', ' lead. ') + tail).trim();
+  }
+  function lfHome(B) {
+    var rg = lfRanges(B, B.lifts); if (!rg) return lfStart(B);
+    var R = lfRange(B, rg.cur), srt = musOrder(B, R), on = srt.filter(function (g) { return R.grp[g]; }), off = srt.filter(function (g) { return !R.grp[g]; }), vals = on.map(function (g) { return lfEnd(R.grp[g]); }), hi = Math.max.apply(null, vals.concat([1])), S = { lo: Math.min.apply(null, vals.concat([-0.06 * hi])), hi: hi, calm: lfCalm(R) }, h;
+    var L = lfMake(B, R, { level: 'home', q: R.all, parts: on.map(function (g) { return { n: grpName(g), q: R.grp[g] }; }), rows: on.map(function (g) { return R.grp[g]; }), bars: S, read: function (i) { return { num: pct(LF.v[i == null ? LF_N : i]), when: i == null ? 'since ' + lfDay(R.a) : 'by ' + lfDay(R.a + (R.b - R.a) * i / LF_N), say: esc(say) }; } }), say = homeSay(B, R, rg.cur[0]);
+    h = '<div class="lf">' + lfTop(L, { title: '<div class="lf-t"><h3>Overall strength</h3><button class="info-btn" type="button" data-act="lift-info" aria-label="How strength is worked out">i</button></div>', label: 'Overall strength', rg: rg });
+    var map = state.ui.liftMus === 'map' && on.length > 1, sw = on.length < 2 ? '' : '<div class="lf-sw" role="group" aria-label="Show the muscles as">' + [['', 'Bars'], ['map', 'Map']].map(function (k) { return '<button type="button" data-act="lift-mus" data-v="' + k[0] + '" aria-pressed="' + ((k[0] === 'map') === map) + '">' + k[1] + '</button>'; }).join('') + '</div>';
+    var body = map ? lfMapBox(B, R) : '<div class="lf-rows">' + on.map(function (g, k) { var v = lfEnd(R.grp[g]); return '<button class="lf-row m" type="button" data-act="lift-grp" data-v="' + esc(g) + '" data-k="' + k + '" aria-label="' + esc(grpName(g)) + ', ' + pct(v) + '"><span class="lf-n">' + esc(grpName(g)) + '</span>' + lfBar(v, S) + '<span class="lf-v">' + pct(v) + '</span>' + IC.go + '</button>'; }).join('') + '</div>';
+    if (off.length) body += '<div class="lf-off">' + off.map(function (g) { var G = B.gBy[g], o = G.lifts.slice().sort(function (a, b) { return b.last.d - a.last.d; })[0]; return '<button class="lf-row o" type="button" data-act="lift-grp" data-v="' + esc(g) + '"><span class="lf-n">' + esc(grpName(g)) + '</span><span class="lf-none">' + lfNone(o) + '</span>' + IC.go + '</button>'; }).join('') + '</div>';
+    h += lfSec('<div class="lf-hr"><h3>' + esc(homeHead(R, on)) + '</h3>' + sw + '</div>', map ? 'Higher is stronger, further right is more work.' : '', body);
+    var todo = liftTodo(B);
+    if (todo.length) h += lfSec('Do next', '', '<div class="lf-todo">' + todo.map(function (c) { return '<button class="lf-do" type="button" ' + (c.ex ? 'data-act="lift" data-ex="' + esc(c.ex) + '"' : 'data-act="lift-grp" data-v="' + esc(c.grp) + '"') + '><small>' + esc(c.k) + '</small><strong>' + esc(c.n) + '</strong>' + lfFromTo(c.a, c.b, c.u) + '<span class="s">' + esc(c.s) + '</span></button>'; }).join('') + '</div>');
+    return h + lfSayCard(B) + lfLinks(B) + '</div>';
+  }
+  function lfAllName(B) { return B.lifts.length === 1 ? 'Your lift' : 'All ' + B.lifts.length + ' lifts'; }
+  function lfLinks(B) { return '<div class="lf-links"><button type="button" data-act="lift-all"><span>' + lfAllName(B) + '</span>' + IC.go + '</button><button type="button" data-act="lift-pb"><span>Personal bests</span>' + IC.go + '</button></div>'; }
+  /* the first days: no lift has three sessions yet, so there is no line to draw. What each lift has so far, as dots */
+  function lfStart(B) {
+    LF = null; var ls = B.lifts.slice().sort(function (a, b) { return b.tr.length - a.tr.length || b.last.d - a.last.d; });
+    return '<div class="lf"><section class="lf-hero plain"><div class="lf-top"><div class="lf-t"><h3>Overall strength</h3><button class="info-btn" type="button" data-act="lift-info" aria-label="How strength is worked out">i</button></div><p class="lf-lead">Your line starts soon</p><p class="lf-say">A lift gets its line after three sessions. The first one draws yours.</p></div></section>' +
+      lfSec('Your lifts so far', 'One dot is one session.', '<div class="lf-rows free">' + ls.slice(0, 8).map(function (o) { return lfNewRow(o); }).join('') + '</div>') + lfLinks(B) + '</div>';
+  }
+  function lfNewRow(o) { return '<button class="lf-row n" type="button" data-act="lift" data-ex="' + esc(o.id) + '" aria-label="' + esc(o.name) + ', ' + lfNone(o) + '"><span class="lf-n">' + esc(o.name) + '</span><span class="lf-dots">' + [0, 1, 2].map(function (i) { return '<i' + (i < o.tr.length ? '' : ' class="o"') + '></i>'; }).join('') + '</span>' + IC.go + '</button>'; }
+  /* how the number is made, in the words of the page */
+  function lfInfoSheet() {
+    var B = liftBook(finished()), hold = B.lifts.some(function (o) { return o.e.log === 'time'; }), body = B.lifts.some(function (o) { return o.e.log === 'bw'; });
+    var rows = [['A lift', 'The best set of each session as the weight you could lift once: weight × (1 + reps ÷ 30). A trend line runs through them, so one good or bad day does not move it.' + (body ? ' Your body weight counts in moves like pull-ups.' : '') + (hold ? ' In a hold, four seconds count as one rep.' : '')], ['A muscle', 'The average of its lifts.'], ['Overall', 'The average of your muscles, each counting the same.'], ['Zero', 'The first day of the range you picked. Everything is the change since then.']];
+    openSheet(head('What the line shows') + '<dl class="lf-dl">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>');
+  }
+
+  /* ---- the other way to show the muscles: work against gain. A name goes right of its dot, else left, above or below, wherever it touches nothing ---- */
+  function lfMap(B, R, W, H) {
+    var wk = Math.max(1, (R.b - R.a + 1) / 7), got = groupSetsIn(B.list, dayOf(R.a), dayOf(R.b)), pts = Object.keys(R.grp).filter(function (g) { return g !== 'Other'; }).map(function (g) { return { g: g, s: (got[g] || 0) / wk, v: lfEnd(R.grp[g]) }; });
+    var ss = pts.map(function (q) { return q.s; }), vs = pts.map(function (q) { return q.v; }), s0 = Math.min.apply(null, ss.concat([SETS_LO])) - 0.8, s1 = Math.max.apply(null, ss.concat([SETS_LO])) + 1.7, hi = Math.max.apply(null, vs.concat([1])), lo = Math.min.apply(null, vs.concat([0]));
+    function X(s) { return 8 + (s - s0) / (s1 - s0) * (W - 16); } function Y(v) { return H - 26 - (v - lo) / (hi - lo) * (H - 44); }
+    var nine = X(SETS_LO), boxes = pts.map(function (q) { q.x = X(q.s); q.y = Y(q.v); return [q.x - 7.5, q.y - 7.5, q.x + 7.5, q.y + 7.5, 3]; }).concat([[nine - 2, 0, nine + 2, H, 0.5]]), names = '';
+    function hits(b) { return boxes.reduce(function (n, o) { return n + (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1] ? o[4] : 0); }, 0) + (b[0] < 0 || b[2] > W + 4 || b[1] < -4 ? 5 : 0); }
+    pts.slice().sort(function (a, b) { return b.v - a.v; }).forEach(function (q) {
+      var x = q.x, y = q.y, w = q.g.length * 6.6 + 2, best = null;
+      [[x + 11, y + 4, 'start'], [x - 11, y + 4, 'end'], [x, y - 12, 'middle'], [x, y + 20, 'middle'], [x + 10, y - 7, 'start'], [x + 10, y + 15, 'start'], [x - 10, y - 7, 'end'], [x - 10, y + 15, 'end']].forEach(function (o, j) { var l = o[2] === 'start' ? o[0] : o[2] === 'end' ? o[0] - w : o[0] - w / 2, b = [l, o[1] - 9, l + w, o[1] + 2, 3], n = hits(b) + j * 0.15; if (!best || n < best.n) best = { n: n, o: o, b: b }; });
+      boxes.push(best.b); names += '<text class="lf-name" x="' + best.o[0].toFixed(1) + '" y="' + best.o[1].toFixed(1) + '" text-anchor="' + best.o[2] + '">' + esc(q.g) + '</text>';
+    });
+    var z = Y(0).toFixed(1), room = nine > 92 && nine < W - 88;
+    return { pts: pts, svg: '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><line class="lf-zero" x1="0" x2="' + W + '" y1="' + z + '" y2="' + z + '"/><line class="lf-ten" x1="' + nine.toFixed(1) + '" x2="' + nine.toFixed(1) + '" y1="0" y2="' + (H - 22) + '"/><path class="lf-dot" d="' + pts.map(function (q) { return lfRing(q.x, q.y, 6.5); }).join('') + '"/>' + names +
+      '<text x="' + nine.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + SETS_LO + ' a week</text>' + (room || nine >= W - 88 ? '<text x="0" y="' + (H - 4) + '">Fewer sets</text>' : '') + (room || nine <= 92 ? '<text x="' + W + '" y="' + (H - 4) + '" text-anchor="end">More sets</text>' : '') + '</svg>' };
+  }
+  /* dots can lie close together, so a tap opens the nearest one; the keyboard goes from dot to dot */
+  function lfMapBox(B, R) {
+    var W = lfW() - 2 * LF_PAD, H = W > 460 ? 290 : 236, m = lfMap(B, R, W, H);
+    return '<div class="lf-map" data-act="lift-map" style="width:' + W + 'px;height:' + H + 'px">' + m.svg + m.pts.map(function (q) { return '<button type="button" data-act="lift-grp" data-v="' + esc(q.g) + '" data-x="' + q.x.toFixed(1) + '" data-y="' + q.y.toFixed(1) + '" style="left:' + q.x.toFixed(1) + 'px;top:' + q.y.toFixed(1) + 'px" aria-label="' + esc(q.g) + ', ' + pct(q.v) + ', ' + halves(q.s) + ' sets a week"></button>'; }).join('') + '</div>';
+  }
+
+  /* ---- level 1: one muscle ---- */
+  function lfMuscle(B, G) {
+    var g = G.name, rg = lfRanges(B, G.lifts), all = lfRanges(B, B.lifts), R = lfRange(B, rg ? rg.cur : all ? all.cur : LF_DAYS[3]), names = musOrder(B, R), at = names.indexOf(g), nm = grpName(g), n = names.length;
+    var h = '<div class="lf">' + lfBack('Lifts', lfNav(['lift-grp', 'v'], names[(at - 1 + n) % n], names[(at + 1) % n], at, n, 'muscle')), srt = sibOrder(B, R, g), on = srt.filter(function (o) { return R.lift[o.id]; }), off = srt.filter(function (o) { return !R.lift[o.id]; });
+    if (!rg) { LF = null; h += '<section class="lf-hero plain"><div class="lf-top" data-swipe="1">' + lfBig(nm) + '<p class="lf-say">A lift gets its line after three sessions.</p></div></section>' + lfSec(off.length > 1 ? 'The ' + numWord(off.length) + ' lifts so far' : 'The lift so far', 'One dot is one session.', '<div class="lf-rows free">' + off.map(lfNewRow).join('') + '</div>') + lfWork(B, G); return h + '</div>'; }
+    var q = R.grp[g], vals = on.map(function (o) { return lfEnd(R.lift[o.id]); }), S = { lo: Math.min.apply(null, vals.concat([0])), hi: Math.max.apply(null, vals.concat([1])), calm: lfCalm(R) }, since = 'since ' + lfDay(Math.max(R.a, q.from));
+    var L = lfMake(B, R, { level: 'mus', q: q, parts: on.length > 1 ? on.map(function (o) { return { n: o.name, q: R.lift[o.id] }; }) : null, rows: on.map(function (o) { return R.lift[o.id]; }), bars: S, read: function (i) { return { num: pct(LF.v[i == null ? LF_N : i]), when: i == null ? since : 'by ' + lfDay(R.a + (R.b - R.a) * i / LF_N), say: esc(say) }; } }), say = musSay(B, R, G, on);
+    h += lfTop(L, { title: lfBig(nm), label: nm, rg: rg, steps: 1 });
+    h += lfSec(on.length + off.length > 1 ? 'The ' + numWord(on.length + off.length) + ' lifts behind it' : 'The lift behind it', '', '<div class="lf-rows free">' + on.map(function (o, k) {
+      var v = lfEnd(R.lift[o.id]), s = o.tr.filter(function (x) { return x.d >= R.a; }), e = o.e;
+      return '<button class="lf-row x" type="button" data-act="lift" data-ex="' + esc(o.id) + '" data-k="' + k + '" aria-label="' + esc(o.name) + ', ' + pct(v) + '"><span class="lf-a"><span class="lf-n">' + esc(o.name) + '</span><span class="lf-v">' + pct(v) + '</span>' + IC.go + '</span>' + lfBar(v, S) + '<span class="lf-c">' + (o.idle ? 'Last trained ' + lfDay(o.last.d) : esc(setOne(e, s[0].top)) + IC.to + '<b>' + esc(setOne(e, s[s.length - 1].top)) + '</b>') + '</span></button>';
+    }).join('') + off.map(function (o) { return o.on ? '<button class="lf-row o" type="button" data-act="lift" data-ex="' + esc(o.id) + '"><span class="lf-n">' + esc(o.name) + '</span><span class="lf-none">' + lfNone(o) + '</span>' + IC.go + '</button>' : lfNewRow(o); }).join('') + '</div>');
+    return h + lfWork(B, G) + '</div>';
+  }
+  function musSay(B, R, G, on) {
+    if (G.idle) return 'Not trained since ' + lfDay(G.last) + '.';
+    if (lfThin(B, G.name)) return 'Only ' + halves(G.sets) + ' hard sets a week. More sets is the first thing to try.';
+    var live = on.filter(function (o) { return !o.idle; }), val = function (o) { return lfEnd(R.lift[o.id]); }, fl = {}; live.forEach(function (o) { var s = stallOf(o.e, o.id, B.list); if (s) fl[o.id] = s.n; });
+    var flat = live.filter(function (o) { return fl[o.id]; }).sort(function (a, b) { return fl[b.id] - fl[a.id]; })[0], top = live[0], low = live[live.length - 1], say = !flat ? '' : val(flat) <= -LF_MOVE ? ' has had no better set in ' + numWord(fl[flat.id]) + ' sessions.' : ' has been flat for ' + numWord(fl[flat.id]) + ' sessions.'; if (!top) return '';
+    if (G.lifts.length === 1) return flat ? top.name + say : liftFromTo(R, top);
+    if (val(top) <= 1 && val(low) <= -LF_MOVE) return val(top) <= -LF_MOVE ? 'Every lift is down, ' + lcFirst(low.name) + ' the most.' : low.name + ' is down ' + pctN(val(low)) + '.';
+    if (val(top) <= 1) return 'No lift has moved much.' + (flat ? ' ' + flat.name + say : '');
+    return flat === top ? top.name + ' leads, but' + say : top.name + ' leads. ' + (flat ? flat.name + say : 'Nothing here is stuck.');
+  }
+  function liftFromTo(R, o) { var s = o.tr.filter(function (x) { return x.d >= R.a; }), a = setOne(o.e, s[0].top), b = setOne(o.e, s[s.length - 1].top); return a === b ? 'Still at ' + b + '.' : 'From ' + a + ' to ' + b + '.'; }
+  /* Sets as dots: one column a week, Monday to Sunday, one dot a set, open dots for what is missing up to ten.
+     Half a dot is half a set: a lift that only assists the muscle, or a set logged with three or more reps left. */
+  function lfWeeks(B, g, n) { var mon = weekStart(dayOf(B.T)), out = [], k; for (k = n - 1; k >= 0; k--) { var a = addDays(mon, -7 * k); out.push({ a: a, v: groupSetsIn(B.list, a, addDays(a, 6))[g] || 0 }); } return out; }
+  function lfWork(B, G) {
+    if (G.name === 'Other') return '';
+    var n = Math.max(1, Math.min(12, Math.round((dayNo(weekStart(dayOf(B.T))) - dayNo(weekStart(dayOf(B.first)))) / 7) + 1)), wk = lfWeeks(B, G.name, n), W = lfW() - 2 * LF_PAD, x0 = 34, px = Math.min(46, (W - x0) / n), top = Math.max(SETS_LO, Math.ceil(Math.max.apply(null, wk.map(function (w) { return Math.round(w.v * 2) / 2; })))), small = top > 18, py = small ? 8 : 11, r = small ? 3 : 4.2, H = (top - 1) * py + 14, full = '', open = '', now = '';
+    function Y(j) { return H - 7 - j * py; }
+    wk.forEach(function (w, k) {
+      var x = x0 + px * (k + 0.5), v = Math.round(w.v * 2) / 2, j = 0, d = ''; for (; j < Math.floor(v); j++) d += lfRing(x, Y(j), r);
+      if (v % 1) { d += 'M' + x.toFixed(1) + ' ' + (Y(j) - r).toFixed(1) + 'a' + r + ' ' + r + ' 0 0 0 0 ' + 2 * r + 'z'; open += lfRing(x, Y(j), r - 0.7); j++; }
+      if (k === n - 1) now += d; else full += d; for (; j < SETS_LO; j++) open += lfRing(x, Y(j), r - 0.7);
+    });
+    var left = Math.max(0, SETS_LO - Math.round(wk[n - 1].v * 2) / 2), ok_ = G.sets >= SETS_LO - 0.25;
+    return lfSec(G.sets < 0.25 ? 'No hard sets in the last four weeks' : (ok_ ? '' : 'Only ') + halves(G.sets) + ' hard set' + (halves(G.sets) === '1' ? '' : 's') + ' a week', (B.weeks > 4 && G.sets >= 0.25 ? 'The average of the last four weeks. ' : '') + 'One dot is one set, open dots are sets missing to ' + SETS_LO + '.', '<div class="lf-in"><svg role="img" aria-label="Hard sets in each of the last ' + plural(n, 'week') + ': ' + wk.map(function (w) { return halves(w.v); }).join(', ') + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><text x="0" y="' + (Y(SETS_LO - 1) + 4).toFixed(1) + '">' + SETS_LO + '</text><path class="lf-open" d="' + open + '"/><path class="lf-past" d="' + full + '"/><path class="lf-dot" d="' + now + '"/></svg>' +
+      '<div class="lf-ax2" style="width:' + (x0 + px * n).toFixed(0) + 'px">' + (n > 2 ? '<span>' + dateY(wk[0].a) + '</span>' : '') + '<span class="r">This week' + (left ? ', ' + halves(left) + ' to go' : '') + '</span></div></div>', 'lf-work');
+  }
+
+  /* ---- level 2: one lift ----
+     Orange marks the sessions that set a record at the time: the heaviest weight yet or the best set yet. They are the
+     records listed at the end of the page; the third one, the biggest session, is orange in the graph of the volume. */
+  function topW(x) { return Math.max.apply(null, x.sets.map(function (s) { return s.w || 0; })); }
+  /* how good the best set of a session was: the app's own measure of a record, except for a body-weight move done with
+     added weight, where that measure would only count the reps */
+  function setScore(o, x) { return o.e.log === 'bw' && o.h.some(function (y) { return topW(y) > 0; }) ? x.v : metric(o.e, x.sets); }
+  function liftRecs(o) {
+    var w = null, m = null, e = o.e; o.h.forEach(function (x) { var a = topW(x), b = setScore(o, x); x.rec = w == null ? '' : a > w + 1e-9 ? 'The heaviest yet.' : b > m + 1e-9 ? (e.log === 'time' ? 'The longest hold yet.' : 'The best set yet.') : ''; w = Math.max(w || 0, a); m = Math.max(m || 0, b); });
+  }
+  function lfLift(B, o) {
+    var from = state.ui.liftFrom, e = o.e, rg = lfRanges(B, [o]), all = lfRanges(B, B.lifts), R = lfRange(B, rg ? rg.cur : all ? all.cur : LF_DAYS[3]), sib = sibOrder(B, R, o.group), at = sib.indexOf(o), n = sib.length, N = liftNext(B, o);
+    var h = '<div class="lf">' + lfBack(from === 'all' ? 'All lifts' : from === 'pb' ? 'Bests' : from === 'home' ? 'Lifts' : grpName(o.group), lfNav(['lift', 'ex'], sib[(at - 1 + n) % n].id, sib[(at + 1) % n].id, at, n, 'lift'));
+    if (!rg) {
+      LF = null; var one = o.last.top, left = TREND_MIN - o.tr.length;
+      return h + '<section class="lf-hero plain"><div class="lf-top" data-swipe="1">' + lfBig(o.name) + '<p class="lf-num"><b class="sm">' + esc(e.log === 'time' ? fmt(one.r) + ' s' : loadX(e, one.w || 0) + fmt(one.r)) + '</b><span>on ' + lfDay(o.last.d) + '</span></p><p class="lf-say">' + (left > 0 ? 'The line starts after ' + (left === 1 ? 'one more session.' : numWord(left) + ' more sessions.') : 'Log a weight and the line starts.') + '</p></div></section>' + lfNext(B, o, N) + lfSessions(B, o) + '</div>';
+    }
+    var q = R.lift[o.id], beads = [], inR = o.tr.filter(function (x) { return x.d >= R.a; }), since = 'since ' + lfDay(q.from); liftRecs(o);
+    inR.forEach(function (x) { beads.push({ i: (x.d - R.a) / (R.b - R.a) * LF_N, y: (x.v / q.base - 1) * 100, rec: x.rec, x: x }); });
+    var recs = beads.some(function (b) { return b.rec; }), stall = stallOf(e, o.id, B.list), say = o.idle ? 'Last trained ' + lfDay(o.last.d) + '.' : lfEnd(q) <= 0.6 && stall ? 'No better set in the last ' + numWord(stall.n) + ' sessions.' : liftFromTo(R, o);
+    var L = lfMake(B, R, { level: 'one', q: q, beads: beads, vol: lfVol(o, inR), read: function (k) { var b = k == null ? null : beads[k]; return b ? { num: pct(b.y), when: 'on ' + lfDay(b.x.d), say: esc(setsLine(e, b.x.sets)) + (b.rec ? '<br>' + b.rec : ''), fixed: 1 } : { num: pct(LF.v[LF_N]), when: since, say: esc(say) + (recs ? '<br>Orange marks a record.' : '') }; } });
+    h += lfTop(L, { title: lfBig(o.name), label: o.name, rg: rg, steps: 1, strip: lfStrip(o, R, L.W) });
+    return h + lfNext(B, o, N) + lfVolSec(L, o) + lfClimb(o, N) + lfSessions(B, o) + lfRecords(B, o) + '</div>';
+  }
+  /* the stretch of time at each weight, along the bottom of the graph */
+  function lfStrip(o, R, W) {
+    var sp = liftSpans(o); if (!sp.length) return ''; var w = W - 2 * LF_PAD, e = o.e, seen = [], h = sp.map(function (c, k) {
+      var end = k < sp.length - 1 ? sp[k + 1].a : o.idle ? o.last.d : R.b; if (end <= R.a) return ''; var x0 = (Math.max(c.a, R.a) - R.a) / (R.b - R.a), x1 = (end - R.a) / (R.b - R.a), px = (x1 - x0) * w - 3, t = loadText(e, c.w), s = (e.log === 'bw' ? '+' : '') + fmt(c.w); if (px < 1) return ''; seen.push([t, px > s.length * 6.8 + 1]);
+      return '<span style="left:' + (x0 * 100).toFixed(2) + '%;width:' + px.toFixed(1) + 'px">' + (px > t.length * 6.6 + 2 ? t : px > s.length * 6.8 + 1 ? s : '') + '</span>';
+    }).join('');
+    /* steps too short to name: the first and the last weight stand at the two ends */
+    if (seen.length > 1 && !seen.some(function (q) { return q[1]; })) h += '<b>' + seen[0][0] + '</b><b class="r">' + loadText(e, sp[sp.length - 1].w) + '</b>';
+    return '<div class="lf-strip">' + h + '</div>';
+  }
+  /* ---- the reps of the last session, and the ones still missing. Long sets and holds get one dot for five ---- */
+  function lfUnit(e, max) { return e.log === 'time' || max > 30 ? 5 : 1; }
+  function lfDotRow(label, parts, val, max) {
+    var p = Math.min(17, Math.floor((lfW() - 154) / Math.max(1, max))), z = p - (p > 13 ? 5 : p > 9 ? 4 : 3);
+    return '<div class="lf-set"><span>' + label + '</span><span class="lf-dots" style="--z:' + Math.max(3, z) + 'px;--g:' + (p - z) + 'px">' + parts.map(function (q) { var s = ''; for (var i = 0; i < q[1]; i++) s += '<i class="' + q[0] + '"></i>'; return s; }).join('') + '</span><b>' + val + '</b></div>';
+  }
+  function lfNext(B, o, N) {
+    var e = o.e, body = '', pre = e.log === 'bw' ? '+' : '', cap = N.cap;
+    if (N.k === 'stuck') {
+      var G = B.gBy[o.group];
+      body = '<div class="lf-card">' + (N.thin ? lfFromTo(halves(G.sets), String(SETS_LO), 'sets') + '<span class="s">a week for ' + esc(lcFirst(o.group)) + ', for the next month</span>' : N.light != null ? lfFromTo(pre + fmt(N.W), pre + fmt(N.light), UW()) + '<span class="s">' + N.hi + ' reps a set, then build back up</span>' : lfFromTo(null, 'One more set') + '<span class="s">or lower yourself more slowly</span>') + '</div>';
+    } else if (N.k !== 'back') {
+      var u = lfUnit(e, Math.max.apply(null, [N.hi].concat(N.got.map(function (s) { return s.r || 0; })))), max = Math.max.apply(null, [N.hi].concat(N.got.map(function (s) { return s.r || 0; }))) / u, i, mixed = N.got.some(function (s) { return (s.w || 0) !== (N.got[0].w || 0); });
+      for (i = 0; i < N.n; i++) { var s = N.got[i], r = s ? s.r || 0 : 0, on = Math.round(r / u); body += lfDotRow('Set ' + (i + 1) + (mixed && s ? ', ' + pre + fmt(s.w || 0) : ''), [['', on], ['o', Math.max(0, Math.round(N.hi / u) - on)]], fmt(r), max); }
+      body = '<div class="lf-card sets' + (mixed ? ' mix' : '') + '">' + body + '</div>'; if (u > 1 && N.k === 'reps') cap += ' One dot is five.';
+    }
+    return lfSec(esc(N.head), esc(cap), body, 'lf-nx');
+  }
+  /* ---- volume: weight x reps of a session, each one a line from zero with a dot at its end ---- */
+  function lfVol(o, inR) {
+    var e = o.e, v = inR.map(function (x) { return liftVal(e, x.sets, 'tot', x.warm); }), best = 0, bx = null; o.h.forEach(function (x) { var y = liftVal(e, x.sets, 'tot', x.warm); if (y > best + 1e-9) { best = y; bx = x; } });
+    if (!best) return null;
+    return { v: v, rec: inR.length > 1 ? inR.indexOf(bx) : -1, max: Math.max.apply(null, v), u: e.log === 'wr' ? ' ' + UW() : e.log === 'time' ? ' s' : ' reps', H: 140 };
+  }
+  function lfVolSec(L, o) {
+    if (!L.vol) return ''; var e = o.e, H = L.vol.H; return lfSec('<h3 id="lf-vh"></h3>', (e.log === 'wr' ? 'Weight × reps, all sets' + (perSide(o.id) ? ', both sides.' : '.') : e.log === 'time' ? 'All holds of a session.' : 'All reps of a session.') + (L.vol.rec >= 0 ? ' Orange is your biggest.' : ''),
+      '<div class="lf-g vol" id="lf-vg"><svg id="lf-vs" viewBox="0 0 ' + L.W + ' ' + H + '" width="' + L.W + '" height="' + H + '" role="img" aria-label="Volume of ' + plural(L.beads.length, 'session') + '"></svg></div><div class="lf-ax"><span>' + lfDay(L.R.a) + '</span><span class="r">Today</span></div>', 'lf-vol');
+  }
+  function lfVolPaint(L) {
+    var V = L.vol, g = document.getElementById('lf-vs'), hd = document.getElementById('lf-vh'); if (!g || !hd) return; var n = L.beads.length, W = L.W, H = V.H, P = LF_PAD, k = L.hit == null ? n - 1 : L.hit, gap = 1e9, h = '', base = H - 6;
+    function X(i) { return P + i / LF_N * (W - 2 * P); } function Y(v) { return base - v / V.max * (H - 34); }
+    L.beads.forEach(function (b, i) { if (i) gap = Math.min(gap, Math.max(1, X(b.i) - X(L.beads[i - 1].i))); }); if (n < 2) gap = 40;
+    var r = Math.max(1.6, Math.min(4.6, gap * 0.42)), sw = Math.max(1.2, Math.min(3, gap * 0.34)), tall = V.v.indexOf(V.max), tx = V.max > 0 ? big(V.max) + V.u : '';
+    h += '<line class="lf-zero" x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '"/>';
+    L.beads.forEach(function (b, i) { var x = X(b.i).toFixed(1), y = Y(V.v[i]), c = i === V.rec ? ' top' : i === k ? ' now' : ''; h += '<path class="lf-stem' + c + '" style="stroke-width:' + sw.toFixed(1) + '" d="M' + x + ' ' + base + 'V' + y.toFixed(1) + '"/><circle class="lf-knob' + c + '" cx="' + x + '" cy="' + y.toFixed(1) + '" r="' + (i === k ? Math.max(r + 1.2, 4) : r).toFixed(1) + '"/>'; });
+    /* no axis: the tallest session in view carries its own number */
+    if (tall >= 0 && tx) { var tw = tx.length * 3.3 + 2, cx = Math.max(P + tw, Math.min(W - P - tw, X(L.beads[tall].i))); h += '<text class="lf-name" x="' + cx.toFixed(1) + '" y="' + (Y(V.max) - 10).toFixed(1) + '" text-anchor="middle">' + tx + '</text>'; }
+    g.innerHTML = h; hd.textContent = 'Volume: ' + big(V.v[k]) + V.u + (L.hit == null ? ' last time' : ' on ' + lfDay(L.beads[k].x.d));
+  }
+  /* ---- how long each weight took ---- */
+  function lfClimb(o, N) {
+    var cl = liftHighs(o), e = o.e; if (!cl.length) return ''; var done = cl.slice(0, -1).map(function (c) { return c.n; }), cur = cl[cl.length - 1], avg = done.length ? mean(done) : 0, usual = Math.max(1, Math.round(avg)), now = liftW(o, o.last), long = done.length > 1 && cur.n >= Math.max(4, avg * 1.6), show = cl.slice(-4).reverse(), most = Math.max.apply(null, show.map(function (c) { return c.n; }));
+    if (!done.length && now < cur.w * 0.97) return ''; /* it only went lighter: no step to count */
+    function row(w, dots, t, cls) { return '<div class="lf-cl' + (cls || '') + '"><b>' + esc(w) + '</b><span class="lf-dots">' + dots + '</span><small>' + t + '</small></div>'; }
+    return lfSec(!done.length ? 'Still on the first weight' : long ? 'Longer than usual at ' + loadText(e, cur.w) : usual === 1 ? 'A new weight almost every session' : 'A new weight every ' + numWord(usual) + ' sessions', long ? 'You usually move up after ' + (usual === 1 ? 'one session' : numWord(usual) + ' sessions') + '. One dot is one session.' : 'One dot is one session before the weight went up.',
+      '<div class="lf-in' + (most > 24 ? ' tiny' : '') + '">' + (N.to != null && N.to > cur.w && (N.k === 'up' || N.k === 'reps') ? row(loadText(e, N.to), '<i class="o"></i>', 'next', ' nx') : '') + show.map(function (c, i) { var s = ''; for (var j = 0; j < Math.min(c.n, 80); j++) s += '<i' + (i ? ' class="p"' : '') + '></i>'; return row(loadText(e, c.w), s, plural(c.n, 'session'), i ? '' : ' cur'); }).join('') + '</div>');
+  }
+  /* ---- the last sessions, each against the one before it ---- */
+  function sessDelta(o, i) {
+    var x = o.h[i], y = o.h[i - 1], e = o.e; if (!y) return ['First', 0];
+    function sum(q) { return q.sets.reduce(function (a, s) { return a + (s.r || 0); }, 0); }
+    if (e.log !== 'time') { var d = r2(topW(x) - topW(y)); if (d) return [(d > 0 ? '+' : '−') + fmt(Math.abs(d)) + ' ' + UW(), d]; }
+    if (x.sets.length !== y.sets.length) return [x.sets.length > y.sets.length ? 'More sets' : 'Fewer sets', 0];
+    var r = r2(sum(x) - sum(y)); return r ? [(r > 0 ? '+' : '−') + (e.log === 'time' ? fmt(Math.abs(r)) + ' s' : plural(Math.abs(r), 'rep')), r] : ['Same', 0];
+  }
+  function lfSessions(B, o) {
+    var h = o.h, n = h.length, from = sessAll ? 0 : Math.max(0, n - 4), rows = ''; for (var i = n - 1; i >= from; i--) { var d = sessDelta(o, i); rows += '<button class="lf-ses" type="button" data-act="lift-sess" data-ex="' + esc(o.id) + '" data-i="' + i + '"><span>' + lfDay(h[i].d) + '</span><b>' + esc(setsLine(o.e, h[i].sets)) + '</b><em' + (d[1] > 0 ? ' class="up"' : '') + '>' + d[0] + '</em>' + IC.go + '</button>'; }
+    return lfSec(n === 1 ? 'First session' : 'Last sessions', '', '<div class="lf-rows free">' + rows + (n > 4 ? '<button class="lf-more" type="button" data-act="sess-all" aria-expanded="' + sessAll + '">' + (sessAll ? 'Show fewer' : 'All ' + n + ' sessions') + '</button>' : '') + '</div>');
+  }
+  function lfRecords(B, o) {
+    var e = o.e, out = [], kg = ' ' + UW(); function top(f) { return o.h.reduce(function (a, x) { return f(x) > f(a) + 1e-9 ? x : a; }); }
+    function add(v, t, x) { out.push('<div><b>' + esc(v) + '</b><span>' + t + '</span><small>' + lfDay(x.d) + '</small></div>'); }
+    function vol(x) { return liftVal(e, x.sets, 'tot', x.warm); }
+    var a = top(topW), b = top(function (x) { return setScore(o, x); }), bs = e.log === 'bw' ? b.top : topSet(e, b.sets), c = top(vol);
+    if (topW(a) > 0) add(loadText(e, topW(a)), 'Heaviest', a);
+    add(e.log === 'time' ? fmt(bs.r) + ' s' : e.log === 'wr' && bs.w > 0 ? fmt(bs.w) + ' × ' + fmt(bs.r) : (bs.w > 0 ? '+' + fmt(bs.w) + ' × ' + fmt(bs.r) : fmt(bs.r) + ' reps'), e.log === 'time' ? 'Longest hold' : 'Best set', b);
+    if (vol(c) > 0) add(big(vol(c)) + (e.log === 'wr' ? kg : e.log === 'time' ? ' s' : ' reps'), e.log === 'time' ? 'Most in a session' : e.log === 'bw' ? 'Most in a session' : 'Biggest session', c);
+    return lfSec('<h3 class="lf-rh">Records</h3>', '', '<div class="lf-recs">' + out.join('') + '</div>');
+  }
+  /* ---- level 3: one session of a lift, set by set against the one before ---- */
+  function liftSessSheet(id, i) {
+    var B = liftBook(finished().length ? finished() : demoSessions()), o = B.by[id]; if (!o || !o.h[i]) return;
+    var x = o.h[i], y = o.h[i - 1], e = o.e, w = B.work[x.wi], pw = B.work[x.wi - 1], s = w.s, secs = e.log === 'time', up = 0, down = 0, rows = '', mw = x.sets.some(function (q) { return (q.w || 0) !== (x.sets[0].w || 0); });
+    function r_(k) { return ucFirst(numWord(k)) + (secs ? (k === 1 ? ' second' : ' seconds') : k === 1 ? ' rep' : ' reps'); }
+    var all = x.sets.concat(y ? y.sets : []).map(function (q) { return q.r || 0; }), most = Math.max.apply(null, all.concat([1])), u = lfUnit(e, most);
+    x.sets.forEach(function (q, k) {
+      var p = y && y.sets[k], same = p && (p.w || 0) === (q.w || 0), a = Math.round((q.r || 0) / u), b = same ? Math.round((p.r || 0) / u) : 0; if (same) { up += Math.max(0, q.r - p.r); down += Math.max(0, p.r - q.r); }
+      rows += lfDotRow('Set ' + (k + 1) + (mw ? ', ' + (e.log === 'bw' ? '+' : '') + fmt(q.w || 0) : ''), [['p', same ? Math.min(a, b) : 0], ['', same ? Math.max(0, a - b) : a], ['o', same ? Math.max(0, b - a) : 0]], fmt(q.r) + (secs ? ' s' : ''), Math.max(1, most / u));
+    });
+    /* a set of last time that was left out is a row of open dots */
+    if (y && !mw) y.sets.slice(x.sets.length).forEach(function (p, k) { if ((p.w || 0) !== (x.sets[0].w || 0)) return; down += p.r || 0; rows += lfDotRow('Set ' + (x.sets.length + k + 1), [['o', Math.round((p.r || 0) / u)]], '–', Math.max(1, most / u)); });
+    var dw = !y || secs ? 0 : r2(topW(x) - topW(y)), sum = y ? r2(all.slice(0, x.sets.length).reduce(function (a, b) { return a + b; }, 0) - all.slice(x.sets.length).reduce(function (a, b) { return a + b; }, 0)) : 0, high = Math.max.apply(null, [0].concat(o.h.slice(0, i).map(topW))), mine = topW(x), on = y ? ' than on ' + lfDay(y.d) + '.' : '';
+    var say = !y ? 'The first session.' : dw > 0 ? (mine > high ? 'First time at ' + loadText(e, mine) + '.' : 'Heavier' + on) : dw < 0 ? 'Lighter' + on : sum > 0 ? r_(sum) + ' more' + on : sum < 0 ? r_(-sum) + ' fewer' + on : up ? 'As many reps as on ' + lfDay(y.d) + ', spread differently.' : 'The same as on ' + lfDay(y.d) + '.';
+    var key = (up ? '<span><i></i>New since last time</span>' : '') + (down ? '<span><i class="o"></i>What you had last time</span>' : '') + (u > 1 ? '<span>One dot is five</span>' : ''), when = s.startedAt ? new Date(s.startedAt) : null, facts = [['Workout', s.name || 'Workout']];
+    if (when && iso(when) === s.date) facts.push(['Started', pad(when.getHours()) + ':' + pad(when.getMinutes())]);
+    if (pw) facts.push(['Rest days before', w.d - pw.d - 1 > 0 ? String(w.d - pw.d - 1) : 'None']);
+    openSheet(head(fmtDate(x.date), o.name + (x.warm && x.warm.length ? ', warm-up ' + setsLine(e, x.warm) : '')) + '<p class="lf-sh">' + esc(say) + '</p><div class="lf-sets' + (mw ? ' mix' : '') + '">' + rows + '</div>' + (key ? '<p class="lf-key">' + key + '</p>' : '') +
+      '<dl class="lf-facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' + (state.sessions[s.id] ? '<button class="btn block" type="button" data-act="open-session" data-id="' + esc(s.id) + '">See the whole workout</button>' : ''));
+  }
+
+  /* ---- every lift ---- */
+  function lfAllRows(B, R) {
+    var q = lfQ.trim().toLowerCase(), ls = lfOrder(B.lifts, function (o) { return R && R.lift[o.id] ? lfEnd(R.lift[o.id]) : o.on ? -1e8 : null; }), vals = ls.filter(function (o) { return R && R.lift[o.id]; }).map(function (o) { return lfEnd(R.lift[o.id]); }), S = { lo: Math.min.apply(null, vals.concat([0])), hi: Math.max.apply(null, vals.concat([1])), calm: R ? lfCalm(R) : 1 };
+    var hit = ls.filter(function (o) { var t = (o.name + ' ' + grpName(o.group) + ' ' + (o.e.equip || '')).toLowerCase(); return !q || q.split(/\s+/).every(function (w) { return t.indexOf(w) >= 0; }); });
+    return hit.length ? hit.map(function (o) {
+      var x = R && R.lift[o.id]; if (!x) return o.on ? '<button class="lf-row o" type="button" data-act="lift" data-ex="' + esc(o.id) + '"><span class="lf-n">' + esc(o.name) + '</span><span class="lf-none">' + lfNone(o) + '</span>' + IC.go + '</button>' : lfNewRow(o);
+      var v = lfEnd(x); return '<button class="lf-row x t" type="button" data-act="lift" data-ex="' + esc(o.id) + '" aria-label="' + esc(o.name) + ', ' + pct(v) + '"><span class="lf-a"><span class="lf-n">' + esc(o.name) + '</span><span class="lf-v">' + pct(v) + '</span>' + IC.go + '</span>' + lfBar(v, S) + '</button>';
+    }).join('') : '<p class="lf-nil">No lift with that name.</p>';
+  }
+  function lfAll(B) {
+    var rg = lfRanges(B, B.lifts), R = rg ? lfRange(B, rg.cur) : null;
+    return '<div class="lf">' + lfBack('Lifts') + '<div class="lf-top">' + lfBig(lfAllName(B)) + '<p class="lf-cap">' + (R ? 'Change in strength since ' + lfDay(R.a) : 'A lift gets its number after three sessions.') + '</p></div>' + (rg ? lfPills(rg) : '') +
+      '<div class="search lf-find">' + IC.search + '<input id="lift-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Find a lift or a muscle" aria-label="Find a lift or a muscle" value="' + esc(lfQ) + '"></div><div class="lf-rows free" id="lf-list">' + lfAllRows(B, R) + '</div></div>';
+  }
+  function lfFind() { var box = document.getElementById('lf-list'), list = finished(); if (!box) return; var B = liftBook(list.length ? list : demoSessions()), rg = lfRanges(B, B.lifts); box.innerHTML = lfAllRows(B, rg ? lfRange(B, rg.cur) : null); }
+  function bestsPage(list) { return '<div class="lv-top">' + lfBack('Lifts') + '</div>' + (bestsCard(list) || '<p class="empty">Your first record shows up here.</p>'); }
+
+  /* returns the page and whether it is one of the deeper levels, which carry their own way back in place of the section switch */
+  function liftsView(list) {
+    var at = liftLevel(), B = liftBook(list); LF = null;
+    if (!B.lifts.length) return { deep: false, html: '<p class="empty">Log a strength exercise and your lifts appear here.</p>' };
+    if (at === 'one' && B.by[state.ui.ex]) return { deep: true, html: lfLift(B, B.by[state.ui.ex]) };
+    if (at === 'mus' && B.gBy[state.ui.liftGrp]) return { deep: true, html: lfMuscle(B, B.gBy[state.ui.liftGrp]) };
+    if (at === 'all') return { deep: true, html: lfAll(B) };
+    if (at === 'pb') return { deep: true, html: bestsPage(list) };
+    if (at === 'say' && lfLessons(B).length) return { deep: true, html: lfSayPage(B) };
+    return { deep: false, html: lfHome(B) };
+  }
+
+  /* ================= Overview: the muscle card's third view, which groups are on target (mock-up C, "The Map") ================= */
   /* sets a week against the target band */
   function bandBar(v, name) {
     var max = Math.max(24, Math.ceil(v / 4) * 4);
     function pc(x) { return (x / max * 100).toFixed(1) + '%'; }
     return '<span class="bbar' + (v < SETS_LO - 0.25 ? ' under' : '') + '" role="img" aria-label="' + esc(name) + ': ' + halves(v) + ' sets a week, target ' + SETS_LO + ' to ' + SETS_HI + (v < SETS_LO - 0.25 ? ': under target' : v > SETS_HI + 0.25 ? ': over the range' : ': in range') + '"><i class="bb-band" style="left:' + pc(SETS_LO) + ';width:' + pc(SETS_HI - SETS_LO) + '"></i><i class="bb-fill" style="width:' + (v > 0 ? pc(Math.min(v, max)) : '0') + '"></i></span>';
   }
-  function perMenu() {
-    var P = liftPer(), open = liftMenu === 'per';
-    return '<div class="mmenu per"><button class="mbtn" type="button" data-act="lift-menu" data-v="per" aria-haspopup="menu" aria-expanded="' + open + '" aria-label="Compare over ' + P + ' weeks">' + P + ' weeks' + IC.down + '</button>' +
-      (open ? '<div class="mlist" role="menu">' + PERIODS.map(function (p) { return '<button type="button" role="menuitemradio" aria-checked="' + (p === P) + '" data-act="lift-per" data-v="' + p + '">' + p + ' weeks</button>'; }).join('') + '</div>' : '') + '</div>';
-  }
-  function secHead(t, cap) { return '<div class="sec-h"><h3>' + t + '</h3>' + (cap ? '<span>' + cap + '</span>' : '') + '</div>'; }
-  function topSetText(o) { return setsText(o.e, [topSet(o.e, o.last.sets)]); }
-  /* one lift as a row: name, status, last best set, what is next; its small line and change at the right */
-  function liftRow(o, M, board) {
-    var nx = o.active ? liftNext(o) : null, sub;
-    if (!o.active) sub = 'Last trained ' + dateY(o.last.date);
-    else if (o.st === 'new') sub = o.n + ' of ' + TREND_MIN + ' sessions logged';
-    else sub = (nx.tip ? '' : '<b>Next:</b> ') + esc(nx.line);
-    if (board) return '<button class="brow" type="button" data-act="lift" data-ex="' + esc(o.id) + '">' + stIcon(o.st) + '<span class="txt"><b>' + esc(o.name) + '</b><small>' + esc(o.group) + ' · ' + esc(topSetText(o)) + '</small></span>' + liftSpark(o) + '<em class="dlt">' + (o.chg != null ? signPct(o.chg) : o.st === 'new' ? 'new' : '–') + '</em></button>';
-    return '<button class="xrow" type="button" data-act="lift" data-ex="' + esc(o.id) + '"><span class="txt"><b>' + esc(o.name) + '</b><span class="xr-m">' + stChip(o.st) + '<small>' + esc(topSetText(o)) + '</small></span><span class="xr-n">' + sub + '</span></span>' +
-      '<span class="xr-r">' + liftSpark(o) + '<em class="dlt">' + (o.chg != null ? signPct(o.chg) : '') + '</em></span></button>';
-  }
-
-  /* ---- level 0: Lifts home ---- */
-  function liftsHome(list, M) {
-    var act = M.act, n = act.length, P = M.P, c = { climb: 0, hold: 0, stuck: 0, slip: 0, 'new': 0 }, h = '';
-    act.forEach(function (o) { c[o.st]++; });
-    var trend = n - c['new'], keys = [['climb', 'climbing'], ['hold', 'holding'], ['stuck', 'stuck'], ['slip', 'slipping'], ['new', 'new']].filter(function (k) { return c[k[0]]; });
-    var nb = recordEvents(list).filter(function (x) { return x.date >= addDays(today(), -29); }).length;
-    h += '<section class="card lsum"><p class="cap">Last ' + P + ' weeks, compared with the ' + P + ' before</p>';
-    h += '<h2>' + (!n ? 'No lifts in the last ' + P + ' weeks' : trend ? 'Stronger on ' + c.climb + ' of ' + n + ' lifts' : plural(n, 'lift') + ' under way') + '</h2>';
-    if (n) h += '<div class="lsum-bar" role="img" aria-label="' + plural(n, 'lift') + ': ' + keys.map(function (k) { return c[k[0]] + ' ' + k[1]; }).join(', ') + '">' + keys.map(function (k) { return '<i class="st-' + k[0] + '" style="flex:' + c[k[0]] + ' 1 0"></i>'; }).join('') + '</div>' +
-      '<div class="lsum-leg">' + keys.map(function (k) { return '<span><i class="st-' + k[0] + '"></i>' + c[k[0]] + ' ' + k[1] + '</span>'; }).join('') + '</div>';
-    if (n && !trend) h += '<p class="sub">A lift gets its trend after ' + TREND_MIN + ' sessions.</p>';
-    h += '<button class="lsum-link" type="button" data-act="lift-pb">' + (nb ? plural(nb, 'new best') + ' this month' : 'Personal bests') + IC.right + '</button></section>';
-    var att = liftAttention(M);
-    if (att.length) {
-      var shown = attAll ? att : att.slice(0, 3);
-      h += secHead('Worth your attention') + '<section class="card flush">' + shown.map(function (a) {
-        return '<button class="arow" type="button" ' + (a.ex ? 'data-act="lift" data-ex="' + esc(a.ex) + '"' : 'data-act="lift-grp" data-v="' + esc(a.grp) + '"') + '>' + stIcon(a.k) + '<span class="txt"><b>' + esc(a.t) + '</b><small>' + esc(a.s) + '</small></span><span class="chev" aria-hidden="true">' + IC.right + '</span></button>';
-      }).join('') + (att.length > 3 ? '<button class="more-row" type="button" data-act="att-all" aria-expanded="' + attAll + '">' + (attAll ? 'Show fewer' : 'Show all ' + att.length) + '</button>' : '') + '</section>';
-    }
-    var gs = M.groups.filter(function (G) { return G.lifts.length; });
-    h += secHead('Muscles', 'strength, ' + IDX_WEEKS + ' weeks · sets a week') + '<section class="card flush">' + gs.map(function (G) {
-      var idx = groupIndex(G).map(function (p) { return p.y; });
-      return '<button class="mrow" type="button" data-act="lift-grp" data-v="' + esc(G.name) + '" aria-label="' + esc(G.name) + (G.chg != null ? ': ' + ST[G.st][0].toLowerCase() + ', ' + signPct(G.chg) : '') + ', ' + halves(G.sets) + ' sets a week">' +
-        '<span class="mr-a"><b>' + esc(G.name) + '</b>' + (G.chg != null ? stChip(G.st) : G.st === 'new' ? stChip('new', 'New') : '') + '<span class="spc"></span>' + trendSpark(idx) + '<em class="dlt">' + (G.chg != null ? signPct(G.chg) : '') + '</em></span>' +
-        '<span class="mr-b">' + bandBar(G.sets, G.name) + '<small><b>' + halves(G.sets) + '</b> sets a week</small></span></button>';
-    }).join('') + '</section>';
-    h += '<p class="bb-key"><i></i>Shaded band is your target of ' + SETS_LO + '–' + SETS_HI + ' sets a week</p>';
-    h += '<button class="btn dark block" type="button" data-act="lift-all">All ' + plural(M.lifts.length, 'lift') + IC.right + '</button>';
-    return h;
-  }
-
-  /* ---- charts of the muscle page ---- */
-  /* sets in each of the last twelve weeks against the band */
-  function setsChart(id, weeks) {
-    var W = chartW(), H = 150, m = { l: 30, r: 30, t: 10, b: 22 }, max = Math.max(SETS_HI, Math.ceil(Math.max.apply(null, weeks.map(function (w) { return w.v; })) / 5) * 5), band = (W - m.l - m.r) / weeks.length, bw = Math.min(22, band * 0.62);
-    function Y(v) { return H - m.b - v / max * (H - m.t - m.b); }
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hard sets in each of the last ' + weeks.length + ' weeks against the target of ' + SETS_LO + ' to ' + SETS_HI + '">';
-    s += '<rect class="sc-band" x="' + m.l + '" y="' + Y(SETS_HI).toFixed(1) + '" width="' + (W - m.l - m.r) + '" height="' + (Y(SETS_LO) - Y(SETS_HI)).toFixed(1) + '" rx="4"/>';
-    [SETS_LO, SETS_HI].forEach(function (t) { s += '<text x="' + (m.l - 6) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + t + '</text>'; });
-    s += '<line class="grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
-    weeks.forEach(function (w, i) {
-      w.cx = m.l + band * (i + 0.5); w.top = Y(w.v);
-      if (w.v > 0) s += '<rect class="sc-bar' + (w.v < SETS_LO - 0.25 ? ' under' : '') + '" x="' + (w.cx - bw / 2).toFixed(1) + '" y="' + w.top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (Y(0) - w.top).toFixed(1) + '" rx="3"/>';
-    });
-    var lw = weeks[weeks.length - 1];
-    s += '<text class="val" x="' + lw.cx.toFixed(1) + '" y="' + (lw.top - 6).toFixed(1) + '" text-anchor="middle">' + halves(lw.v) + '</text>';
-    s += '<text x="' + m.l + '" y="' + (H - 5) + '">' + fmtDate(weeks[0].from, true) + '</text><text x="' + (W - m.r) + '" y="' + (H - 5) + '" text-anchor="end">' + fmtDate(lw.to, true) + '</text></svg><div class="tip" id="' + id + '-t" hidden></div>';
-    charts[id] = { type: 'cols', W: W, m: m, band: band, weeks: weeks, tip: function (w) { return '<b>' + fmtDate(w.from, true) + ' to ' + fmtDate(w.to, true) + '</b><br>' + halves(w.v) + ' hard sets'; } };
-    return s;
-  }
-  /* what a muscle group is doing, in a headline and up to three short sentences */
-  function groupStory(G, P) {
-    var t, out = [];
-    if (G.chg == null) t = G.act.length ? 'Trend after ' + TREND_MIN + ' sessions of a lift' : 'Not trained in the last ' + P + ' weeks';
-    else t = Math.abs(G.chg) < 0.05 ? G.name + ' strength is level' : G.name + ' strength is ' + (G.chg > 0 ? 'up ' : 'down ') + Math.abs(G.chg).toFixed(1) + '%';
-    var up = G.act.filter(function (o) { return o.st === 'climb'; }).sort(function (a, b) { return b.chg - a.chg; }).slice(0, 2), stuck = G.act.filter(function (o) { return o.st === 'stuck'; }), slip = G.act.filter(function (o) { return o.st === 'slip'; });
-    if (up.length && G.chg > 0) out.push(up[0].name + (up[1] ? ' and ' + lcFirst(up[1].name) + ' are' : ' is') + ' driving it.');
-    if (stuck.length) out.push(stuck[0].name + ' hasn\'t moved in ' + stuck[0].stall.n + ' sessions.');
-    if (slip.length) out.push(slip[0].name + ' is down ' + Math.abs(slip[0].chg).toFixed(1) + '%.');
-    if (G.act.length && G.under) out.push(halves(G.sets) + ' sets a week is under your ' + SETS_LO + '–' + SETS_HI + ' target.');
-    return { t: t, s: out.slice(0, 3).join(' ') };
-  }
-  /* ---- level 1: one muscle group ---- */
-  function musclePage(list, M, G) {
-    var P = M.P, st = groupStory(G, P), idx = groupIndex(G), weeks = groupWeeks(list, G.name, IDX_WEEKS), h = '';
-    h += '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>Lifts</span></button>' + perMenu() + '</div><div class="lv-head"><h2>' + esc(G.name) + '</h2></div>' +
-      '<p class="cap">' + plural(G.lifts.length, 'lift') + ' · ' + halves(G.sets) + ' hard sets a week</p></div>';
-    h += '<section class="card story">' + (G.chg != null ? '<div>' + stChip(G.st) + '</div>' : '') + '<h2>' + esc(st.t) + '</h2>' + (st.s ? '<p>' + esc(st.s) + '</p>' : '') + '</section>';
-    if (idx.length > 1) {
-      var from = addDays(today(), -7 * P), si = 0; idx.forEach(function (p, i) { if (p.x <= from) si = i; });
-      h += '<section class="card"><div><h4 class="ch-h">Strength across ' + (G.lifts.length === 1 ? 'the one lift' : 'all ' + G.lifts.length + ' lifts') + '</h4><p class="cap">Indexed: ' + (idx.length > IDX_WEEKS ? IDX_WEEKS + ' weeks ago' : fmtDate(idx[0].x, true)) + ' = 100</p></div>' +
-        '<div class="chart" data-chart="gix">' + lineChart('gix', idx.map(function (p) { return { x: p.x, y: p.y, tip: '<b>' + fmtDate(p.x, true) + '</b><br>' + p.y.toFixed(1) }; }), null, { h: 170, up: true, shade: si, shadeLabel: 'Last ' + P + ' weeks', end: function (v) { return v.toFixed(1); } }) + '</div></section>';
-    }
-    var where = G.sets < SETS_LO - 0.25 ? 'under' : G.sets > SETS_HI + 0.25 ? 'over' : 'inside';
-    h += '<section class="card"><div><h4 class="ch-h">Hard sets a week</h4><p class="cap">' + halves(G.sets) + ' on average, ' + where + ' your ' + SETS_LO + '–' + SETS_HI + ' target (shaded)</p></div><div class="chart" data-chart="gsw">' + setsChart('gsw', weeks) + '</div></section>';
-    if (G.lifts.length) h += secHead('Lifts', 'change over ' + P + ' weeks') + '<section class="card flush">' + G.lifts.map(function (o) { return liftRow(o, M); }).join('') + '</section>';
-    return h;
-  }
-
-  /* ---- level 2: one exercise ---- */
-  var XRANGES = [['3m', '3M', 92, 'in 3 months'], ['1y', '1Y', 366, 'in a year'], ['all', 'All', 0, '']];
-  function xRange(first) {
-    var span = dayGap(first, today()), opts = XRANGES.filter(function (r) { return !r[2] || r[2] < span; }), cur = state.ui.liftRange;
-    if (!opts.some(function (r) { return r[0] === cur; })) cur = opts[0][0];
-    return { opts: opts, cur: opts.filter(function (r) { return r[0] === cur; })[0] };
-  }
-  function lensesOf(o) {
-    var e = o.e;
-    if (e.log === 'wr') return [['str', 'Strength'], ['wt', 'Weight'], ['reps', 'Reps'], ['vol', 'Volume']];
-    if (e.log === 'time') return [['str', 'Longest'], ['reps', 'Total']];
-    return bwLoaded(o) ? [['str', 'Strength'], ['wt', 'Weight'], ['reps', 'Reps']] : [['str', 'Best set'], ['reps', 'Reps']];
-  }
-  /* a body-weight move that was done with added weight at least once: its strength is an estimate too, with the body weight in it */
-  function bwLoaded(o) { return o.e.log === 'bw' && o.h.some(function (x) { return x.sets.some(function (s) { return s.w > 0; }); }); }
-  /* the sets of a session on one line: a body-weight move with one added weight reads like a machine does, "+35 kg × 6, 5, 5" */
-  function setsLine(e, sets) {
-    if (e.log === 'bw' && sets.length > 1 && sets[0].w > 0 && sets.every(function (s) { return s.w === sets[0].w; })) return '+' + fmt(sets[0].w) + ' ' + UW() + ' × ' + sets.map(function (s) { return fmt(s.r); }).join(', ');
-    return setsText(e, sets);
-  }
-  function sumReps(sets) { return sets.reduce(function (a, s) { return a + (s.r || 0); }, 0); }
-  /* the reps of the last session against the rep range, one row of marks per set */
-  function repGrid(o, nx) {
-    var it = nx.it, lo = it.lo, hi = it.hi, e = o.e; if (e.log === 'time' || !lo || !hi || hi <= lo || hi - lo > 7) return '';
-    var cols = [], v, sets = o.last.sets.slice(0, 5); for (v = lo; v <= hi; v++) cols.push(v);
-    var tpl = 'grid-template-columns:44px repeat(' + cols.length + ',minmax(0,1fr)) 26px 14px';
-    return '<div class="rgrid" style="' + tpl + '"><span class="rg-l">Reps</span>' + cols.map(function (c) { return '<span class="rg-h">' + c + '</span>'; }).join('') + '<span></span><span></span>' +
-      sets.map(function (s, i) {
-        return '<span class="rg-l" role="img" aria-label="Set ' + (i + 1) + ': ' + s.r + ' reps, range ' + lo + ' to ' + hi + '">Set ' + (i + 1) + '</span>' + cols.map(function (c) { return '<i' + (s.r >= c ? ' class="on"' : '') + '></i>'; }).join('') + '<b>' + fmt(s.r) + '</b><span class="rg-ok">' + (s.r >= hi ? IC.check : '') + '</span>';
-      }).join('') + '</div>';
-  }
-  /* how a session went against the one before it */
-  function sessDelta(o, it, a, b) {
-    var e = o.e, kg = ' ' + UW(); if (!b) return { t: 'First', c: 'eq' };
-    if (e.log === 'time') { var ds = Math.max.apply(null, a.sets.map(function (s) { return s.r; })) - Math.max.apply(null, b.sets.map(function (s) { return s.r; })); return ds > 0 ? { t: '+' + fmt(ds) + ' s', c: 'up' } : ds < 0 ? { t: '−' + fmt(-ds) + ' s', c: 'dn' } : { t: 'Same', c: 'eq' }; }
-    var wa = workSplit(e, it, a.sets).W, wb = workSplit(e, it, b.sets).W;
-    if (wa > wb + 1e-9) return { t: 'Up ' + fmt(r2(wa - wb)) + kg, c: 'up' };
-    if (wa < wb - 1e-9) return { t: 'Down ' + fmt(r2(wb - wa)) + kg, c: 'dn' };
-    var d = sumReps(a.sets) - sumReps(b.sets);
-    return d > 0 ? { t: '+' + plural(d, 'rep'), c: 'up' } : d < 0 ? { t: '−' + plural(-d, 'rep'), c: 'dn' } : { t: 'Same', c: 'eq' };
-  }
-  function deltaTag(d) { return '<em class="dtag ' + d.c + '">' + (d.c === 'up' ? IC.stUp : d.c === 'dn' ? IC.stDn : d.t === 'First' ? '' : IC.stEq) + d.t + '</em>'; }
-  /* the last session next to the one before it, set by set, for a lift that has no trend yet */
-  function vsCard(o) {
-    var a = o.h[o.n - 1], b = o.h[o.n - 2], e = o.e, n = Math.max(a.sets.length, b.sets.length), max = 1, rows = '', i, kg = ' ' + UW(), unit = e.log === 'time' ? 's' : 'reps';
-    a.sets.concat(b.sets).forEach(function (s) { if (s.r > max) max = s.r; });
-    for (i = 0; i < n; i++) {
-      var x = a.sets[i], y = b.sets[i], d = x && y ? (e.log !== 'time' && (x.w || 0) !== (y.w || 0) ? { t: ((x.w || 0) > (y.w || 0) ? '+' : '−') + fmt(Math.abs(r2((x.w || 0) - (y.w || 0)))) + kg, c: (x.w || 0) > (y.w || 0) ? 'up' : 'dn' } : x.r > y.r ? { t: '+' + plural(x.r - y.r, e.log === 'time' ? 's' : 'rep').replace(/ ss$/, ' s'), c: 'up' } : x.r < y.r ? { t: '−' + plural(y.r - x.r, e.log === 'time' ? 's' : 'rep').replace(/ ss$/, ' s'), c: 'dn' } : { t: 'Same', c: 'eq' }) : { t: x ? 'New set' : 'Left out', c: 'eq' };
-      rows += '<div class="vs-set"><div class="vs-top"><b>Set ' + (i + 1) + ((x || y).w ? ' · ' + (e.log === 'bw' ? '+' : '') + fmt((x || y).w) + kg : '') + '</b>' + (d.c === 'eq' ? '<small>' + d.t + '</small>' : deltaTag(d)) + '</div>' +
-        (y ? '<div class="vs-bar"><i class="old" style="width:' + (y.r / max * 86).toFixed(1) + '%" role="img" aria-label="' + fmtDate(b.date, true) + ': ' + fmt(y.r) + ' ' + unit + '"></i><b>' + fmt(y.r) + '</b></div>' : '') +
-        (x ? '<div class="vs-bar"><i style="width:' + (x.r / max * 86).toFixed(1) + '%" role="img" aria-label="' + fmtDate(a.date, true) + ': ' + fmt(x.r) + ' ' + unit + '"></i><b>' + fmt(x.r) + '</b></div>' : '') + '</div>';
-    }
-    return secHead('This session vs last') + '<section class="card vs"><div class="vs-leg"><span><i class="old"></i>' + fmtDate(b.date, true) + '</span><span><i></i>' + fmtDate(a.date, true) + '</span><span class="spc"></span><small>' + unit + '</small></div>' + rows + '</section>';
-  }
-  /* one sentence on the last session against the one before, for a new lift */
-  function vsLine(o) {
-    if (o.n < 2) return 'First session logged.';
-    var a = o.h[o.n - 1].sets, b = o.h[o.n - 2].sets, e = o.e, heavier = [], more = [], i, d = sumReps(a) - sumReps(b);
-    for (i = 0; i < Math.min(a.length, b.length); i++) { if ((a[i].w || 0) > (b[i].w || 0) + 1e-9) heavier.push(i + 1); else if ((a[i].w || 0) === (b[i].w || 0) && a[i].r > b[i].r) more.push([i + 1, a[i].r - b[i].r]); }
-    if (heavier.length) return 'Heavier on ' + (heavier.length === 1 ? 'set ' + heavier[0] : heavier.length + ' sets') + ' than last time.';
-    if (more.length === 1 && d === more[0][1]) return (d === 1 ? 'One more rep' : numWord(d).charAt(0).toUpperCase() + numWord(d).slice(1) + ' more ' + (e.log === 'time' ? 'seconds' : 'reps')) + ' on set ' + more[0][0] + ' than last time.';
-    if (d > 0) return plural(d, e.log === 'time' ? 'second' : 'rep') + ' more than last time.';
-    if (d < 0) return plural(-d, e.log === 'time' ? 'second' : 'rep') + ' fewer than last time.';
-    return 'The same as last time.';
-  }
-  function exHeader(M, o) {
-    var G = M.gBy[o.group], sib = (G ? G.lifts : [o]).map(function (x) { return x.id; }), at = sib.indexOf(o.id), n = sib.length;
-    return '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>' + esc(state.ui.liftFrom === 'all' ? 'All lifts' : state.ui.liftFrom === 'pb' ? 'Bests' : state.ui.liftFrom === 'home' || !G ? 'Lifts' : G.name) + '</span></button>' + (n > 1 ? '<div class="lift-nav">' +
-      '<button class="icon-btn" type="button" data-act="lift" data-ex="' + esc(sib[(at - 1 + n) % n]) + '" data-step="-1" aria-label="Previous lift">' + IC.left + '</button><small>' + (at + 1) + ' of ' + n + '</small>' +
-      '<button class="icon-btn" type="button" data-act="lift" data-ex="' + esc(sib[(at + 1) % n]) + '" data-step="1" aria-label="Next lift">' + IC.right + '</button></div>' : '') + '</div>' +
-      '<div class="lv-head"><h2' + (o.name.length > 18 ? ' class="long"' : '') + '>' + esc(o.name) + '</h2><button class="info-btn" type="button" data-act="lift-info" aria-expanded="' + liftInfo + '" aria-label="How these numbers are worked out">i</button></div></div>' +
-      (liftInfo ? '<p class="note">A lift gets a trend after ' + TREND_MIN + ' sessions. Its strength in the last ' + M.P + ' weeks is compared with the ' + M.P + ' before: climbing from +' + TREND_PCT + '%, slipping from −' + TREND_PCT + '%, stuck when the last three sessions did not beat the one before them. Strength is ' + (o.e.log === 'time' ? 'your longest hold' : o.e.log === 'bw' ? '(body weight + added weight) × (1 + reps ÷ 30) of your best set' : 'weight × (1 + reps ÷ 30) of your best set') + '. Orange rings on the graph are the sessions that set a record.</p>' : '');
-  }
-  function exercisePage(list, M, o) {
-    var e = o.e, nx = liftNext(o), last = o.last, kg = ' ' + UW(), h = exHeader(M, o), wr = e.log === 'wr', est = wr || bwLoaded(o), sameW = last.sets.every(function (s) { return s.w === last.sets[0].w; }), sameR = last.sets.every(function (s) { return s.r === last.sets[0].r; });
-    var bigTop = esc(topSetText(o)).replace(' × ', ' <i>×</i> ');
-    if (o.n < TREND_MIN) {
-      /* no trend yet: the last session, how far to a trend, the last two sessions set by set */
-      h += '<section class="card xhead"><div class="xh-top"><div><p class="cap">Last session · ' + dateY(last.date) + '</p><p class="xh-big num">' + bigTop + '</p></div>' + stChip('new') + '</div><p class="xh-line">' + esc(vsLine(o)) + '</p>' +
-        '<div class="segs" role="img" aria-label="' + o.n + ' of ' + TREND_MIN + ' sessions logged">' + PERIODS.slice(0, TREND_MIN).map(function (x, i) { return '<i' + (i < o.n ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p class="cap">' + o.n + ' of ' + TREND_MIN + ' sessions logged. Your trend line starts after ' + TREND_MIN + '.</p></section>';
-      if (o.n >= 2) h += vsCard(o);
-      return h + '<section class="nextp solo"><h3>Next session</h3><p>' + esc(nx.text) + '</p></section>';
-    }
-    h += '<section class="card xhead"><div class="xh-top"><div><p class="cap">Last session · ' + dateY(last.date) + '</p><p class="xh-big num">' + bigTop + '</p></div>' +
-      '<div class="xh-st">' + stChip(o.st, o.active ? null : 'Resting') + (o.chg != null ? '<p><b>' + signPct(o.chg) + '</b> in ' + M.P + ' weeks</p>' : '') + '</div></div>' +
-      '<p class="xh-sets">' + esc(sameW && e.log !== 'time' && last.sets.length > 1 ? (sameR ? last.sets.length + ' sets of ' + fmt(last.sets[0].r) + ' reps' : 'Sets of ' + last.sets.map(function (s) { return fmt(s.r); }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' reps') : setsText(e, last.sets)) + '</p>' +
-      '<div class="nextp"><h3>Next session</h3><p>' + esc(nx.text) + '</p>' + repGrid(o, nx) + '</div></section>';
-    /* the graph: one of the lenses over the chosen range */
-    var ls = lensesOf(o), lens = ls.filter(function (l) { return l[0] === state.ui.liftLens; })[0] || ls[0], lk = lens[0], rg = xRange(o.h[0].date), cut = rg.cur[2] ? addDays(today(), -rg.cur[2]) : null;
-    var ix = []; o.h.forEach(function (x, i) { if (!cut || x.date >= cut) ix.push(i); }); if (ix.length < 2) ix = [o.n - 2, o.n - 1];
-    function val(i) {
-      var x = o.h[i];
-      if (lk === 'wt') return wr ? workSplit(e, nx.it, x.sets).W : Math.max.apply(null, x.sets.map(function (s) { return s.w || 0; }));
-      if (lk === 'reps') return sumReps(x.sets);
-      if (lk === 'vol') return liftVal(e, x.sets, 'tot', x.warm);
-      return est ? o.vals[i] : Math.max.apply(null, x.sets.map(function (s) { return s.r || 0; }));
-    }
-    var V = ix.map(val), first = V[0], lastV = V[V.length - 1], prevV = V[V.length - 2], span = rg.opts.length > 1 && rg.cur[3] ? rg.cur[3] : 'since ' + dateY(o.h[ix[0]].date), u = e.log === 'time' ? ' s' : '';
-    var head = lk === 'wt' ? [fmt(lastV) + kg, wr ? 'working weight' : 'added weight', signed(lastV - first, kg) + ' ' + span, 'The weight on your working sets. The flat stretches are where your reps were building.']
-      : lk === 'reps' ? [big(lastV) + u, e.log === 'time' ? 'held across ' + plural(last.sets.length, 'set') : 'reps across ' + plural(last.sets.length, 'set'), signed(lastV - prevV, u) + ' vs last session', e.log === 'time' ? 'Total time held in each session.' : 'Total reps in each session. They climb at one weight, then reset when you move up.']
-      : lk === 'vol' ? [big(lastV) + kg, 'lifted in the session', signed(lastV - prevV, kg) + ' vs last session', 'Weight × reps across all sets, marked warm-ups included, shown from zero.' + (perSide(o.id) ? ' Both sides are counted.' : '')]
-      : est ? [big(Math.round(lastV)) + kg, wr ? 'estimated 1-rep max' : 'estimated 1-rep max, body weight included', signPct((lastV / first - 1) * 100) + ' ' + span, 'What you could lift once, ' + (wr ? '' : 'your body weight included, ') + 'estimated from your best set. It rises when you add reps or weight. Ticks under the line mark each weight increase.']
-      : [big(lastV) + (e.log === 'time' ? ' s' : ''), e.log === 'time' ? 'longest hold' : 'reps in your best set', signed(lastV - first, u) + ' ' + span, e.log === 'time' ? 'Your longest hold in each session.' : 'The most reps you did in one set in each session.'];
-    var recOn = {}, marks = [], wticks = [];
-    recordEvents(list).forEach(function (x) { if (x.id === o.id) recOn[x.date] = gainText(e, x.sets, x.prev) || ' '; });
-    ix.forEach(function (i, k) { if (recOn[o.h[i].date]) marks.push(k); if (est && k && workSplit(e, nx.it, o.h[i].sets).W > workSplit(e, nx.it, o.h[ix[k - 1]].sets).W + 1e-9) wticks.push(k); });
-    var bars = lk === 'reps' || lk === 'vol';
-    h += '<section class="card"><div class="seg" role="group" aria-label="What the graph shows">' + ls.map(function (l) { return '<button type="button" data-act="lift-lens" data-v="' + l[0] + '" aria-pressed="' + (l[0] === lk) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="lens-h"><p><b class="num">' + head[0] + '</b><span>' + head[1] + '</span></p><p class="lens-d">' + head[2] + '</p><p class="lens-x">' + head[3] + '</p></div>';
-    h += '<div class="chart" data-chart="exc">' + lineChart('exc', ix.map(function (i, k) {
-      var x = o.h[i];
-      return { x: x.date, y: V[k], tip: '<b>' + fmtDate(x.date) + '</b><br>' + esc(setsText(e, x.sets)) + ((lk === 'vol' && wr) || (lk === 'str' && est) ? '<br>' + big(lk === 'str' ? Math.round(V[k]) : V[k]) + kg + (lk === 'str' ? ' estimated' : ' lifted') : '') + (recOn[x.date] && lk === 'str' ? '<br>Record' + (recOn[x.date] === ' ' ? '' : ', ' + recOn[x.date]) : '') };
-    }), null, { h: 190, up: true, bars: bars, step: lk === 'wt', marks: lk === 'str' ? marks : null, wticks: lk === 'str' && est ? wticks : null, fmt: function (t) { return t >= 1000 ? compact(t) : fmt(t); }, end: function (v) { return big(lk === 'str' && est ? Math.round(v) : v); } }) + '</div>';
-    if (rg.opts.length > 1) h += '<div class="rseg" role="group" aria-label="How far back">' + rg.opts.map(function (r) { return '<button class="opt" type="button" data-act="lift-range" data-v="' + r[0] + '" aria-pressed="' + (r[0] === rg.cur[0]) + '">' + r[1] + '</button>'; }).join('') + '</div>';
-    h += '</section>';
-    /* bests: the heaviest weight, the best set, the biggest session; a pill says what the newest one added */
-    var fresh = addDays(today(), -13), stats = [];
-    function stat(label, value, date, since, gain) { stats.push('<div><span>' + label + '</span><b class="num">' + value + '</b><small>' + (since ? 'since ' : '') + dateY(date) + (gain && date >= fresh ? '<em class="pill hot">' + gain + '</em>' : '') + '</small></div>'); }
-    function bestOf(f) { var bi = 0, pv = null, b = -Infinity; o.h.forEach(function (x, i) { var v = f(x); if (v > b + 1e-9) { pv = b; b = v; bi = i; } }); return { v: b, i: bi, prev: pv > -Infinity ? pv : null }; }
-    if (wr || o.h.some(function (x) { return x.sets.some(function (s) { return s.w > 0; }); })) { var bw_ = bestOf(function (x) { return Math.max.apply(null, x.sets.map(function (s) { return s.w || 0; })); }); stat('Heaviest', (e.log === 'bw' ? '+' : '') + fmt(bw_.v) + kg, o.h[bw_.i].date, true, bw_.prev != null && bw_.prev > 0 ? '+' + fmt(r2(bw_.v - bw_.prev)) + kg : ''); }
-    var bs = bestOf(function (x) { return metric(e, x.sets); }), bset = topSet(e, o.h[bs.i].sets), ev = null; recordEvents(list).forEach(function (x) { if (x.id === o.id) ev = x; });
-    stat(e.log === 'time' ? 'Longest hold' : 'Best set', wr ? fmt(bset.w) + ' × ' + fmt(bset.r) : e.log === 'bw' && bset.w > 0 ? '+' + fmt(bset.w) + ' × ' + fmt(bset.r) : fmt(bset.r) + (e.log === 'time' ? ' s' : ' reps'), o.h[bs.i].date, false, ev && ev.date === o.h[bs.i].date ? gainText(e, ev.sets, ev.prev) : '');
-    var bv = bestOf(function (x) { return liftVal(e, x.sets, 'tot', x.warm); });
-    stat('Biggest session', big(bv.v) + (wr ? kg : e.log === 'time' ? ' s' : ' reps'), o.h[bv.i].date, false, bv.prev != null && bv.prev > 0 ? '+' + (wr ? big(bv.v - bv.prev) + kg : e.log === 'time' ? big(bv.v - bv.prev) + ' s' : plural(bv.v - bv.prev, 'rep')) : '');
-    h += secHead('Your bests') + '<section class="card bests3">' + stats.join('') + '</section>';
-    var rows = (sessAll ? o.h.slice() : o.h.slice(-5)).reverse(), off = o.n - 1;
-    h += secHead('Recent sessions', (e.log === 'time' ? 'seconds' : 'reps') + ' vs the session before') + '<section class="card flush">' + rows.map(function (x, k) {
-      var i = off - k; return '<div class="srow"><span>' + dateY(x.date) + '</span><b>' + esc(setsLine(e, x.sets)) + '</b>' + deltaTag(sessDelta(o, nx.it, x, i > 0 ? o.h[i - 1] : null)) + '</div>';
-    }).join('') + (o.n > 5 ? '<button class="more-row" type="button" data-act="sess-all" aria-expanded="' + sessAll + '">' + (sessAll ? 'Show fewer' : 'Show all ' + o.n + ' sessions') + '</button>' : '') + '</section>';
-    return h;
-  }
-
-  /* ---- every lift on one board ---- */
-  var BOARD_SORTS = [['att', 'Needs attention first'], ['chg', 'Biggest change first'], ['mus', 'By muscle'], ['az', 'A to Z']];
-  function boardPage(list, M) {
-    var sort = BOARD_SORTS.filter(function (s) { return s[0] === state.ui.boardSort; })[0] || BOARD_SORTS[0], open = liftMenu === 'sort', P = M.P, h = '', secs = [];
-    function pick(f) { return M.lifts.filter(f); }
-    function byChg(a, b) { return (b.chg == null ? -1e9 : b.chg) - (a.chg == null ? -1e9 : a.chg); }
-    if (sort[0] === 'att') secs = [['Stuck or slipping', pick(function (o) { return o.st === 'stuck' || o.st === 'slip'; }).sort(function (a, b) { return a.chg - b.chg; })], ['Holding', pick(function (o) { return o.st === 'hold'; }).sort(byChg)], ['Climbing', pick(function (o) { return o.st === 'climb'; }).sort(byChg)], ['New', pick(function (o) { return o.st === 'new'; })], ['Not trained in the last ' + P + ' weeks', pick(function (o) { return o.st === 'idle'; })]];
-    else if (sort[0] === 'mus') secs = M.groups.map(function (G) { return [G.name, G.lifts]; });
-    else secs = [['', sort[0] === 'chg' ? M.lifts.slice().sort(function (a, b) { return (a.active ? 0 : 1) - (b.active ? 0 : 1) || byChg(a, b); }) : M.lifts.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; })]];
-    h += '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>Lifts</span></button><span class="lv-r"><button class="icon-btn" type="button" data-act="pick-lift" aria-label="Find a lift">' + IC.search + '</button>' + perMenu() + '</span></div><div class="lv-head"><h2>All lifts</h2></div></div>';
-    h += '<div class="bd-ctl"><p><b>' + plural(M.lifts.length, 'lift') + '</b><span> · strength change</span></p><div class="mmenu per"><button class="mbtn plain" type="button" data-act="lift-menu" data-v="sort" aria-haspopup="menu" aria-expanded="' + open + '" aria-label="Order: ' + sort[1] + '">' + sort[1] + IC.down + '</button>' +
-      (open ? '<div class="mlist" role="menu">' + BOARD_SORTS.map(function (s) { return '<button type="button" role="menuitemradio" aria-checked="' + (s[0] === sort[0]) + '" data-act="board-sort" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') + '</div></div>';
-    secs.forEach(function (sc) {
-      var ls = sc[1]; if (!ls.length) return;
-      var cap = sc[0] && sort[0] === 'att' && ls.length > 5, all = !cap || boardOpen[sc[0]], shown = all ? ls : ls.slice(0, 4);
-      h += '<section class="card flush">' + (sc[0] ? '<div class="bd-h"><b>' + esc(sc[0]) + '</b><i>' + ls.length + '</i>' + (cap ? '<button class="bd-all" type="button" data-act="board-more" data-v="' + esc(sc[0]) + '" aria-expanded="' + !!all + '">' + (all ? 'Show fewer' : 'Show all') + '</button>' : '') + '</div>' : '') + shown.map(function (o) { return liftRow(o, M, true); }).join('') + '</section>';
-    });
-    return h;
-  }
-  function bestsPage(list) {
-    return '<div class="lv-top"><div class="lv-bar"><button class="lv-back" type="button" data-act="lift-up">' + IC.left + '<span>Lifts</span></button></div></div>' + (bestsCard(list) || '<p class="empty">Your first record shows up here.</p>');
-  }
-  /* returns the page and whether it is one of the deeper levels, which carry their own way back in place of the section switch */
-  function liftsView(list) {
-    var at = liftLevel(), M = liftModel(list);
-    if (!M.lifts.length) return { deep: false, html: '<p class="empty">Log a strength exercise and your lifts appear here.</p>' };
-    if (at === 'one' && M.byId[state.ui.ex]) return { deep: true, html: exercisePage(list, M, M.byId[state.ui.ex]) };
-    if (at === 'mus' && M.gBy[state.ui.liftGrp] && M.gBy[state.ui.liftGrp].lifts.length) return { deep: true, html: musclePage(list, M, M.gBy[state.ui.liftGrp]) };
-    if (at === 'all') return { deep: true, html: boardPage(list, M) };
-    if (at === 'pb') return { deep: true, html: bestsPage(list) };
-    return { deep: false, html: liftsHome(list, M) };
-  }
-
-  /* ---- Overview: the muscle card's third view, which groups are on target (mock-up C, "The Map") ---- */
   function targetView(list) {
     var td = today(), from = addDays(td, -27), gs = groupSetsIn(list, from, td), wk = weeksCovered(list, 4), plan = planGroups(), logged = {}, rows = [];
-    list.forEach(function (s) { (s.entries || []).forEach(function (en) { var e = exi(en.ex, en.name); if (!e.sport && e.log !== 'cardio' && en.sets && en.sets.length) logged[e.group] = 1; }); });
+    list.forEach(function (s) { (s.entries || []).forEach(function (en) { var e = exi(en.ex, en.name); if (!e.sport && e.log !== 'cardio' && en.sets && en.sets.length) logged[liftGroupOf(e)] = 1; }); });
     liftGroupNames().forEach(function (g) { var v = (gs[g] || 0) / wk; if (plan[g] > 0 || v > 0) rows.push({ g: g, v: v, under: v < SETS_LO - 0.25, link: !!logged[g] }); });
     if (!rows.length) return '<p class="sub">Log a workout to see which muscle groups reach ' + SETS_LO + '–' + SETS_HI + ' sets a week.</p>';
     var st = {}; rows.forEach(function (r) { st[r.g] = r.under ? 'under' : 'in'; });

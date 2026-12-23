@@ -1,5 +1,5 @@
 """Step 8 of the review: settings in four groups, Body, the finish summary, bests in the exercise list,
-and the app-wide rules: eight text sizes, four corner sizes, 44 px tap targets, contrast of grey text."""
+and the app-wide rules: nine text sizes, four corner sizes, 44 px tap targets, contrast of grey text."""
 import json, sys, os, subprocess, time, datetime, re
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.abspath(__file__)); SH = os.path.join(ROOT, '..', 'shots'); PORT = 8792
@@ -120,7 +120,7 @@ try:
         # ---- the look rules, read from the stylesheet
         css = open(os.path.join(ROOT, '..', 'src', 'app.css'), encoding='utf-8').read()
         fs = set(re.findall(r'font-size: *([^;}]+?) *[;}]', css)); fs = {f for f in fs if not f.startswith('var(--t-') and f != 'inherit'}
-        ok(fs == {'16px', '9px', '10px', '11px', '12px'}, 'every text size is one of the eight tokens (left: the page base and four sizes inside drawings): %s' % sorted(fs))
+        ok(fs == {'16px', '9px', '10px', '11px', '12px'}, 'every text size is one of the nine tokens (left: the page base and four sizes inside drawings): %s' % sorted(fs))
         rad = set(re.findall(r'border-radius: *([^;}]+?) *[;}]', css)); rad = {r for r in rad if not r.startswith('var(--r-') and r not in ('50%', '999px', '0', 'inherit')}
         ok(all('28px' in r or ' ' in r for r in rad), 'corners are one of four sizes, a pill or a circle (left: the sheet): %s' % sorted(rad))
         def lum(h):

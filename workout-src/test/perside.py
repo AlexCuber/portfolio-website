@@ -53,10 +53,10 @@ try:
         # ---- what doubles and what does not
         h1 = hist(); ok('1.6 t lifted' in h1, 'the same workout now counts 2 x 600 + 400 = 1,600 kg, older workouts included: %s' % h1)
         pg.goto('http://127.0.0.1:%d/index.html#progress' % PORT); pg.wait_for_timeout(500)
-        pg.evaluate("(function () { var s = %s; s.ui.tab = 'progress'; s.ui.prog = 'lifts'; s.ui.liftAt = 'one'; s.ui.ex = '%s'; s.ui.liftLens = 'vol'; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % (LS, IP)); pg.reload(); pg.wait_for_timeout(800)
-        ok(T('.lens-h .num') == '1,200 kg' and T('.xh-big') == '20 kg × 10', 'on Lifts the Volume of a session is 1,200 kg, and the last session still reads 20 kg x 10: %s, %s' % (T('.lens-h .num'), T('.xh-big')))
-        js('[data-act="lift-lens"][data-v="str"]'); ok(T('.lens-h .num') == '27 kg', 'Strength is still one side\'s: 20 x (1 + 10 / 30) = 27 kg (%s)' % T('.lens-h .num'))
-        bests = pg.locator('.bests3 b').all_inner_texts(); ok(bests[:2] == ['20 kg', '20 × 10'] and bests[2] == '1,200 kg', 'Your bests: heaviest and best set per side, biggest session doubled: %s' % bests)
+        pg.evaluate("(function () { var s = %s; s.ui.tab = 'progress'; s.ui.prog = 'lifts'; s.ui.liftAt = 'one'; s.ui.ex = '%s'; localStorage.setItem('workout-log-v1', JSON.stringify(s)); })()" % (LS, IP)); pg.reload(); pg.wait_for_timeout(800)
+        ok(T('#lf-vh') == 'Volume: 1,200 kg last time' and 'both sides' in T('.lf-vol .lf-h p') and T('.lf-ses b') == '20 kg × 10, 10, 10', 'on Lifts the volume of a session is 1,200 kg, both sides, and the last session still reads 20 kg x 10: %s, %s' % (T('#lf-vh'), T('.lf-ses b')))
+        ok(T('.lf-strip span') == '20 kg', 'the weight under the line is still one side\'s: %s' % T('.lf-strip span'))
+        bests = pg.locator('.lf-recs b').all_inner_texts(); ok(bests[:2] == ['20 kg', '20 × 10'] and bests[2] == '1,200 kg', 'Your bests: heaviest and best set per side, biggest session doubled: %s' % bests)
 
         # ---- the session editor
         pg.goto('http://127.0.0.1:%d/index.html#log' % PORT); pg.wait_for_timeout(400); js('[data-act="plan-open"]'); js('[data-act="ed-open"][data-key="upperA"]')
