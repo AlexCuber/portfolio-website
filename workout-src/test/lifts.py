@@ -186,6 +186,16 @@ try:
         ok(T('.lv-head h2').lower() == 'other lifts' and T('#lf-say') == 'From 10 reps to 13 reps.' and pg.locator('.lf-work').count() == 0, 'an exercise that was deleted is kept under Other lifts, and one logged without weight counts its reps: %s' % T('#lf-say'))
         js('[data-act="lift-up"]'); js('[data-act="lift-info"]'); ok('four seconds count as one rep' in T('#sheet dl') and 'Your body weight counts' in T('#sheet dl'), 'the i button explains holds and body weight when the log has them'); c.close()
 
+        # ---- four lifts, each on its own day of the week and each gaining a rep a week: their average goes on as it did.
+        #      Without the stretch at its end every line bends a week before today, because most lifts wait for their day
+        S = {}; four = (('pec-deck', 1), ('lat-pulldown', 3), ('leg-extension', 5), ('seated-leg-curl', 6)); L4 = {ex: (GROUP[ex], [(T0 - off - 7 * (7 - k), E(40, 6 + k)) for k in range(8)]) for ex, off in four}
+        for ex, off in four:
+            for k in range(8): S['%s%d' % (ex, k)] = {'id': '%s%d' % (ex, k), 'key': 'free', 'name': 'Workout', 'date': D(off + 7 * (7 - k)).isoformat(), 'startedAt': 1, 'finishedAt': 2, 'dur': 1800, 'notes': '', 'updatedAt': 1, 'v': 1, 'entries': [{'n': '1', 'ex': ex, 'name': ex, 'note': '', 'sets': [{'w': 40, 'r': 6 + k}] * 3}]}
+        c, pg = page({'sessions': S, 'body': {}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'settings': {'setupDone': True, 'blockOff': True}, 'ui': {'tab': 'progress', 'prog': 'lifts', 'liftRange': 'all', 'tips': {'t': 1, 's': 1, 'b': 1}, 'recapSeen': '2099-01-01'}})
+        P = [float(q.split()[1]) for q in re.split('[ML]', pg.evaluate("document.querySelector('.lf-line').getAttribute('d')"))[1:]]; y = lambda n: (lambda i: P[int(i)] + (P[min(60, int(i) + 1)] - P[int(i)]) * (i % 1))(60 * (1 - n / 55)); last, before = y(7) - y(0), y(14) - y(7)
+        ok(len(P) == 61 and before > 5 and 0.93 < last / before < 1.07, 'four lifts on four days of the week, each gaining steadily: the overall line rises as much in the last week as in the one before (%.1f and %.1f px)' % (last, before))
+        ok(pg.locator('#lf-num').inner_text() == pct(ranges(L4, T0 - 55, T0, 0)['all']), 'and its number is the average of the four: %s' % pg.locator('#lf-num').inner_text()); c.close()
+
         # ---- sets that get heavier within a session: each row is called by its weight, and its dots stop before the number
         ROW = "[].map.call(document.querySelectorAll('%s .lf-set'), function (q) { var d = q.querySelectorAll('.lf-dots i'), n = q.querySelector('b').getBoundingClientRect(), t = q.querySelector('span'); return [t.textContent, d.length, Math.round(n.left - d[d.length - 1].getBoundingClientRect().right), t.scrollWidth <= t.clientWidth + 1]; })"
         S = {'r%d' % i: {'id': 'r%d' % i, 'key': 'lowerA', 'name': 'Lower A', 'date': D(3 + 7 * (3 - i)).isoformat(), 'startedAt': 1, 'finishedAt': 2, 'dur': 1800, 'notes': '', 'updatedAt': 1, 'v': 1, 'entries': [

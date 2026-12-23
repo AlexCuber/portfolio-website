@@ -4016,7 +4016,8 @@ var PREP = (function () {
      How the numbers are made
      - A session counts as its best set turned into one number (setStr). A lift gets a line after three sessions.
      - The line of a lift is a local straight-line fit over about three weeks of sessions, so one good or bad day does
-       not move it. After the last session it stays where it was; it never guesses ahead.
+       not move it. After the last session it stays where it was; it never guesses ahead. Where the lines of several lifts are
+       taken together each one is stretched a little, so that they all end today (lfReach).
      - A muscle moves by the average move of its lifts, the whole by the average move of the muscles. */
   var SETS_LO = 10, SETS_HI = 20, TREND_MIN = 3;
   var LF_N = 60, LF_NEAR = 10, LF_REST = 28, LF_MOVE = 1.75, LF_PAD = 20;
@@ -4132,8 +4133,10 @@ var PREP = (function () {
   function lfIn(o, from) { var n = 0; o.tr.forEach(function (x) { if (x.d >= from) n++; }); return n; }
   /* a light smoothing that leaves both ends where they are; a line starts at i0 */
   function lfSmooth(v, i0) { var q = v.slice(); for (var k = 0; k < 3; k++) { var p = q.slice(); for (var i = i0 + 1; i < q.length - 1; i++) q[i] = (p[i - 1] + 2 * p[i] + p[i + 1]) / 4; } return q; }
-  /* the last week runs straight to the last value: lifts are trained on different days, and a line would flatten on the days since */
-  function lfTail(v, i0, k) { var n = v.length - 1, a = Math.max(i0, n - k); return v.map(function (y, i) { return i <= a || n === a ? y : v[a] + (v[n] - v[a]) * (i - a) / (n - a); }); }
+  /* The day a lift's line is read at, where several lines are taken together. Lifts are trained on different days, so each line
+     would stop on another day of the last week, and their average would seem to slow down there. The last four weeks of a lift
+     are stretched instead: its last session stands for today, or for the day a week after it when that is earlier. */
+  function lfReach(T, f, l) { var e = Math.min(T, l + 7), a = Math.max(f, e - 28); return function (t) { return t <= a || e <= l ? t : t >= e ? l : a + (t - a) * (l - a) / (e - a); }; }
   /* moves of several lines taken together: each step is the average step of the lines that have a value on both sides of it */
   function lfChain(ts, rows) {
     var x = 1, on = -1, v = ts.map(function (t, i) {
@@ -4146,14 +4149,18 @@ var PREP = (function () {
      A lift is left out when it has fewer than two sessions in view, and a lift that is no longer trained stops at its last one. */
   function lfRange(B, r) {
     if (B.rg[r[0]]) return B.rg[r[0]];
-    var a = Math.max(B.first, r[2] ? B.T - r[2] : B.first), b = Math.max(B.T, a + 1), ts = [], i, k = Math.ceil(7 / ((b - a) / LF_N)), R = { r: r, a: a, b: b, lift: {}, grp: {}, all: null };
+    var a = Math.max(B.first, r[2] ? B.T - r[2] : B.first), b = Math.max(B.T, a + 1), ts = [], i, R = { r: r, a: a, b: b, lift: {}, grp: {}, all: null };
     for (i = 0; i <= LF_N; i++) ts.push(a + (b - a) * i / LF_N);
-    function draw(c) { return { v: lfSmooth(lfTail(c.v, c.i0, k), c.i0), i0: c.i0, i1: c.i1 == null ? LF_N : c.i1 }; }
+    function draw(c) { return { v: lfSmooth(c.v, c.i0), i0: c.i0, i1: c.i1 == null ? LF_N : c.i1 }; }
     B.lifts.forEach(function (o) {
       if (!o.on || lfIn(o, a) < 2) return;
       var f = Math.max(a, o.tr[0].d), l = o.tr[o.tr.length - 1].d, i0 = 0; while (i0 < LF_N && ts[i0] < f - 1e-6) i0++;
-      var base = trendAt(o.tr, f), x = ts.map(function (t, j) { return j < i0 ? null : j === i0 ? base : trendAt(o.tr, t); }), v = x.map(function (y) { return y == null ? 0 : (y / base - 1) * 100; }), at = (l - a) / (b - a) * LF_N;
-      R.lift[o.id] = { v: draw({ v: v, i0: i0 }).v, one: lfSmooth(v, i0), x: x, i0: i0, i1: o.idle ? Math.max(i0, at) : LF_N, end: Math.max(i0, at), base: base, from: f, to: o.idle ? l : Infinity };
+      var base = trendAt(o.tr, f), at = (l - a) / (b - a) * LF_N, reach = lfReach(B.T, f, l);
+      function read(day) { return ts.map(function (t, j) { return j < i0 ? null : j === i0 ? base : trendAt(o.tr, day ? day(t) : t); }); }
+      function part(x) { return lfSmooth(x.map(function (y) { return y == null ? 0 : (y / base - 1) * 100; }), i0); }
+      /* x and v are for the pages above, one is for the page of the lift itself, where every dot stands on its own day */
+      var x = read(o.idle ? null : reach);
+      R.lift[o.id] = { v: part(x), one: function () { return part(read(null)); }, x: x, i0: i0, i1: o.idle ? Math.max(i0, at) : LF_N, end: Math.max(i0, at), base: base, from: f, to: o.idle ? l : Infinity };
     });
     B.groups.forEach(function (G) {
       var rows = G.lifts.map(function (o) { return R.lift[o.id]; }).filter(Boolean); if (!rows.length) return;
@@ -4248,7 +4255,7 @@ var PREP = (function () {
      [{ i, y, rec, x }]), read(hit) (number, date and sentence), rows (the lines of the bars below), bars { lo, hi, calm }, vol */
   function lfMake(B, R, o) {
     var W = lfW(), lo = 0, hi = 0.5; function fit(y) { if (y < lo) lo = y; if (y > hi) hi = y; }
-    o.q.show = o.beads ? o.q.one : o.q.v; o.q.show.forEach(fit); (o.parts || []).forEach(function (p) { p.q.v.forEach(fit); }); (o.beads || []).forEach(function (b) { fit(b.y); });
+    o.q.show = o.beads ? o.q.one() : o.q.v; o.q.show.forEach(fit); (o.parts || []).forEach(function (p) { p.q.v.forEach(fit); }); (o.beads || []).forEach(function (b) { fit(b.y); });
     LF = Object.assign({ R: R, W: W, H: W < 350 ? 190 : W > 500 ? 240 : 206, lo: lo, hi: hi, v: o.q.show, i0: o.q.i0, i1: o.beads ? o.q.end : o.q.i1, hit: null, shown: null, marks: lfMarks(B, R) }, o);
     return LF;
   }
@@ -4294,7 +4301,7 @@ var PREP = (function () {
     var ps = L.parts.filter(function (p) { return p.q.i1 >= LF_N; }), all = L.parts.map(function (p) { return p.q.v; }).concat([line]), used = null, h = '', n = LF_N; if (ps.length < 2) return '';
     [ps[0], ps[ps.length - 1]].forEach(function (p) {
       var w = p.n.length * 6.4 + 4, from = Math.max(0, Math.floor(n * (1 - w / (L.W - 2 * LF_PAD)))), v = p.q.v, end = Y(v[n]), top = end, i; if (from < p.q.i0) return;
-      for (i = from; i <= n; i++) top = Math.min(top, Y(v[i])); var y = Math.max(12, top - 7); if (end - y > 20) return;
+      for (i = from; i <= n; i++) top = Math.min(top, Y(v[i])); var y = Math.max(12, top - 7); if (end - y > 32) return;
       if (all.some(function (q) { if (q === v) return false; for (var j = from; j <= n; j++) { var s = Y(q[j]); if (s > y - 11 && s < y + 4) return true; } return false; }) || (used != null && Math.abs(used - y) < 15) || Math.abs(y - 4 - Y(line[n])) < 13) return;
       h += '<text class="lf-name" x="' + (L.W - LF_PAD) + '" y="' + y.toFixed(1) + '" text-anchor="end">' + esc(p.n) + '</text>'; used = y;
     });
