@@ -5,8 +5,10 @@ not from the app's code. A page that is off by a tenth of a percent fails.
   line of a lift          a straight line fitted around each day, sessions weighing less the further they are (a bell with a
                           width of 10 days, or 0.8 of the way to the third nearest session); after the last session it stays
   a range                 61 days from its first day to today, every line as the change since that day
-  a muscle, the whole     each step is the average step of the lifts, and of the muscles
-  how it is drawn         the last seven days straight to the last value, then a light 1-2-1 smoothing, ends untouched"""
+  a muscle, the whole     each step is the average step of the lifts, and of the muscles. Lifts are trained on different days,
+                          so here the last four weeks of each line are stretched to end today, or a week after the lift's
+                          last session when that is earlier
+  how it is drawn         a light 1-2-1 smoothing, ends untouched"""
 import math, datetime, re
 N = 60
 day = lambda iso: datetime.date.fromisoformat(iso).toordinal()
@@ -23,22 +25,25 @@ def trend(s, t):
 def smooth(v, i0):
     for _ in range(3): v = [v[i] if i <= i0 or i == N else (v[i - 1] + 2 * v[i] + v[i + 1]) / 4 for i in range(N + 1)]
     return v
-def tail(v, i0, k): a = max(i0, N - k); return [v[i] if i <= a or a == N else v[a] + (v[N] - v[a]) * (i - a) / (N - a) for i in range(N + 1)]
+def reach(t, T, first, last):
+    end = min(T, last + 7); a = max(first, end - 28)
+    if t <= a or end <= last: return t
+    return last if t >= end else a + (t - a) * (last - a) / (end - a)
 def ranges(lifts, first, T, days):
     """lifts: {id: (group, [(day, strength)])}. Returns {'lift': {id: change}, 'grp': {group: change}, 'all': change} in percent"""
-    a = max(first, T - days) if days else first; b = max(T, a + 1); ts = [a + (b - a) * i / N for i in range(N + 1)]; k = math.ceil(7 / ((b - a) / N)); raw = {}; out = {'lift': {}, 'grp': {}, 'a': a}
+    a = max(first, T - days) if days else first; b = max(T, a + 1); ts = [a + (b - a) * i / N for i in range(N + 1)]; raw = {}; out = {'lift': {}, 'grp': {}, 'a': a}
     for ex, (g, s) in lifts.items():
         s = sorted(s)
         if len(s) < 3 or sum(1 for d, v in s if d >= a) < 2: continue
         f = max(a, s[0][0]); i0 = next(i for i, t in enumerate(ts) if t >= f - 1e-6)
-        raw[ex] = (i0, [None if i < i0 else trend(s, f if i == i0 else ts[i]) for i in range(N + 1)], s[-1][0] if T - s[-1][0] > 28 else 1e9); out['lift'][ex] = (raw[ex][1][N] / raw[ex][1][i0] - 1) * 100
+        gone = T - s[-1][0] > 28; raw[ex] = (i0, [None if i < i0 else trend(s, f if i == i0 else ts[i] if gone else reach(ts[i], T, f, s[-1][0])) for i in range(N + 1)], s[-1][0] if gone else 1e9); out['lift'][ex] = (raw[ex][1][N] / raw[ex][1][i0] - 1) * 100
     def chain(rows):
         x = 1; v = [0.0]; start = None
         for i in range(1, N + 1):
             st = [r[i] / r[i - 1] for i0, r, to in rows if i > i0 and ts[i] <= to + 1e-6]
             if st: x *= sum(st) / len(st); start = i - 1 if start is None else start
             v.append((x - 1) * 100)
-        i0 = start or 0; return i0, smooth(tail(v, i0, k), i0)
+        i0 = start or 0; return i0, smooth(v, i0)
     drawn = []
     for g in sorted({g for g, s in lifts.values()}):
         ids = [ex for ex in lifts if lifts[ex][0] == g and ex in raw]

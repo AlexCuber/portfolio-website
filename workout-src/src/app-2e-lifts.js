@@ -15,7 +15,8 @@
      How the numbers are made
      - A session counts as its best set turned into one number (setStr). A lift gets a line after three sessions.
      - The line of a lift is a local straight-line fit over about three weeks of sessions, so one good or bad day does
-       not move it. After the last session it stays where it was; it never guesses ahead.
+       not move it. After the last session it stays where it was; it never guesses ahead. Where the lines of several lifts are
+       taken together each one is stretched a little, so that they all end today (lfReach).
      - A muscle moves by the average move of its lifts, the whole by the average move of the muscles. */
   var SETS_LO = 10, SETS_HI = 20, TREND_MIN = 3;
   var LF_N = 60, LF_NEAR = 10, LF_REST = 28, LF_MOVE = 1.75, LF_PAD = 20;
@@ -131,8 +132,10 @@
   function lfIn(o, from) { var n = 0; o.tr.forEach(function (x) { if (x.d >= from) n++; }); return n; }
   /* a light smoothing that leaves both ends where they are; a line starts at i0 */
   function lfSmooth(v, i0) { var q = v.slice(); for (var k = 0; k < 3; k++) { var p = q.slice(); for (var i = i0 + 1; i < q.length - 1; i++) q[i] = (p[i - 1] + 2 * p[i] + p[i + 1]) / 4; } return q; }
-  /* the last week runs straight to the last value: lifts are trained on different days, and a line would flatten on the days since */
-  function lfTail(v, i0, k) { var n = v.length - 1, a = Math.max(i0, n - k); return v.map(function (y, i) { return i <= a || n === a ? y : v[a] + (v[n] - v[a]) * (i - a) / (n - a); }); }
+  /* The day a lift's line is read at, where several lines are taken together. Lifts are trained on different days, so each line
+     would stop on another day of the last week, and their average would seem to slow down there. The last four weeks of a lift
+     are stretched instead: its last session stands for today, or for the day a week after it when that is earlier. */
+  function lfReach(T, f, l) { var e = Math.min(T, l + 7), a = Math.max(f, e - 28); return function (t) { return t <= a || e <= l ? t : t >= e ? l : a + (t - a) * (l - a) / (e - a); }; }
   /* moves of several lines taken together: each step is the average step of the lines that have a value on both sides of it */
   function lfChain(ts, rows) {
     var x = 1, on = -1, v = ts.map(function (t, i) {
@@ -145,14 +148,18 @@
      A lift is left out when it has fewer than two sessions in view, and a lift that is no longer trained stops at its last one. */
   function lfRange(B, r) {
     if (B.rg[r[0]]) return B.rg[r[0]];
-    var a = Math.max(B.first, r[2] ? B.T - r[2] : B.first), b = Math.max(B.T, a + 1), ts = [], i, k = Math.ceil(7 / ((b - a) / LF_N)), R = { r: r, a: a, b: b, lift: {}, grp: {}, all: null };
+    var a = Math.max(B.first, r[2] ? B.T - r[2] : B.first), b = Math.max(B.T, a + 1), ts = [], i, R = { r: r, a: a, b: b, lift: {}, grp: {}, all: null };
     for (i = 0; i <= LF_N; i++) ts.push(a + (b - a) * i / LF_N);
-    function draw(c) { return { v: lfSmooth(lfTail(c.v, c.i0, k), c.i0), i0: c.i0, i1: c.i1 == null ? LF_N : c.i1 }; }
+    function draw(c) { return { v: lfSmooth(c.v, c.i0), i0: c.i0, i1: c.i1 == null ? LF_N : c.i1 }; }
     B.lifts.forEach(function (o) {
       if (!o.on || lfIn(o, a) < 2) return;
       var f = Math.max(a, o.tr[0].d), l = o.tr[o.tr.length - 1].d, i0 = 0; while (i0 < LF_N && ts[i0] < f - 1e-6) i0++;
-      var base = trendAt(o.tr, f), x = ts.map(function (t, j) { return j < i0 ? null : j === i0 ? base : trendAt(o.tr, t); }), v = x.map(function (y) { return y == null ? 0 : (y / base - 1) * 100; }), at = (l - a) / (b - a) * LF_N;
-      R.lift[o.id] = { v: draw({ v: v, i0: i0 }).v, one: lfSmooth(v, i0), x: x, i0: i0, i1: o.idle ? Math.max(i0, at) : LF_N, end: Math.max(i0, at), base: base, from: f, to: o.idle ? l : Infinity };
+      var base = trendAt(o.tr, f), at = (l - a) / (b - a) * LF_N, reach = lfReach(B.T, f, l);
+      function read(day) { return ts.map(function (t, j) { return j < i0 ? null : j === i0 ? base : trendAt(o.tr, day ? day(t) : t); }); }
+      function part(x) { return lfSmooth(x.map(function (y) { return y == null ? 0 : (y / base - 1) * 100; }), i0); }
+      /* x and v are for the pages above, one is for the page of the lift itself, where every dot stands on its own day */
+      var x = read(o.idle ? null : reach);
+      R.lift[o.id] = { v: part(x), one: function () { return part(read(null)); }, x: x, i0: i0, i1: o.idle ? Math.max(i0, at) : LF_N, end: Math.max(i0, at), base: base, from: f, to: o.idle ? l : Infinity };
     });
     B.groups.forEach(function (G) {
       var rows = G.lifts.map(function (o) { return R.lift[o.id]; }).filter(Boolean); if (!rows.length) return;
@@ -247,7 +254,7 @@
      [{ i, y, rec, x }]), read(hit) (number, date and sentence), rows (the lines of the bars below), bars { lo, hi, calm }, vol */
   function lfMake(B, R, o) {
     var W = lfW(), lo = 0, hi = 0.5; function fit(y) { if (y < lo) lo = y; if (y > hi) hi = y; }
-    o.q.show = o.beads ? o.q.one : o.q.v; o.q.show.forEach(fit); (o.parts || []).forEach(function (p) { p.q.v.forEach(fit); }); (o.beads || []).forEach(function (b) { fit(b.y); });
+    o.q.show = o.beads ? o.q.one() : o.q.v; o.q.show.forEach(fit); (o.parts || []).forEach(function (p) { p.q.v.forEach(fit); }); (o.beads || []).forEach(function (b) { fit(b.y); });
     LF = Object.assign({ R: R, W: W, H: W < 350 ? 190 : W > 500 ? 240 : 206, lo: lo, hi: hi, v: o.q.show, i0: o.q.i0, i1: o.beads ? o.q.end : o.q.i1, hit: null, shown: null, marks: lfMarks(B, R) }, o);
     return LF;
   }
@@ -293,7 +300,7 @@
     var ps = L.parts.filter(function (p) { return p.q.i1 >= LF_N; }), all = L.parts.map(function (p) { return p.q.v; }).concat([line]), used = null, h = '', n = LF_N; if (ps.length < 2) return '';
     [ps[0], ps[ps.length - 1]].forEach(function (p) {
       var w = p.n.length * 6.4 + 4, from = Math.max(0, Math.floor(n * (1 - w / (L.W - 2 * LF_PAD)))), v = p.q.v, end = Y(v[n]), top = end, i; if (from < p.q.i0) return;
-      for (i = from; i <= n; i++) top = Math.min(top, Y(v[i])); var y = Math.max(12, top - 7); if (end - y > 20) return;
+      for (i = from; i <= n; i++) top = Math.min(top, Y(v[i])); var y = Math.max(12, top - 7); if (end - y > 32) return;
       if (all.some(function (q) { if (q === v) return false; for (var j = from; j <= n; j++) { var s = Y(q[j]); if (s > y - 11 && s < y + 4) return true; } return false; }) || (used != null && Math.abs(used - y) < 15) || Math.abs(y - 4 - Y(line[n])) < 13) return;
       h += '<text class="lf-name" x="' + (L.W - LF_PAD) + '" y="' + y.toFixed(1) + '" text-anchor="end">' + esc(p.n) + '</text>'; used = y;
     });
@@ -509,8 +516,12 @@
   }
   /* ---- the reps of the last session, and the ones still missing. Long sets and holds get one dot for five ---- */
   function lfUnit(e, max) { return e.log === 'time' || max > 30 ? 5 : 1; }
-  function lfDotRow(label, parts, val, max) {
-    var p = Math.min(17, Math.floor((lfW() - 154) / Math.max(1, max))), z = p - (p > 13 ? 5 : p > 9 ? 4 : 3);
+  /* a set is called by its number, or by its weight when the sets of a session differ in it. The names set the width of
+     their column (c), and the dots share what is left of the row */
+  function lfSetName(e, k, w, mixed) { return !mixed ? 'Set ' + (k + 1) : e.log === 'bw' ? (w ? '+' + fmt(w) + ' ' + UW() : 'Body') : fmt(w || 0) + ' ' + UW(); }
+  function lfCol(names) { return Math.max(50, Math.ceil(Math.max.apply(null, names.map(function (t) { return t.length; })) * 7.2) + 8); }
+  function lfDotRow(label, parts, val, max, c) {
+    var p = Math.min(17, Math.floor((lfW() - 104 - c) / Math.max(1, max))), z = p - (p > 13 ? 5 : p > 9 ? 4 : 3);
     return '<div class="lf-set"><span>' + label + '</span><span class="lf-dots" style="--z:' + Math.max(3, z) + 'px;--g:' + (p - z) + 'px">' + parts.map(function (q) { var s = ''; for (var i = 0; i < q[1]; i++) s += '<i class="' + q[0] + '"></i>'; return s; }).join('') + '</span><b>' + val + '</b></div>';
   }
   function lfNext(B, o, N) {
@@ -519,9 +530,10 @@
       var G = B.gBy[o.group];
       body = '<div class="lf-card">' + (N.thin ? lfFromTo(halves(G.sets), String(SETS_LO), 'sets') + '<span class="s">a week for ' + esc(lcFirst(o.group)) + ', for the next month</span>' : N.light != null ? lfFromTo(pre + fmt(N.W), pre + fmt(N.light), UW()) + '<span class="s">' + N.hi + ' reps a set, then build back up</span>' : lfFromTo(null, 'One more set') + '<span class="s">or lower yourself more slowly</span>') + '</div>';
     } else if (N.k !== 'back') {
-      var u = lfUnit(e, Math.max.apply(null, [N.hi].concat(N.got.map(function (s) { return s.r || 0; })))), max = Math.max.apply(null, [N.hi].concat(N.got.map(function (s) { return s.r || 0; }))) / u, i, mixed = N.got.some(function (s) { return (s.w || 0) !== (N.got[0].w || 0); });
-      for (i = 0; i < N.n; i++) { var s = N.got[i], r = s ? s.r || 0 : 0, on = Math.round(r / u); body += lfDotRow('Set ' + (i + 1) + (mixed && s ? ', ' + pre + fmt(s.w || 0) : ''), [['', on], ['o', Math.max(0, Math.round(N.hi / u) - on)]], fmt(r), max); }
-      body = '<div class="lf-card sets' + (mixed ? ' mix' : '') + '">' + body + '</div>'; if (u > 1 && N.k === 'reps') cap += ' One dot is five.';
+      var u = lfUnit(e, Math.max.apply(null, [N.hi].concat(N.got.map(function (s) { return s.r || 0; })))), max = Math.max.apply(null, [N.hi].concat(N.got.map(function (s) { return s.r || 0; }))) / u, i, mixed = N.got.some(function (s) { return (s.w || 0) !== (N.got[0].w || 0); }), names = [];
+      for (i = 0; i < N.n; i++) names.push(lfSetName(e, i, N.got[i] && N.got[i].w, mixed && N.got[i])); var c = lfCol(names);
+      for (i = 0; i < N.n; i++) { var s = N.got[i], r = s ? s.r || 0 : 0, on = Math.round(r / u); body += lfDotRow(names[i], [['', on], ['o', Math.max(0, Math.round(N.hi / u) - on)]], fmt(r), max, c); }
+      body = '<div class="lf-card sets" style="--c:' + c + 'px">' + body + '</div>'; if (u > 1 && N.k === 'reps') cap += ' One dot is five.';
     }
     return lfSec(esc(N.head), esc(cap), body, 'lf-nx');
   }
@@ -563,7 +575,7 @@
     var r = r2(sum(x) - sum(y)); return r ? [(r > 0 ? '+' : '−') + (e.log === 'time' ? fmt(Math.abs(r)) + ' s' : plural(Math.abs(r), 'rep')), r] : ['Same', 0];
   }
   function lfSessions(B, o) {
-    var h = o.h, n = h.length, from = sessAll ? 0 : Math.max(0, n - 4), rows = ''; for (var i = n - 1; i >= from; i--) { var d = sessDelta(o, i); rows += '<button class="lf-ses" type="button" data-act="lift-sess" data-ex="' + esc(o.id) + '" data-i="' + i + '"><span>' + lfDay(h[i].d) + '</span><b>' + esc(setsLine(o.e, h[i].sets)) + '</b><em' + (d[1] > 0 ? ' class="up"' : '') + '>' + d[0] + '</em>' + IC.go + '</button>'; }
+    var h = o.h, n = h.length, from = sessAll ? 0 : Math.max(0, n - 4), rows = ''; for (var i = n - 1; i >= from; i--) { var d = sessDelta(o, i); rows += '<button class="lf-ses" type="button" data-act="lift-sess" data-ex="' + esc(o.id) + '" data-i="' + i + '"><span>' + lfDay(h[i].d) + '</span><b>' + setsLine(o.e, h[i].sets).split(' · ').map(function (t) { return t.length < 19 ? '<span>' + esc(t) + '</span>' : esc(t); }).join(' · ') + '</b><em' + (d[1] > 0 ? ' class="up"' : '') + '>' + d[0] + '</em>' + IC.go + '</button>'; }
     return lfSec(n === 1 ? 'First session' : 'Last sessions', '', '<div class="lf-rows free">' + rows + (n > 4 ? '<button class="lf-more" type="button" data-act="sess-all" aria-expanded="' + sessAll + '">' + (sessAll ? 'Show fewer' : 'All ' + n + ' sessions') + '</button>' : '') + '</div>');
   }
   function lfRecords(B, o) {
@@ -582,18 +594,19 @@
     var x = o.h[i], y = o.h[i - 1], e = o.e, w = B.work[x.wi], pw = B.work[x.wi - 1], s = w.s, secs = e.log === 'time', up = 0, down = 0, rows = '', mw = x.sets.some(function (q) { return (q.w || 0) !== (x.sets[0].w || 0); });
     function r_(k) { return ucFirst(numWord(k)) + (secs ? (k === 1 ? ' second' : ' seconds') : k === 1 ? ' rep' : ' reps'); }
     var all = x.sets.concat(y ? y.sets : []).map(function (q) { return q.r || 0; }), most = Math.max.apply(null, all.concat([1])), u = lfUnit(e, most);
+    var gone = y && !mw ? y.sets.slice(x.sets.length).filter(function (p) { return (p.w || 0) === (x.sets[0].w || 0); }) : [], names = x.sets.concat(gone).map(function (q, k) { return lfSetName(e, k, q.w, mw); }), c = lfCol(names);
     x.sets.forEach(function (q, k) {
       var p = y && y.sets[k], same = p && (p.w || 0) === (q.w || 0), a = Math.round((q.r || 0) / u), b = same ? Math.round((p.r || 0) / u) : 0; if (same) { up += Math.max(0, q.r - p.r); down += Math.max(0, p.r - q.r); }
-      rows += lfDotRow('Set ' + (k + 1) + (mw ? ', ' + (e.log === 'bw' ? '+' : '') + fmt(q.w || 0) : ''), [['p', same ? Math.min(a, b) : 0], ['', same ? Math.max(0, a - b) : a], ['o', same ? Math.max(0, b - a) : 0]], fmt(q.r) + (secs ? ' s' : ''), Math.max(1, most / u));
+      rows += lfDotRow(names[k], [['p', same ? Math.min(a, b) : 0], ['', same ? Math.max(0, a - b) : a], ['o', same ? Math.max(0, b - a) : 0]], fmt(q.r) + (secs ? ' s' : ''), Math.max(1, most / u), c);
     });
     /* a set of last time that was left out is a row of open dots */
-    if (y && !mw) y.sets.slice(x.sets.length).forEach(function (p, k) { if ((p.w || 0) !== (x.sets[0].w || 0)) return; down += p.r || 0; rows += lfDotRow('Set ' + (x.sets.length + k + 1), [['o', Math.round((p.r || 0) / u)]], '–', Math.max(1, most / u)); });
+    gone.forEach(function (p, k) { down += p.r || 0; rows += lfDotRow(names[x.sets.length + k], [['o', Math.round((p.r || 0) / u)]], '–', Math.max(1, most / u), c); });
     var dw = !y || secs ? 0 : r2(topW(x) - topW(y)), sum = y ? r2(all.slice(0, x.sets.length).reduce(function (a, b) { return a + b; }, 0) - all.slice(x.sets.length).reduce(function (a, b) { return a + b; }, 0)) : 0, high = Math.max.apply(null, [0].concat(o.h.slice(0, i).map(topW))), mine = topW(x), on = y ? ' than on ' + lfDay(y.d) + '.' : '';
     var say = !y ? 'The first session.' : dw > 0 ? (mine > high ? 'First time at ' + loadText(e, mine) + '.' : 'Heavier' + on) : dw < 0 ? 'Lighter' + on : sum > 0 ? r_(sum) + ' more' + on : sum < 0 ? r_(-sum) + ' fewer' + on : up ? 'As many reps as on ' + lfDay(y.d) + ', spread differently.' : 'The same as on ' + lfDay(y.d) + '.';
     var key = (up ? '<span><i></i>New since last time</span>' : '') + (down ? '<span><i class="o"></i>What you had last time</span>' : '') + (u > 1 ? '<span>One dot is five</span>' : ''), when = s.startedAt ? new Date(s.startedAt) : null, facts = [['Workout', s.name || 'Workout']];
     if (when && iso(when) === s.date) facts.push(['Started', pad(when.getHours()) + ':' + pad(when.getMinutes())]);
     if (pw) facts.push(['Rest days before', w.d - pw.d - 1 > 0 ? String(w.d - pw.d - 1) : 'None']);
-    openSheet(head(fmtDate(x.date), o.name + (x.warm && x.warm.length ? ', warm-up ' + setsLine(e, x.warm) : '')) + '<p class="lf-sh">' + esc(say) + '</p><div class="lf-sets' + (mw ? ' mix' : '') + '">' + rows + '</div>' + (key ? '<p class="lf-key">' + key + '</p>' : '') +
+    openSheet(head(fmtDate(x.date), o.name + (x.warm && x.warm.length ? ', warm-up ' + setsLine(e, x.warm) : '')) + '<p class="lf-sh">' + esc(say) + '</p><div class="lf-sets" style="--c:' + c + 'px">' + rows + '</div>' + (key ? '<p class="lf-key">' + key + '</p>' : '') +
       '<dl class="lf-facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' + (state.sessions[s.id] ? '<button class="btn block" type="button" data-act="open-session" data-id="' + esc(s.id) + '">See the whole workout</button>' : ''));
   }
 
