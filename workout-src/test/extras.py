@@ -167,7 +167,11 @@ try:
         touch(pg, 195, top + 520, top + 220); pg.wait_for_timeout(400); st = pg.evaluate("q('#sheet').scrollTop"); ok(st > 100, 'the sheet scrolls as before (%d px)' % st)
         touch(pg, 195, top + 20, top + 60); pg.wait_for_timeout(400); ok(not pg.evaluate("q('#scrim').hidden"), 'a scrolled sheet is not closed from its top edge')
         js(pg, "q('#sheet').scrollTop = 0", 150); touch(pg, 195, top + 30, top + 90, steps=3, hold=15); pg.wait_for_timeout(500); ok(pg.evaluate("q('#scrim').hidden"), 'a quick flick down closes it')
-        js(pg, "clk('[data-act=\"settings\"]')", 500); touch(pg, 195, top + 30, top + 31, steps=1); pg.wait_for_timeout(100); pg.tap('#sheet [data-act="sheet-x"]'); pg.wait_for_timeout(300); ok(pg.evaluate("q('#scrim').hidden"), 'Close is still a tap')
+        js(pg, "clk('[data-act=\"settings\"]')", 500); touch(pg, 195, top + 30, top + 31, steps=1); pg.wait_for_timeout(100)
+        xb = pg.evaluate("(function(){var r=q('#sheet [data-act=\"sheet-x\"]').getBoundingClientRect();return [r.left+r.width/2, r.top+r.height/2];})()")
+        cdp = touch(pg, xb[0], xb[1], xb[1] + 40, up=False); mv = pg.evaluate("q('#sheet').style.transform"); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(300)
+        ok(mv == '' and not pg.evaluate("q('#scrim').hidden"), 'a finger that slides on the Close button does not drag the sheet')
+        pg.tap('#sheet [data-act="sheet-x"]'); pg.wait_for_timeout(300); ok(pg.evaluate("q('#scrim').hidden"), 'and Close is still a tap')
         c.close()
 
         # ---- 5. History: a tapped day

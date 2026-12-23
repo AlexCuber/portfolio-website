@@ -655,7 +655,8 @@
     if (tk) tk.click(); else el.blur();
   });
   /* ---- pulling a sheet down by its top closes it (23 Dec 2026) ----
-     The pull starts on the grab handle or the sheet's heading while the sheet is at its top; anywhere lower the sheet scrolls as before. */
+     The pull starts on the grab handle or the sheet's heading while the sheet is at its top; anywhere lower the sheet scrolls as before.
+     A touch that starts on a button or a field is that control's: a tap on Close with a finger that slides a little stays a tap. */
   var pull = null;
   function pullEnd(close) {
     var p = pull; pull = null; if (!p || !p.on) return;
@@ -666,6 +667,7 @@
   sheet.addEventListener('touchstart', function (ev) {
     pull = null; if (ev.touches.length !== 1 || sheet.scrollTop > 0) return;
     var t = ev.touches[0]; if (t.clientY - sheet.getBoundingClientRect().top > 72) return;
+    if (ev.target && ev.target.closest && ev.target.closest('button, input, select, textarea, a, label')) return;
     pull = { x: t.clientX, y: t.clientY, t: Date.now(), on: false, dy: 0 };
   }, { passive: true });
   sheet.addEventListener('touchmove', function (ev) {
@@ -675,7 +677,7 @@
     if (ev.cancelable) ev.preventDefault();
     /* the finger went back up past where it started: the sheet scrolls as it would have */
     if (dy < 0) { sheet.style.transform = ''; sheet.scrollTop = -dy; pull.dy = 0; pull.on = false; return; }
-    if (dy > 8) pull.on = true;
+    if (dy > 10) pull.on = true;
     if (pull.on) { pull.dy = dy; sheet.style.transition = 'none'; sheet.style.transform = 'translateY(' + dy + 'px)'; }
   }, { passive: false });
   sheet.addEventListener('touchend', function (ev) { if (!pull) return; if (pull.on && ev.cancelable) ev.preventDefault(); pullEnd(pull.on && (pull.dy > 90 || (pull.dy > 36 && Date.now() - pull.t < 250))); });
