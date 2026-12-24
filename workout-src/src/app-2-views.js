@@ -24,7 +24,21 @@
     swap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3.2-3.2M19 16H6l3.2 3.2"/></svg>',
     bar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11"/></svg>'
   };
-  function illoSvg(key, t, live, wide) { return '<svg viewBox="' + (wide ? '-20 0 160 120' : '0 0 120 120') + '" aria-hidden="true"' + (key.indexOf('out-') === 0 ? ' class="out"' : '') + (live ? ' data-illo="' + esc(key) + '"' : '') + '>' + ILLO.render(key, t == null ? ILLO.restT(key) : t) + '</svg>'; }
+  /* ---- exercise figures. A small picture is one still moment, drawn closer and lighter. A live one shows the whole movement (app-3-events.js moves it).
+     o.mus: the exercise's muscles: its main ones are marked strong, the helpers pale; without them the figure marks its own. o.tiny: live, but small;
+     o.wide: a 4 : 3 tile; o.lazy: a long list, drawn as far as the screen shows it first ---- */
+  var STILL = {}, figClock = {};
+  function figMarks(mus) { var a = [], b = []; Object.keys(mus || {}).forEach(function (m) { if (mus[m] > 0) (mus[m] >= 1 ? a : b).push(m); }); return a.length ? a.join(' ') + '|' + b.join(' ') : ''; }
+  function figOpt(marks, small) { var o = {}, m = marks ? marks.split('|') : null; if (small) o.small = 1; if (m) { o.hot = m[0].split(' '); o.warm = m[1] ? m[1].split(' ') : []; } return o; }
+  function figBox(key, small, wide) { var f = wide ? 0 : ILLO.frame(key, small); return f ? f[0] + ' ' + f[1] + ' ' + f[2] + ' ' + f[2] : '-20 0 160 120'; }
+  /* how long a figure has been moving: drawn again it goes on where it was, away for a while it starts from the beginning */
+  function figTime(key, now) { var c = figClock[key]; if (!c || now - c.last > 1200) c = figClock[key] = { from: now }; c.last = now; return now - c.from; }
+  function stillFig(key, marks) { var k = key + '|' + marks; return STILL[k] || (STILL[k] = ILLO.render(key, null, figOpt(marks, true))); }
+  function illoSvg(key, o) {
+    o = o || {}; var marks = figMarks(o.mus), m = marks ? ' data-mus="' + esc(marks) + '"' : '', s = '<svg viewBox="' + figBox(key, !o.live, o.wide) + '" aria-hidden="true"' + (key.indexOf('out-') === 0 ? ' class="out"' : '');
+    if (!o.live) return o.lazy ? s + ' data-still="' + esc(key) + '"' + m + '></svg>' : s + '>' + stillFig(key, marks) + '</svg>';
+    return s + ' data-illo="' + esc(key) + '"' + m + (o.tiny ? ' data-tiny="1"' : '') + '>' + ILLO.render(key, reduceMotion ? null : ILLO.phase(key, figTime(key, performance.now())), figOpt(marks, o.tiny)) + '</svg>';
+  }
   function muscleNames(e, mainOnly) {
     var out = []; LIBRARY.MUSCLES.forEach(function (m) { var v = e.muscles[m.id]; if (v && (!mainOnly || v >= 1)) out.push(m.name); });
     return out;
@@ -171,7 +185,7 @@
         var first = it.group ? (idx === 0 || d.items[idx - 1].group !== it.group) : (linked && !(idx > 0 && d.items[idx - 1].link));
         var plan = e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-');
         if (grouped && first) h += '<div class="group-tag">' + esc(it.group || 'Superset') + '</div>';
-        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo) + '</span><span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
+        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo, { mus: e.muscles }) + '</span><span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
       });
     } finally { state.draft = keep; histMemo = null; }
     return h || '<p class="empty">This session has no exercises yet.</p>';
@@ -243,7 +257,7 @@
         '<button class="btn start block" type="button" data-act="go-workout">' + IC.play + 'Back to the workout</button></section>';
     } else if (r) {
       var st = rStats(r), ld = lastDone(key), seen = {}, strip = '';
-      r.items.forEach(function (it) { var k = exi(it.ex).illo; if (seen[k] || Object.keys(seen).length >= 5) return; seen[k] = 1; strip += '<div class="illo">' + illoSvg(k, null, true) + '</div>'; });
+      r.items.forEach(function (it) { var x = exi(it.ex), k = x.illo; if (seen[k] || Object.keys(seen).length >= 5) return; seen[k] = 1; strip += '<div class="illo">' + illoSvg(k, { live: 1, tiny: 1, mus: x.muscles }) + '</div>'; });
       h += '<section class="card next"><div class="spread"><span class="label">Next up</span><span class="next-last">' + (ld ? 'last done ' + fmtDate(ld.date) : '') + '</span></div>' +
         '<div><div class="next-title">' + esc(shortName(r.name)) + '</div>' + (r.focus ? '<p class="sub">' + esc(r.focus) + '</p>' : '') + '</div>' +
         (strip ? '<div class="strip">' + strip + '</div>' : '') +
@@ -268,7 +282,7 @@
     if (!ed.items.length) h += '<p class="empty">No exercises yet. Add the first one below.</p>';
     ed.items.forEach(function (it, i) {
       var e = exi(it.ex), unit = e.log === 'cardio' ? 'Minutes' : e.log === 'time' ? 'Seconds' : 'Reps';
-      h += '<div class="ed-item' + (isLinked(ed.items, i) ? ' linked' : '') + '"><div class="ed-top"><span class="thumb">' + illoSvg(e.illo) + '</span><div><b>' + esc(e.name) + '</b><br><small class="sub">' + esc(exSub(e)) + '</small></div>' +
+      h += '<div class="ed-item' + (isLinked(ed.items, i) ? ' linked' : '') + '"><div class="ed-top"><span class="thumb">' + illoSvg(e.illo, { mus: e.muscles }) + '</span><div><b>' + esc(e.name) + '</b><br><small class="sub">' + esc(exSub(e)) + '</small></div>' +
         '<div class="mini"><button class="icon-btn" type="button" data-act="ed-up" data-i="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + IC.up + '</button>' +
         '<button class="icon-btn" type="button" data-act="ed-down" data-i="' + i + '" aria-label="Move down"' + (i < ed.items.length - 1 ? '' : ' disabled') + '>' + IC.down + '</button>' +
         '<button class="icon-btn" type="button" data-act="ed-del" data-i="' + i + '" aria-label="Remove ' + esc(e.name) + '">' + IC.x + '</button></div></div><div class="ed-grid">';
@@ -370,13 +384,13 @@
         var did = setsText(e, rowSets({ ex: it.ex, rows: it.rows.filter(function (x) { return x.d; }) })), plan = e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-');
         var sub = allDone ? did : nDone ? nDone + ' of ' + it.rows.length + ' sets · ' + did : plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '');
         h += '<button class="card exc fold' + (grouped ? ' in-group' : '') + (allDone ? ' done' : '') + '" type="button" id="x-' + it.u + '" data-act="ex-open" data-u="' + it.u + '" aria-expanded="false" aria-label="' + esc(e.name) + ', ' + (allDone ? 'done' : nDone ? nDone + ' of ' + it.rows.length + ' sets done' : 'to do') + '. Open">' +
-          (allDone ? '<span class="fold-ck">' + IC.check + '</span>' : '<span class="fold-th">' + illoSvg(e.illo) + '</span>') +
+          (allDone ? '<span class="fold-ck">' + IC.check + '</span>' : '<span class="fold-th">' + illoSvg(e.illo, { mus: e.muscles }) + '</span>') +
           '<span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + (star ? '<i class="fold-star">' + IC.star + '</i>' : '') + '</b><small>' + esc(sub) + '</small></span><span class="fold-go">' + IC.right + '</span></button>';
         it.rows.forEach(function (x) { x.pop = false; }); it.recNew = null;
         return;
       }
       h += '<section class="card exc' + (d.editing ? '' : ' cur') + (grouped ? ' in-group' : '') + (allDone ? ' all-done' : '') + '" id="x-' + it.u + '"><div class="exc-head">' +
-        '<button class="thumb" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-u="' + it.u + '" aria-label="How to do ' + esc(e.name) + '">' + illoSvg(e.illo) + '</button>' +
+        '<button class="thumb" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-u="' + it.u + '" aria-label="How to do ' + esc(e.name) + '">' + illoSvg(e.illo, { mus: e.muscles }) + '</button>' +
         '<div><div class="exc-name">' + (it.n && it.n.charAt(0) !== 'x' ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + sideTag(it.ex) + '</div><div class="exc-target">' + targetHtml(it, e) + '</div></div>' +
         '<button class="icon-btn" type="button" data-act="ex-menu" data-u="' + it.u + '" aria-label="More options for ' + esc(e.name) + '">' + IC.more + '</button></div>';
       if (!d.editing && (hi.s || hi.t)) h += '<p class="why' + (hi.up ? ' up' : '') + '">' + esc(hi.s || hi.t) + (it.plus ? ' · +1 set, push weeks' : '') + '</p>';
@@ -826,7 +840,7 @@
       if (!rows.length) return;
       h += '<div class="lib-head"><span>' + g + '</span><small>' + rows.length + '</small></div>';
       rows.forEach(function (e) {
-        h += '<button class="lib-row" type="button" data-act="' + (mode ? 'pick' : 'open-ex') + '" data-ex="' + esc(e.id) + '"><span class="thumb">' + illoSvg(e.illo) + '</span><span><b>' + esc(e.name) + '</b><small>' + esc(exSub(e)) + '</small></span>' + (mode ? '<span class="plus" aria-hidden="true">' + '+' + '</span>' : (bests[e.id] ? '<span class="lib-best">' + esc(bests[e.id].t) + '</span>' : '<span class="chev" aria-hidden="true">›</span>')) + '</button>';
+        h += '<button class="lib-row" type="button" data-act="' + (mode ? 'pick' : 'open-ex') + '" data-ex="' + esc(e.id) + '"><span class="thumb">' + illoSvg(e.illo, { mus: e.muscles, lazy: 1 }) + '</span><span><b>' + esc(e.name) + '</b><small>' + esc(exSub(e)) + '</small></span>' + (mode ? '<span class="plus" aria-hidden="true">' + '+' + '</span>' : (bests[e.id] ? '<span class="lib-best">' + esc(bests[e.id].t) + '</span>' : '<span class="chev" aria-hidden="true">›</span>')) + '</button>';
       });
     });
     return h;
@@ -845,7 +859,7 @@
         h += '<section class="card"><div><h2>' + esc(r.name) + '</h2>' + (r.focus ? '<p class="sub">' + esc(r.focus) + '</p>' : '') + '</div><div class="guide">';
         r.items.forEach(function (it) {
           var e = exi(it.ex);
-          h += '<button class="g-item" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-rk="' + esc(r.id) + '"><div class="illo">' + illoSvg(e.illo, null, true) + '</div><div><div class="g-name">' + (it.n ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + '</div>' +
+          h += '<button class="g-item" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-rk="' + esc(r.id) + '"><div class="illo">' + illoSvg(e.illo, { live: 1, mus: e.muscles }) + '</div><div><div class="g-name">' + (it.n ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + '</div>' +
             (it.detail ? '<div class="g-detail">' + esc(it.detail) + '</div>' : '') + '<p class="g-cue">' + esc(it.cue || e.cue) + '</p><p class="g-meta">' + esc(targetOf(it, e)) + '</p>' + (gb[it.ex] ? '<p class="g-best">Best ' + esc(gb[it.ex].t) + '</p>' : '') + '</div></button>';
         });
         h += '</div></section>';
@@ -941,7 +955,7 @@
     var base = it || { sets: e.sets, lo: e.lo, hi: e.hi, restSec: e.restSec, rir: e.rir };
     var main = muscleNames(e, true), all = muscleNames(e), assist = all.filter(function (m) { return main.indexOf(m) < 0; });
     var rec = records(finished()).filter(function (r) { return r.id === exId; })[0], hist = historyOf(exId);
-    var h = head(e.name, [e.equip, it && it.detail ? it.detail : e.detail].filter(Boolean).join(' · ')) + '<div class="illo big">' + illoSvg(e.illo, null, true) + '</div><dl>';
+    var h = head(e.name, [e.equip, it && it.detail ? it.detail : e.detail].filter(Boolean).join(' · ')) + '<div class="illo big">' + illoSvg(e.illo, { live: 1, mus: e.muscles }) + '</div><dl>';
     if ((it && it.cue) || e.cue) h += '<div><dt>How</dt><dd>' + esc((it && it.cue) || e.cue) + '</dd></div>';
     var pn = pinNote(exId); if (pn) h += '<div><dt>Pinned note</dt><dd>' + esc(pn) + '</dd></div>';
     h += '<div><dt>' + (it ? 'Target' : 'Usual target') + '</dt><dd>' + esc(targetOf(base, e)) + '</dd></div>';

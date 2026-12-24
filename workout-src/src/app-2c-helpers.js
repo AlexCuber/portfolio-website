@@ -63,7 +63,7 @@
       h += '<ul class="list">';
       list.forEach(function (x) {
         var c = x.c, last = historyOf(c.id).slice(-1)[0];
-        h += '<li><button class="item" type="button" data-act="swap-pick" data-u="' + u + '" data-ex="' + esc(c.id) + '"><span class="thumb sm" aria-hidden="true">' + illoSvg(c.illo) + '</span><span class="txt"><b>' + esc(c.name) + '</b><small>' + esc(c.equip) + (last ? ' · last ' + esc(setsText(c, last.sets)) : '') + '</small></span></button><span class="chev" aria-hidden="true">›</span></li>';
+        h += '<li><button class="item" type="button" data-act="swap-pick" data-u="' + u + '" data-ex="' + esc(c.id) + '"><span class="thumb sm" aria-hidden="true">' + illoSvg(c.illo, { mus: c.muscles }) + '</span><span class="txt"><b>' + esc(c.name) + '</b><small>' + esc(c.equip) + (last ? ' · last ' + esc(setsText(c, last.sets)) : '') + '</small></span></button><span class="chev" aria-hidden="true">›</span></li>';
       });
       h += '</ul>';
     } else h += '<p class="sub">Nothing close enough in the library for the same muscles.</p>';

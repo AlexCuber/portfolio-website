@@ -25,7 +25,7 @@
         h += '<ul class="list">';
         tiles.forEach(function (id, i) {
           var e = exi(id), nm = esc(e.name);
-          h += '<li class="plan-row out-row"><span class="thumb sm" aria-hidden="true">' + illoSvg(e.illo) + '</span><span class="txt"><b>' + nm + '</b><small>' + esc(e.equip) + '</small></span><span class="mini">' +
+          h += '<li class="plan-row out-row"><span class="thumb sm" aria-hidden="true">' + illoSvg(e.illo, { mus: e.muscles }) + '</span><span class="txt"><b>' + nm + '</b><small>' + esc(e.equip) + '</small></span><span class="mini">' +
             '<button class="icon-btn" type="button" data-act="out-move" data-i="' + i + '" data-d="-1" aria-label="Move ' + nm + ' earlier"' + (i ? '' : ' disabled') + '>' + IC.up + '</button>' +
             '<button class="icon-btn" type="button" data-act="out-move" data-i="' + i + '" data-d="1" aria-label="Move ' + nm + ' later"' + (i < tiles.length - 1 ? '' : ' disabled') + '>' + IC.down + '</button>' +
             '<button class="icon-btn" type="button" data-act="out-swap" data-i="' + i + '" aria-label="Replace ' + nm + ' with another">' + IC.swap + '</button>' +
@@ -43,7 +43,7 @@
     tiles.forEach(function (id) {
       var e = exi(id), key = outKey(id), ld = lastDone(key), sub = '', nm = OUT_SHORT[id] || e.name;
       if (ld) { var b = e.sport ? sessSports(ld).filter(function (x) { return x.sport === e.sport; })[0] : null; sub = 'last ' + (b && b.dist ? distText(e, b.dist) : fmtDate(ld.date, true)); }
-      h += '<button class="out-tile" type="button" data-act="start" data-key="' + esc(key) + '" aria-label="Start: ' + esc(e.name) + '"><span class="illo">' + illoSvg(e.illo, null, true, true) + '</span><b' + (nm.length > 8 ? ' class="long"' : '') + '>' + esc(nm) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+      h += '<button class="out-tile" type="button" data-act="start" data-key="' + esc(key) + '" aria-label="Start: ' + esc(e.name) + '"><span class="illo">' + illoSvg(e.illo, { live: 1, wide: 1 }) + '</span><b' + (nm.length > 8 ? ' class="long"' : '') + '>' + esc(nm) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
     });
     return h + '</div></section>';
   }
@@ -68,7 +68,7 @@
     var meta = SPORTS.filter(function (sp) { return sp[0] === cur; })[0], e = { sport: cur }, log = logs[cur], u = UD(e), word = sportWord(cur);
     h += '<div class="seg" role="group" aria-label="Sport">' + SPORTS.map(function (sp) { return '<button type="button" data-act="sport" data-v="' + sp[0] + '" aria-pressed="' + (sp[0] === cur) + '">' + sp[1] + '</button>'; }).join('') + '</div>';
     if (!log.length) {
-      return h + '<section class="card out-empty"><div class="illo">' + illoSvg(meta[2], null, true) + '</div><div><h3>No ' + word + 's logged yet</h3><p class="sub">Log the distance and the time of a ' + word + ' and this page shows your weekly distance, your pace over time and your bests.</p></div>' +
+      return h + '<section class="card out-empty"><div class="illo">' + illoSvg(meta[2], { live: 1 }) + '</div><div><h3>No ' + word + 's logged yet</h3><p class="sub">Log the distance and the time of a ' + word + ' and this page shows your weekly distance, your pace over time and your bests.</p></div>' +
         (state.draft ? '' : '<button class="btn primary-sm" type="button" data-act="start" data-key="' + meta[2] + '">Log a ' + word + '</button>') + '</section>';
     }
     var ws = weekStart(today()), weeks = lastWeeks(12), by = {}, longest = log[0], fast = null, least = cur === 'swim' ? 200 : cur === 'ride' ? 5 : 1, four = 0, total = 0, mins = 0;

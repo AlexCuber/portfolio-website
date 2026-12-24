@@ -2,7 +2,7 @@
 // Prints "ok ..." or "FAIL ..." lines; test/prep.py runs it and reads them.
 const path = require('path'), fs = require('fs'), SRC = path.join(__dirname, '..', 'src');
 global.ILLO = require(path.join(SRC, 'illo-engine.js'));
-['illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'illo-poses4.js'].forEach(f => require(path.join(SRC, f)));
+['illo-body.js', 'illo-gear.js', 'illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'illo-poses4.js'].forEach(f => require(path.join(SRC, f)));
 const plan = JSON.parse(fs.readFileSync(path.join(SRC, 'plan.json'), 'utf8')), LIB = require(path.join(SRC, 'library.js')), PREP = require(path.join(SRC, 'prep.js'));
 const list = LIB.build(JSON.parse(JSON.stringify(plan))), byId = {}; list.forEach(e => { byId[e.id] = e; });
 let bad = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) bad++; };

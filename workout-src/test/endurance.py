@@ -34,7 +34,7 @@ async def main():
                 async def scroll_to(sel): await pg.evaluate("document.querySelector('%s').scrollIntoView({block:'center'})" % sel); await pg.wait_for_timeout(250)
                 # ---- Train card
                 ok(await pg.locator('.out-tile').count() == 3 and await pg.locator('.out-tile svg.out[data-illo]').count() == 3 and await pg.locator('[data-key="out-brick"]').count() == 0 and 'brick' not in (await pg.locator('#view').inner_text()).lower(), 'Train has an Endurance card with run, ride and swim, and no Brick')
-                bg = await pg.evaluate("[getComputedStyle(document.querySelector('.out-tile svg')).backgroundColor, getComputedStyle(document.querySelector('.strip .illo svg') || document.body).backgroundColor, getComputedStyle(document.querySelector('.out-tile svg .h')).fill, getComputedStyle(document.querySelector('.strip svg .h')).fill]")
+                bg = await pg.evaluate("[getComputedStyle(document.querySelector('.out-tile svg')).backgroundColor, getComputedStyle(document.querySelector('.strip .illo svg') || document.body).backgroundColor, getComputedStyle(document.querySelector('.out-tile svg .il-h')).fill, getComputedStyle(document.querySelector('.strip svg .il-h')).fill]")
                 ok(bg[0] != bg[1] and bg[2] != bg[3], 'the outdoor figures have their own background and muscle colour: %s' % bg)
                 await scroll_to('.out-tiles'); await pg.wait_for_timeout(300)
                 f1 = await pg.locator('.out-tile svg').first.inner_html(); await pg.wait_for_timeout(350); f2 = await pg.locator('.out-tile svg').first.inner_html(); ok(f1 != f2, 'they are animated')
