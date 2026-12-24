@@ -5,10 +5,11 @@ R = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(R, 'src'); D = 
 def rd(n): return open(os.path.join(S, n), encoding='utf-8').read()
 plan = json.load(open(os.path.join(S, 'plan.json'), encoding='utf-8'))
 js = 'window.PLAN_DATA = ' + json.dumps(plan, ensure_ascii=False, separators=(',', ':')) + ';\n'
-for n in ['illo-engine.js', 'illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'illo-poses4.js', 'library.js', 'prep.js', 'app-1-core.js', 'app-1b-coach.js', 'app-1c-setup.js', 'app-1d-endurance.js', 'app-2-views.js', 'app-2b-more.js', 'app-2c-helpers.js', 'app-2d-endurance.js', 'app-2e-lifts.js', 'app-2f-prep.js', 'app-2g-share.js', 'app-2h-lessons.js', 'app-3-events.js']:
+for n in ['illo-engine.js', 'illo-body.js', 'illo-gear.js', 'illo-poses.js', 'illo-poses2.js', 'illo-poses3.js', 'illo-poses4.js', 'illo-frames.js', 'library.js', 'prep.js', 'app-1-core.js', 'app-1b-coach.js', 'app-1c-setup.js', 'app-1d-endurance.js', 'app-2-views.js', 'app-2b-more.js', 'app-2c-helpers.js', 'app-2d-endurance.js', 'app-2e-lifts.js', 'app-2f-prep.js', 'app-2g-share.js', 'app-2h-lessons.js', 'app-3-events.js']:
     js += rd(n).replace("if (typeof module !== 'undefined') module.exports = ILLO;", '').replace("if (typeof module !== 'undefined') module.exports = LIBRARY;", '').replace("if (typeof module !== 'undefined') module.exports = PREP;", '') + '\n'
 css = rd('app.css')
 m = re.search(r'/\*@DARK\{\*/(.*?)/\*\}@DARK\*/', css, re.S); dark = m.group(1).strip('\n')
+light_css = css[:m.start()]
 blocks = ('@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]):not([data-app-theme="light"]) {\n' + dark + '\n  }\n}\n'
           ':root[data-theme="dark"]:not([data-app-theme="light"]) {\n' + dark + '\n}\n:root[data-app-theme="dark"] {\n' + dark + '\n}')
 css = css[:m.start()] + blocks + css[m.end():]
@@ -21,6 +22,11 @@ for name, p in pals.items():
     pcss += '@media (prefers-color-scheme: dark) {\n%s:not([data-theme="light"]):not([data-app-theme="light"]) {\n%s}\n}\n' % (sel, _vars(p['dark']))
     pcss += '%s[data-theme="dark"]:not([data-app-theme="light"]) {\n%s}\n%s[data-app-theme="dark"] {\n%s}\n' % (sel, _vars(p['dark']), sel, _vars(p['dark']))
 assert '/*@PALETTES*/' in css; css = css.replace('/*@PALETTES*/', pcss)
+# a dark card in a light theme, and the night sky, borrow a whole set of figure colours: /*@FIGURE theme mode*/
+def _figure(x):
+    src = dict(re.findall(r'--(il-[\w-]+):\s*([^;]+);', light_css if x.group(2) == 'light' else dark)) if x.group(1) == 'default' else {k: v for k, v in pals[x.group(1)][x.group(2)].items() if k.startswith('il-')}
+    assert len(src) > 15, x.group(0); return ' '.join('--%s: %s;' % kv for kv in src.items())
+css = re.sub(r'/\*@FIGURE (\w+) (\w+)\*/', _figure, css)
 tpl = rd('index.tpl.html')
 FONT_FACES = ('@font-face { font-family: "Big Shoulders Display"; src: url("fonts/big-shoulders.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }\n'
               '@font-face { font-family: "Figtree"; src: url("fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }')

@@ -1,837 +1,1448 @@
 window.PLAN_DATA = {"meta":{"title":"Upper/Lower Muscle Plan","goal":"Maximise muscle growth; lean out gradually","blockWeeks":12},"muscles":[{"id":"chest","name":"Chest","plan":11,"short":"Chest"},{"id":"back","name":"Back (lats + upper back)","plan":12,"short":"Back"},{"id":"sideDelts","name":"Side delts","plan":6,"short":"Side delts"},{"id":"rearDelts","name":"Rear delts","plan":6,"short":"Rear delts"},{"id":"biceps","name":"Biceps","plan":12,"short":"Biceps"},{"id":"triceps","name":"Triceps","plan":9,"short":"Triceps"},{"id":"quads","name":"Quads","plan":13,"short":"Quads"},{"id":"hams","name":"Hamstrings","plan":12,"short":"Hamstrings"},{"id":"glutes","name":"Glutes","plan":11,"short":"Glutes"},{"id":"calves","name":"Calves","plan":6,"short":"Calves"},{"id":"abs","name":"Abs","plan":6,"short":"Abs"}],"sessions":{"upperA":{"name":"Upper A","kind":"upper","focus":"Press-led: chest first, then back","core":true,"warmupMin":8,"warmup":"5 min easy cardio, then 2–3 ramp-up sets of incline press (about 50%, 70%, 85% of your working weight for 8, 5, 2 reps). One light feeler set before each new movement after that.","exercises":[{"n":"1","name":"Incline dumbbell press","detail":"bench at ~30°","sets":3,"reps":"6–10","rir":"1–2","rest":"2–3 min","restSec":150,"cue":"Lower until the dumbbells are beside your chest and you feel a deep stretch; elbows about 45° from your sides.","swap":"Incline machine press or Smith incline press","why":"A heavy press while you are fresh. The incline loads the upper chest and front delts, so no separate overhead press is needed.","muscles":{"chest":1,"triceps":0.5},"id":"incline-dumbbell-press","illo":"incline-db-press","log":"wr","unit":"reps","lo":6,"hi":10,"demo":26,"weightHint":"Weight per dumbbell."},{"n":"2","name":"Chest-supported row","detail":"machine or T-bar","sets":3,"reps":"8–12","rir":"1–2","rest":"2 min","restSec":120,"cue":"Let the shoulder blades spread fully at the bottom, then pull elbows back at about 45–60°.","swap":"Seated machine row or one-arm dumbbell row","why":"Chest support removes the lower back as the limiting factor, so the upper back and lats reach a hard effort.","muscles":{"back":1,"biceps":0.5,"rearDelts":0.5},"id":"chest-supported-row","illo":"chest-supported-row","log":"wr","unit":"reps","lo":8,"hi":12,"demo":60},{"n":"3","name":"Lat pulldown","detail":"neutral or medium overhand grip","sets":3,"reps":"8–12","rir":"1–2","rest":"2 min","restSec":120,"cue":"Full hang at the top with arms straight; pull elbows down to your sides without leaning far back.","swap":"Assisted or bodyweight pull-up","why":"A vertical pull to pair with the row, so the lats are trained through shoulder adduction as well as extension.","muscles":{"back":1,"biceps":0.5},"id":"lat-pulldown","illo":"lat-pulldown","log":"wr","unit":"reps","lo":8,"hi":12,"demo":60},{"n":"4","name":"Pec deck","detail":"or seated cable fly","sets":3,"reps":"10–15","rir":"0–1","rest":"90 s","restSec":90,"cue":"Set the seat so your arms open wide; pause for a second in the stretch on every rep.","swap":"Cable fly or dumbbell fly on a low incline","why":"Chest work with no triceps involvement, loaded hardest where the chest is longest.","muscles":{"chest":1},"id":"pec-deck","illo":"pec-deck","log":"wr","unit":"reps","lo":10,"hi":15,"demo":50},{"n":"5","name":"Cable lateral raise","detail":"one arm, cable at hand height","sets":3,"reps":"10–15","rir":"0–1","rest":"60 s","restSec":60,"cue":"Start with the hand slightly across your body; raise out and a little forward to shoulder height. Go straight from one arm to the other.","swap":"Machine lateral raise","why":"Side delts only grow from direct work. The cable keeps tension at the bottom, where a dumbbell has none.","muscles":{"sideDelts":1},"id":"cable-lateral-raise","illo":"cable-lateral-raise","log":"wr","unit":"reps","lo":10,"hi":15,"demo":7.5},{"n":"6a","group":"Superset 6","name":"Overhead cable triceps extension","detail":"rope or bar, facing away","sets":3,"reps":"10–15","rir":"0–1","rest":"then 6b","restSec":15,"cue":"Elbows stay up beside your head; let the hands travel far behind you for a full stretch.","swap":"Dumbbell or EZ-bar overhead extension","why":"Arms overhead puts the long head of the triceps at length; a 12-week trial found more triceps growth this way than with pushdowns.","muscles":{"triceps":1},"id":"overhead-cable-triceps-extension","illo":"overhead-cable-triceps-extension","log":"wr","unit":"reps","lo":10,"hi":15,"demo":25},{"n":"6b","group":"Superset 6","name":"Incline dumbbell curl","detail":"bench at ~60°","sets":3,"reps":"8–12","rir":"0–1","rest":"75 s","restSec":75,"cue":"Let the arms hang straight down behind your torso; curl without the elbows drifting forward.","swap":"Cable curl facing away from the stack","why":"Trains the biceps from a stretched position, complementing the preacher curl on Upper B.","muscles":{"biceps":1},"id":"incline-dumbbell-curl","illo":"incline-db-curl","log":"wr","unit":"reps","lo":8,"hi":12,"demo":12.5,"weightHint":"Weight per dumbbell."}],"stats":{"sets":21,"minutes":64}},"lowerA":{"name":"Lower A","kind":"lower","focus":"Quad-led: squat pattern first","core":true,"warmupMin":10,"warmup":"5 min bike, then 3 ramp-up sets on the hack squat (about 40%, 60%, 80% of working weight for 8, 5, 3 reps). Two lighter sets before Romanian deadlifts.","exercises":[{"n":"1","name":"Hack squat","detail":"as deep as you can control","sets":3,"reps":"6–10","rir":"1–2","rest":"3 min","restSec":180,"cue":"Feet low enough on the plate that your knees travel well forward; controlled descent, no bounce.","swap":"High-bar back squat, pendulum squat or Smith squat","why":"A stable machine squat lets the quads, not balance or the lower back, decide when the set ends.","muscles":{"quads":1,"glutes":0.5},"id":"hack-squat","illo":"hack-squat","log":"wr","unit":"reps","lo":6,"hi":10,"demo":80},{"n":"2","name":"Romanian deadlift","detail":"barbell or dumbbells","sets":3,"reps":"6–10","rir":"2","rest":"3 min","restSec":180,"cue":"Push the hips back with soft knees until the hamstrings are fully stretched (bar around mid-shin); keep the bar against your legs.","swap":"Dumbbell RDL or 45° back extension with load","why":"The main hip hinge: heavy load on hamstrings and glutes at long length. Kept a little further from failure because fatigue from this lift is high.","muscles":{"hams":1,"glutes":1},"id":"romanian-deadlift","illo":"romanian-deadlift","log":"wr","unit":"reps","lo":6,"hi":10,"demo":80},{"n":"3","name":"Leg extension","detail":"seat reclined","sets":3,"reps":"10–15","rir":"0–1","rest":"90 s","restSec":90,"cue":"Recline the backrest and keep your hips down; pause briefly at the top.","swap":"Sissy squat or reverse Nordic","why":"Squats and presses grow the rectus femoris poorly; leg extensions cover it, and leaning back trained it better in a 10-week trial.","muscles":{"quads":1},"id":"leg-extension","illo":"leg-extension","log":"wr","unit":"reps","lo":10,"hi":15,"demo":60},{"n":"4","name":"Seated leg curl","detail":"","sets":3,"reps":"10–15","rir":"0–1","rest":"90 s","restSec":90,"cue":"Lean the torso slightly forward and hold the handles; control the weight all the way back to straight legs.","swap":"Lying leg curl","why":"Sitting flexes the hip, so the hamstrings work at longer lengths; a 12-week trial found more growth seated than lying.","muscles":{"hams":1},"id":"seated-leg-curl","illo":"seated-leg-curl","log":"wr","unit":"reps","lo":10,"hi":15,"demo":45},{"n":"5a","group":"Superset 5","name":"Standing calf raise","detail":"knees straight","sets":3,"reps":"8–15","rir":"0–1","rest":"then 5b","restSec":15,"cue":"Sink into the bottom and hold the stretch for 1–2 s on every rep. When full reps fail, keep going with bottom-half reps.","swap":"Calf raise on the leg press or Smith machine","why":"Straight knees keep the gastrocnemius long; calf studies favour the stretched half of the rep.","muscles":{"calves":1},"id":"standing-calf-raise","illo":"standing-calf-raise","log":"wr","unit":"reps","lo":8,"hi":15,"demo":80},{"n":"5b","group":"Superset 5","name":"Cable crunch","detail":"kneeling, rope","sets":3,"reps":"10–15","rir":"1","rest":"60 s","restSec":60,"cue":"Round the spine and bring ribs toward pelvis; hips stay still.","swap":"Machine crunch","why":"Abs are trained like any other muscle: loaded, in a moderate rep range, with load added over time.","muscles":{"abs":1},"id":"cable-crunch","illo":"cable-crunch","log":"wr","unit":"reps","lo":10,"hi":15,"demo":40}],"stats":{"sets":18,"minutes":61}},"upperB":{"name":"Upper B","kind":"upper","focus":"Pull-led: back first, then chest","core":true,"warmupMin":8,"warmup":"5 min easy cardio, then 2 ramp-up sets of pulldowns or band-assisted pull-ups, and 2 ramp-up sets before the chest press.","exercises":[{"n":"1","name":"Pull-up","detail":"add weight once you pass 10 reps","sets":3,"reps":"6–10","rir":"1–2","rest":"2–3 min","restSec":150,"cue":"Start every rep from a dead hang; chin clearly over the bar.","swap":"Lat pulldown with a wider grip than on Upper A","why":"The heaviest back work of the week goes first on this day, mirroring the press-first order of Upper A.","muscles":{"back":1,"biceps":0.5},"id":"pull-up","illo":"pull-up","log":"bw","unit":"reps","lo":6,"hi":10,"demo":0,"weightHint":"Leave kg empty for body weight only, or enter the weight you added."},{"n":"2","name":"Machine chest press","detail":"flat or slight incline","sets":3,"reps":"6–10","rir":"1–2","rest":"2–3 min","restSec":150,"cue":"Set the seat so the handles line up with mid-chest; let them come back as far as your shoulders allow.","swap":"Dumbbell bench press or barbell bench press","why":"A second heavy press at a different angle from Monday's incline.","muscles":{"chest":1,"triceps":0.5},"id":"machine-chest-press","illo":"machine-chest-press","log":"wr","unit":"reps","lo":6,"hi":10,"demo":60},{"n":"3","name":"Seated cable row","detail":"wide or neutral grip, to lower chest","sets":3,"reps":"8–12","rir":"1–2","rest":"2 min","restSec":120,"cue":"Reach forward and let the shoulder blades spread; pull the elbows out and back, no torso swing.","swap":"Machine row with elbows flared","why":"A wider pull than the chest-supported row, shifting work toward the upper back and rear delts.","muscles":{"back":1,"biceps":0.5,"rearDelts":0.5},"id":"seated-cable-row","illo":"seated-cable-row","log":"wr","unit":"reps","lo":8,"hi":12,"demo":60},{"n":"4","name":"Low-to-high cable fly","detail":"","sets":2,"reps":"10–15","rir":"0–1","rest":"90 s","restSec":90,"cue":"Step forward so the cables pull your arms back and down; sweep up and in to chin height.","swap":"Pec deck","why":"Brings weekly chest volume to 11 sets without adding more triceps and elbow stress.","muscles":{"chest":1},"id":"low-to-high-cable-fly","illo":"low-to-high-cable-fly","log":"wr","unit":"reps","lo":10,"hi":15,"demo":12.5},{"n":"5a","group":"Superset 5","name":"Dumbbell lateral raise","detail":"or machine","sets":3,"reps":"12–20","rir":"0–1","rest":"then 5b","restSec":15,"cue":"Lean very slightly forward, lead with the elbows, stop at shoulder height.","swap":"Machine or cable lateral raise","why":"Second weekly dose for the side delts, in a higher rep range.","muscles":{"sideDelts":1},"id":"dumbbell-lateral-raise","illo":"dumbbell-lateral-raise","log":"wr","unit":"reps","lo":12,"hi":20,"demo":10,"weightHint":"Weight per dumbbell."},{"n":"5b","group":"Superset 5","name":"Reverse pec deck","detail":"","sets":3,"reps":"12–20","rir":"0–1","rest":"60 s","restSec":60,"cue":"Arms nearly straight, sweep out wide; don't squeeze the shoulder blades together hard.","swap":"Cable rear-delt fly or face pull","why":"Direct rear-delt work; rows alone leave them under-trained.","muscles":{"rearDelts":1},"id":"reverse-pec-deck","illo":"reverse-pec-deck","log":"wr","unit":"reps","lo":12,"hi":20,"demo":35},{"n":"6a","group":"Superset 6","name":"Preacher curl","detail":"EZ bar or machine","sets":3,"reps":"8–12","rir":"0–1","rest":"then 6b","restSec":15,"cue":"Lower until the arms are almost straight; the bottom half is the part that counts.","swap":"Dumbbell preacher curl, one arm at a time","why":"Hardest at the bottom of the rep, where the biceps is long.","muscles":{"biceps":1},"id":"preacher-curl","illo":"preacher-curl","log":"wr","unit":"reps","lo":8,"hi":12,"demo":30},{"n":"6b","group":"Superset 6","name":"Triceps pushdown","detail":"bar or rope","sets":3,"reps":"10–15","rir":"0–1","rest":"75 s","restSec":75,"cue":"Elbows pinned to your sides; lock out fully.","swap":"Cross-body cable extension","why":"Elbow-friendly volume for the lateral and medial heads, alongside Monday's overhead work.","muscles":{"triceps":1},"id":"triceps-pushdown","illo":"triceps-pushdown","log":"wr","unit":"reps","lo":10,"hi":15,"demo":30}],"stats":{"sets":23,"minutes":66}},"lowerB":{"name":"Lower B","kind":"lower","focus":"Hamstring and glute-led, with single-leg work","core":true,"warmupMin":8,"warmup":"5 min bike. The leg curls double as a knee warm-up, so only 1–2 light sets are needed before them, then 2 ramp-up sets on the leg press.","exercises":[{"n":"1","name":"Seated leg curl","detail":"","sets":3,"reps":"8–12","rir":"0–1","rest":"90 s","restSec":90,"cue":"Slightly heavier than on Lower A; same forward lean and controlled return.","swap":"Lying leg curl","why":"Hamstrings first on this day, while they are fresh; it also warms up the knees before the leg press.","muscles":{"hams":1},"id":"seated-leg-curl","illo":"seated-leg-curl","log":"wr","unit":"reps","lo":8,"hi":12,"demo":45},{"n":"2","name":"Leg press","detail":"feet mid-to-low on the plate","sets":3,"reps":"8–12","rir":"1–2","rest":"3 min","restSec":180,"cue":"Lower until your thighs are close to your chest without the hips rolling off the pad.","swap":"Hack squat or pendulum squat","why":"Heavy quad work with little demand on the lower back, three days after the hack squat.","muscles":{"quads":1,"glutes":0.5},"id":"leg-press","illo":"leg-press","log":"wr","unit":"reps","lo":8,"hi":12,"demo":160},{"n":"3","name":"Bulgarian split squat","detail":"dumbbells, per leg","sets":2,"reps":"8–12","rir":"1–2","rest":"90 s","restSec":90,"cue":"Long stride, lean the torso slightly forward, sink until the back knee nearly touches the floor.","swap":"Smith machine reverse lunge or walking lunge","why":"Single-leg work loads the glutes and quads deeply and evens out left-right differences.","muscles":{"quads":1,"glutes":1},"id":"bulgarian-split-squat","illo":"bulgarian-split-squat","log":"wr","unit":"reps","lo":8,"hi":12,"demo":17.5,"weightHint":"Weight per dumbbell."},{"n":"4","name":"45° back extension","detail":"hold a plate or dumbbell","sets":3,"reps":"10–15","rir":"1","rest":"90 s","restSec":90,"cue":"Pad just below the hips; hinge down to a full hamstring stretch and drive the hips into the pad to come up.","swap":"Hip thrust or cable pull-through","why":"A second hip-extension movement for glutes and hamstrings that costs far less fatigue than another deadlift.","muscles":{"hams":1,"glutes":1},"id":"45-back-extension","illo":"45-back-extension","log":"bw","unit":"reps","lo":10,"hi":15,"demo":0,"weightHint":"Leave kg empty for body weight only, or enter the weight you added."},{"n":"5","name":"Leg extension","detail":"seat reclined","sets":2,"reps":"12–15","rir":"0","rest":"90 s","restSec":90,"cue":"Take both sets to the point where you cannot complete another full rep.","swap":"Sissy squat","why":"Safe to take to failure, and tops up the rectus femoris.","muscles":{"quads":1},"id":"leg-extension","illo":"leg-extension","log":"wr","unit":"reps","lo":12,"hi":15,"demo":60},{"n":"6a","group":"Superset 6","name":"Leg-press calf raise","detail":"knees straight","sets":3,"reps":"10–15","rir":"0–1","rest":"then 6b","restSec":15,"cue":"Let the plate push your toes back into a deep stretch; pause 1–2 s there.","swap":"Standing calf raise","why":"Second weekly calf session, same stretched-position emphasis.","muscles":{"calves":1},"id":"leg-press-calf-raise","illo":"leg-press-calf-raise","log":"wr","unit":"reps","lo":10,"hi":15,"demo":120},{"n":"6b","group":"Superset 6","name":"Hanging leg raise","detail":"or reverse crunch","sets":3,"reps":"8–15","rir":"1","rest":"60 s","restSec":60,"cue":"Curl the pelvis up toward the ribs; don't just swing the legs.","swap":"Captain's chair knee raise or lying reverse crunch","why":"Trains the abs from the pelvis end, complementing the cable crunch.","muscles":{"abs":1},"id":"hanging-leg-raise","illo":"hanging-leg-raise","log":"bw","unit":"reps","lo":8,"hi":15,"demo":0,"weightHint":"Leave kg empty for body weight only, or enter the weight you added."}],"stats":{"sets":19,"minutes":59}},"day5":{"name":"Day 5 (optional)","kind":"extra","focus":"Zone 2 cardio, core and small muscles","core":false,"warmupMin":0,"warmup":"No separate warm-up; the cardio comes first.","exercises":[{"n":"1","name":"Zone 2 cardio","detail":"bike, incline walk or elliptical","sets":1,"reps":"30–40 min","rir":"—","rest":"—","restSec":0,"cardio":true,"cue":"A pace at which you can still speak in full sentences (roughly 60–70% of max heart rate).","swap":"Rowing machine or swimming","why":"Builds fitness and adds energy expenditure with almost no recovery cost. Low-impact options interfere least with leg growth.","muscles":{},"id":"zone-2-cardio","illo":"zone-2-cardio","log":"cardio","unit":"min","lo":30,"hi":40,"demo":0},{"n":"2a","group":"Circuit 2","name":"Ab wheel rollout","detail":"or cable crunch","sets":3,"reps":"8–15","rir":"1","rest":"then 2b","restSec":15,"cue":"Ribs down, slight posterior pelvic tilt; roll out only as far as you can without the lower back sagging.","swap":"Cable crunch","why":"Third weekly ab session, loading the abs at long length.","muscles":{"abs":1},"id":"ab-wheel-rollout","illo":"ab-wheel-rollout","log":"bw","unit":"reps","lo":8,"hi":15,"demo":0,"weightHint":"Leave kg empty for body weight only, or enter the weight you added."},{"n":"2b","group":"Circuit 2","name":"Lateral raise","detail":"any variation","sets":3,"reps":"12–20","rir":"0–1","rest":"then 2c","restSec":15,"cue":"Same technique as in the upper sessions.","swap":"Cable or machine lateral raise","why":"Side delts recover quickly and respond to extra volume; this takes them from 6 to 9 weekly sets.","muscles":{"sideDelts":1},"id":"lateral-raise","illo":"dumbbell-lateral-raise","log":"wr","unit":"reps","lo":12,"hi":20,"demo":10,"weightHint":"Weight per dumbbell."},{"n":"2c","group":"Circuit 2","name":"Face pull","detail":"rope, cable at head height","sets":2,"reps":"12–20","rir":"0–1","rest":"60 s","restSec":60,"cue":"Pull the rope apart toward your ears, elbows high.","swap":"Reverse pec deck","why":"Extra rear-delt and shoulder-rotator work to balance all the pressing.","muscles":{"rearDelts":1},"id":"face-pull","illo":"face-pull","log":"wr","unit":"reps","lo":12,"hi":20,"demo":25},{"n":"3a","group":"Superset 3","name":"Hammer curl","detail":"","sets":2,"reps":"10–15","rir":"0–1","rest":"then 3b","restSec":15,"cue":"Neutral grip, no swing.","swap":"Rope cable curl","why":"Brachialis and forearm work the main sessions don't cover directly.","muscles":{"biceps":1},"id":"hammer-curl","illo":"hammer-curl","log":"wr","unit":"reps","lo":10,"hi":15,"demo":14,"weightHint":"Weight per dumbbell."},{"n":"3b","group":"Superset 3","name":"Overhead triceps extension","detail":"cable or dumbbell","sets":2,"reps":"10–15","rir":"0–1","rest":"60 s","restSec":60,"cue":"Same technique as on Upper A.","swap":"Triceps pushdown","why":"A little more long-head triceps work if arms are a priority.","muscles":{"triceps":1},"id":"overhead-triceps-extension","illo":"overhead-cable-triceps-extension","log":"wr","unit":"reps","lo":10,"hi":15,"demo":25},{"n":"4","name":"Side plank","detail":"per side","sets":2,"reps":"30–45 s","rir":"—","rest":"30 s","restSec":30,"cue":"Straight line from head to heels; hips forward.","swap":"Pallof press, 10 per side","why":"Obliques and trunk stiffness for the heavy squats and hinges.","muscles":{},"id":"side-plank","illo":"side-plank","log":"time","unit":"s","lo":30,"hi":45,"demo":0}],"stats":{"sets":14,"minutes":60}}}};
-/* Exercise figures: a jointed mannequin with tapered limbs, posed per exercise and animated between
-   a start (a) and end (b) keyframe. Working muscles are tinted. Limbs are placed either by a hand/foot
-   target (two-bone IK) or by joint angles (FK), whichever matches how the movement really travels. */
+/* Exercise figures, 1 of 3: the skeleton. A pose says where the joints are: two keyframes (a, b and, for a curved path, a middle m),
+   or a function of the moment (at for a movement there and back, fn for one that goes round). This file turns a pose into joints.
+   illo-body.js puts the body on them, illo-gear.js draws the gym, and the pose files say how each exercise is done.
+   Everything lives in a box of 120, with the floor at y = 109. */
 var ILLO = (function () {
   'use strict';
-  var RAD = Math.PI / 180;
-  var UA = 17.5, FA = 16, TH = 24, SN = 23.5, T1 = 13.5, T2 = 17, NECK = 9.5, HEAD = 6.3, FOOT = 8.5, SW = 9.5, HW = 5.2;
-  var G = 109;
+  var RAD = Math.PI / 180, G = 109;
+  /* upper arm, forearm to the middle of the fist, thigh, shin; hip to waist, waist to shoulder; neck, foot; half the shoulders, half the hips */
+  var UA = 17.5, FA = 16, TH = 24, SN = 23.5, T1 = 13.5, T2 = 17, NECK = 9.5, FOOT = 8.5, SW = 10.5, HW = 4.2, PALM = 2.3;
+  /* what points at us is seen a little from above: that share of its depth shows as height. From behind the camera stands lower. */
+  var DEPTH = 0.36, BEHIND = -0.17;
 
   function dir(deg) { return [Math.cos(deg * RAD), Math.sin(deg * RAD)]; }
   function add(p, d, k) { return [p[0] + d[0] * k, p[1] + d[1] * k]; }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
-  function dot(a, b) { return a[0] * b[0] + a[1] * b[1]; }
   function unit(v) { var l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; }
-  function n1(v) { return Math.round(v * 10) / 10; }
+  function mixp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function smooth(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
 
-  function ik(a, t, l1, l2, bend) {
-    var dx = t[0] - a[0], dy = t[1] - a[1], d = Math.hypot(dx, dy) || 0.001;
-    var dd = Math.min(Math.max(d, Math.abs(l1 - l2) + 0.05), l1 + l2 - 0.05);
-    var ux = dx / d, uy = dy / d;
-    var k = (l1 * l1 - l2 * l2 + dd * dd) / (2 * dd);
-    var h = Math.sqrt(Math.max(0, l1 * l1 - k * k));
-    return { j: [a[0] + ux * k - uy * h * bend, a[1] + uy * k + ux * h * bend], e: [a[0] + ux * dd, a[1] + uy * dd] };
+  /* ---- two bones to a point. Close to full length the bones give a hair, so a knee or an elbow glides straight instead of snapping. ---- */
+  var SOFT = 0.45, GIVE = 1.03;
+  function give(d, l1, l2) {
+    var L = l1 + l2, lo = Math.abs(l1 - l2) + 0.3; if (d < lo) return { d: lo, k: 1 };
+    if (d <= L - SOFT) return { d: d, k: 1 };
+    var q = L - SOFT * Math.exp(-(d - (L - SOFT)) / SOFT), k = d / q; return k > GIVE ? { d: q * GIVE, k: GIVE, far: d - q * GIVE } : { d: d, k: k };
+  }
+  function reach(a, t, l1, l2, bend) {
+    var dx = t[0] - a[0], dy = t[1] - a[1], d = Math.hypot(dx, dy) || 0.001, g = give(d, l1, l2), ux = dx / d, uy = dy / d, m1 = l1 * g.k, m2 = l2 * g.k;
+    var k = (m1 * m1 - m2 * m2 + g.d * g.d) / (2 * g.d), h = Math.sqrt(Math.max(0, m1 * m1 - k * k));
+    return { j: [a[0] + ux * k - uy * h * bend, a[1] + uy * k + ux * h * bend], e: [a[0] + ux * g.d, a[1] + uy * g.d], far: g.far || 0 };
+  }
+  /* the same in space, from the joint outwards: x to the side, y down, z to the front of the body; p is where the elbow or knee points */
+  function reach3(t, l1, l2, p) {
+    var d = Math.hypot(t[0], t[1], t[2]) || 0.001, g = give(d, l1, l2), u = [t[0] / d, t[1] / d, t[2] / d], m1 = l1 * g.k, m2 = l2 * g.k;
+    var k = (m1 * m1 - m2 * m2 + g.d * g.d) / (2 * g.d), h = Math.sqrt(Math.max(0, m1 * m1 - k * k)), q = p[0] * u[0] + p[1] * u[1] + p[2] * u[2];
+    var w = [p[0] - u[0] * q, p[1] - u[1] * q, p[2] - u[2] * q], l = Math.hypot(w[0], w[1], w[2]) || 1;
+    return { j: [0, 1, 2].map(function (i) { return u[i] * k + w[i] / l * h; }), e: u.map(function (v) { return v * g.d; }), far: g.far || 0 };
   }
 
-  /* ---- keyframe interpolation ---- */
+  /* ---- between the keyframes ---- */
   function mix(a, b, m, t) {
     if (m == null) return a + (b - a) * t;
-    var c = 2 * m - (a + b) / 2, u = 1 - t;
-    return u * u * a + 2 * u * t * c + t * t * b;
+    var c = 2 * m - (a + b) / 2, u = 1 - t; return u * u * a + 2 * u * t * c + t * t * b;
   }
   function limb(a, b, m, t) {
     if (!b) return a;
-    var out = [], fk = typeof a[0] === 'string';
-    for (var i = 0; i < Math.max(a.length, b.length); i++) {
-      var av = a[i], bv = b[i] == null ? av : b[i];
-      if (typeof av === 'string' || (!fk && i === 2)) { out.push(av); continue; }
-      if (av == null) { out.push(bv); continue; }
-      out.push(mix(av, bv, m && m[i] != null && typeof m[i] === 'number' ? m[i] : null, t));
+    var out = [], named = typeof a[0] === 'string', i, av, bv;
+    for (i = 0; i < Math.max(a.length, b.length); i++) {
+      av = a[i]; bv = b[i] == null ? av : b[i];
+      if (typeof av === 'string' || (!named && i === 2)) { out.push(av); continue; }
+      out.push(av == null ? bv : mix(av, bv, m && typeof m[i] === 'number' ? m[i] : null, t));
     }
     return out;
   }
-  function limbs(A, B, M, t) { return A.map(function (l, i) { return limb(l, B && B[i], M && M[i], t); }); }
-  function val(a, b, m, k, dflt, t) {
-    var av = a[k] == null ? dflt : a[k], bv = b[k] == null ? av : b[k];
-    return mix(av, bv, m && m[k] != null ? m[k] : null, t);
-  }
   function poseAt(ex, t) {
-    if (ex.fn) return ex.fn(t);
-    var a = ex.a, b = ex.b || ex.a, m = ex.m || null;
-    return {
-      hip: [mix(a.hip[0], (b.hip || a.hip)[0], m && m.hip ? m.hip[0] : null, t), mix(a.hip[1], (b.hip || a.hip)[1], m && m.hip ? m.hip[1] : null, t)],
-      t: val(a, b, m, 't', -90, t), curl: val(a, b, m, 'curl', 0, t), head: val(a, b, m, 'head', 0, t), sy: val(a, b, m, 'sy', 0, t),
-      hands: limbs(a.hands, b.hands, m && m.hands, t),
-      feet: limbs(a.feet, b.feet || a.feet, m && m.feet, t)
-    };
+    if (ex.fn) return ex.fn(t); if (ex.at) return ex.at(t);
+    var a = ex.a, b = ex.b || a, m = ex.m || {}, p = {};
+    function val(k, d) { var av = a[k] == null ? d : a[k], bv = b[k] == null ? av : b[k]; return mix(av, bv, m[k] != null ? m[k] : null, t); }
+    p.hip = [0, 1].map(function (i) { return mix(a.hip[i], (b.hip || a.hip)[i], m.hip ? m.hip[i] : null, t); });
+    p.t = val('t', -90); p.fs = val('fs', 1); p.bend = a.bend; ['curl', 'head', 'sy', 'sx', 'nk', 'tw', 'tp', 'pel'].forEach(function (k) { p[k] = val(k, 0); });
+    ['hands', 'feet'].forEach(function (k) { p[k] = a[k].map(function (l, i) { return limb(l, b[k] && b[k][i], m[k] && m[k][i], t); }); });
+    if (a.wr) p.wr = a.wr.map(function (w, i) { return mix(w, b.wr ? b.wr[i] : w, null, t); });
+    return p;
   }
 
-  /* ---- solve joints ---- */
-  function solve(ex, p) {
-    var front = ex.v === 'front' || ex.v === 'back', face = ex.face || 1;
-    var d1 = dir(p.t == null ? -90 : p.t), d2 = dir((p.t == null ? -90 : p.t) + (p.curl || 0));
-    var hip = p.hip, waist = add(hip, d1, T1), sh = add(waist, d2, T2);
-    var head = add(sh, dir((p.t == null ? -90 : p.t) + (p.curl || 0) + (p.head || 0)), NECK);
-    var J = { hip: hip, waist: waist, sh: sh, head: head, d1: d1, d2: d2, face: face, front: front, el: [], hand: [], knee: [], ankle: [], toe: [], so: [], ho: [] };
-    J.f1 = [-d1[1] * face, d1[0] * face]; J.f2 = [-d2[1] * face, d2[0] * face];
-    var hands = p.hands.slice(), feet = p.feet.slice();
-    if (ex.mirror) {
-      if (hands.length === 1) hands.push(mirror(hands[0], hip[0]));
-      if (feet.length === 1) feet.push(mirror(feet[0], hip[0]));
-    }
-    var perp = [-d2[1], d2[0]];
-    hands.forEach(function (h, i) {
-      var o = front ? add(add(sh, perp, i === 0 ? -SW : SW), [0, 1], 1 + (p.sy || 0)) : sh;
-      var r;
-      if (h[0] === 'st') {
-        var tg = [h[1], h[2]], dv = sub(tg, o), ds = Math.hypot(dv[0], dv[1]) || 0.01, mx = UA + FA - 0.4;
-        if (ds > mx) { tg = add(o, unit(dv), mx); ds = mx; }
-        var uu = unit(sub(tg, o));
-        r = { j: add(add(o, uu, ds * UA / (UA + FA)), [-uu[1], uu[0]], (h[3] == null ? 0.12 : h[3]) * ds), e: tg };
-      } else if (typeof h[0] === 'string') {
-        var base = h[0] === 'fkr' ? (p.t == null ? -90 : p.t) + (p.curl || 0) : 0;
-        var e = add(o, dir(base + h[1]), UA * (h[3] == null ? 1 : h[3]));
-        r = { j: e, e: add(e, dir(base + h[2]), FA * (h[4] == null ? 1 : h[4])) };
-      } else r = ik(o, h, UA * (h[3] == null ? 1 : h[3]), FA * (h[4] == null ? 1 : h[4]), h[2] == null ? 1 : h[2]);
-      J.so.push(o); J.el.push(r.j); J.hand.push(r.e);
-    });
-    feet.forEach(function (f, i) {
-      var o = front ? [hip[0] + (i === 0 ? -HW : HW), hip[1]] : hip, r, fd;
-      if (typeof f[0] === 'string') {
-        var base = f[0] === 'fkr' ? (p.t == null ? -90 : p.t) : 0;
-        var k = add(o, dir(base + f[1]), TH * (f[4] == null ? 1 : f[4]));
-        r = { j: k, e: add(k, dir(base + f[2]), SN * (f[5] == null ? 1 : f[5])) };
-        fd = f[3] == null ? base + f[2] - 90 * face : f[3];
-      } else {
-        r = ik(o, f, TH * (f[4] == null ? 1 : f[4]), SN * (f[5] == null ? 1 : f[5]), f[2] == null ? -1 : f[2]);
-        fd = f[3] == null ? (face > 0 ? 0 : 180) : f[3];
-      }
-      J.ho.push(o); J.knee.push(r.j); J.ankle.push(r.e);
-      J.toe.push(front ? add(r.e, dir(i === 0 ? 112 : 68), 4.6) : add(r.e, dir(fd), FOOT));
-    });
-    return J;
+  /* ---- the back: straight, or bent evenly over a part of its length (bend: from, to) instead of folded at the waist.
+     fs under 1 is a trunk that leans towards us or away. ---- */
+  function spineOf(p) {
+    var t = p.t == null ? -90 : p.t, c = p.curl || 0, hip = p.hip, L = T1 + T2, N = 18, X = [], i, s, q = hip, b0 = p.bend ? p.bend[0] : 1.5, b1 = p.bend ? p.bend[1] : 27, f = p.fs || 1;
+    function ang(s) { return t + c * smooth(b0, b1, s); }
+    if (!c) return { ang: function () { return t; }, at: function (s) { return add(hip, dir(t), s * f); } };
+    X.push(hip); for (i = 1; i <= N; i++) { s = (i - 0.5) * L / N; q = add(q, dir(ang(s)), L / N * f); X.push(q); }
+    return { ang: ang, at: function (s) { if (s <= 0) return add(hip, dir(t), s * f); if (s >= L) return add(X[N], dir(t + c), (s - L) * f); var k = s / L * N, j = Math.min(N - 1, Math.floor(k)); return mixp(X[j], X[j + 1], k - j); } };
   }
+  /* the same back held at the shoulders instead of the hips: where the hip joint is when the shoulder is at sh */
+  function hipFrom(sh, p) { var q = {}, k, s; for (k in p) q[k] = p[k]; q.hip = [0, 0]; s = spineOf(q).at(T1 + T2); return [sh[0] - s[0], sh[1] - s[1]]; }
+
+  /* ---- a pose becomes joints ---- */
   function mirror(l, cx) {
     var o = l.slice();
-    if (l[0] === 'st') { o[1] = 2 * cx - l[1]; o[3] = -(l[3] == null ? 0.12 : l[3]); }
-    else if (typeof l[0] === 'string') { o[1] = 180 - l[1]; o[2] = 180 - l[2]; }
+    if (l[0] === 'z') return o;
+    if (l[0] === 'p') { o[1] = 2 * cx - l[1]; o[3] = 2 * cx - l[3]; } else if (typeof l[0] === 'string') { o[1] = 180 - l[1]; o[2] = 180 - l[2]; }
     else { o[0] = 2 * cx - l[0]; o[2] = -(l[2] == null ? 1 : l[2]); }
     return o;
   }
-
-  /* ---- drawing primitives ---- */
-  function cap(A, B, ra, rb, cls) {
-    var dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy);
-    if (l < 0.3) return '<circle cx="' + n1(A[0]) + '" cy="' + n1(A[1]) + '" r="' + n1(Math.max(ra, rb)) + '" class="' + cls + '"/>';
-    var nx = -dy / l, ny = dx / l;
-    return '<path class="' + cls + '" d="M' + n1(A[0] + nx * ra) + ' ' + n1(A[1] + ny * ra) + 'L' + n1(B[0] + nx * rb) + ' ' + n1(B[1] + ny * rb) +
-      'A' + n1(rb) + ' ' + n1(rb) + ' 0 0 0 ' + n1(B[0] - nx * rb) + ' ' + n1(B[1] - ny * rb) + 'L' + n1(A[0] - nx * ra) + ' ' + n1(A[1] - ny * ra) +
-      'A' + n1(ra) + ' ' + n1(ra) + ' 0 0 0 ' + n1(A[0] + nx * ra) + ' ' + n1(A[1] + ny * ra) + 'Z"/>';
-  }
-  function dotc(c, r, cls) { return '<circle cx="' + n1(c[0]) + '" cy="' + n1(c[1]) + '" r="' + n1(r) + '" class="' + cls + '"/>'; }
-  /* a muscle belly: a slimmer capsule laid along one side of a limb segment */
-  function belly(A, B, ra, rb, side, from, to, k) {
-    var d = sub(B, A), P = add(A, d, from), Q = add(A, d, to), ka = k == null ? 0.6 : k;
-    var r1 = ra + (rb - ra) * from, r2 = ra + (rb - ra) * to, sft = 1 - ka - 0.03;
-    return cap(add(P, side, r1 * sft), add(Q, side, r2 * sft), r1 * ka, r2 * ka, 'h');
-  }
-  function sideOf(A, B, ref, fallback, want) {
-    var d = unit(sub(B, A)), n = [-d[1], d[0]], r = unit(ref), s = dot(n, r);
-    if (Math.abs(s) < 0.14) s = dot(n, fallback);
-    if (s < 0) n = [-n[0], -n[1]];
-    return want > 0 ? n : [-n[0], -n[1]];
-  }
-
-  function has(hot, k) { return hot && hot.indexOf(k) >= 0; }
-
-  function figureSide(J, hot) {
-    var s = '', i, back1 = [-J.f1[0], -J.f1[1]], back2 = [-J.f2[0], -J.f2[1]];
-    for (i = J.el.length - 1; i >= 1; i--) s += cap(J.so[i], J.el[i], 3.4, 2.9, 'f') + cap(J.el[i], J.hand[i], 2.9, 2.2, 'f') + dotc(J.hand[i], 2.6, 'f');
-    for (i = J.knee.length - 1; i >= 1; i--) s += cap(J.ho[i], J.knee[i], 5, 3.8, 'f') + cap(J.knee[i], J.ankle[i], 3.8, 2.6, 'f') + cap(J.ankle[i], J.toe[i], 2.6, 1.9, 'f');
-    /* torso, neck, head */
-    s += cap(J.sh, J.head, 3.1, 3.1, 'b0') + cap(J.hip, J.waist, 6.5, 6.2, 'b0') + cap(J.waist, J.sh, 6.2, 7.1, 'b0') + dotc(J.head, HEAD, 'b0');
-    if (has(hot, 'chest')) s += belly(J.waist, J.sh, 6.2, 7.1, J.f2, 0.3, 0.92, 0.5);
-    if (has(hot, 'back')) s += belly(J.waist, J.sh, 6.2, 7.1, back2, 0.02, 0.95, 0.5);
-    if (has(hot, 'abs')) s += belly(J.hip, J.waist, 6.5, 6.2, J.f1, 0.2, 1.15, 0.48);
-    if (has(hot, 'lowback')) s += belly(J.hip, J.waist, 6.5, 6.2, back1, 0.25, 1.1, 0.45);
-    if (has(hot, 'traps')) s += cap(add(J.sh, back2, 3.2), add(add(J.sh, J.d2, 5.5), back2, 1.6), 3.4, 2.4, 'h');
-    if (has(hot, 'glutes')) s += dotc(add(add(J.hip, back1, 2.4), J.d1, -0.5), 5, 'h');
-    /* near leg */
-    if (J.knee.length) {
-      var H = J.ho[0], K = J.knee[0], A = J.ankle[0];
-      s += cap(H, K, 5.4, 4, 'b') ;
-      if (has(hot, 'quads')) s += belly(H, K, 5.4, 4, sideOf(H, K, sub(A, K), J.f1, -1), 0.12, 0.9, 0.55);
-      if (has(hot, 'hams')) s += belly(H, K, 5.4, 4, sideOf(H, K, sub(A, K), J.f1, 1), 0.12, 0.88, 0.55);
-      s += cap(K, A, 4, 2.7, 'b');
-      if (has(hot, 'calves')) s += belly(K, A, 4.2, 2.9, sideOf(K, A, sub(H, K), [-J.f1[0], -J.f1[1]], 1), 0.06, 0.62, 0.62);
-      s += cap(A, J.toe[0], 2.7, 2, 'b');
+  function solve(ex, p) {
+    var front = ex.v === 'front' || ex.v === 'back', face = ex.face || 1, deep = ex.v === 'back' ? BEHIND : DEPTH, t = p.t == null ? -90 : p.t, curl = p.curl || 0, sp = spineOf(p);
+    var d1 = dir(t), d2 = dir(t + curl), hip = p.hip, sh = sp.at(T1 + T2), hd = dir(t + curl + (p.head || 0));
+    var J = { v: ex.v, front: front, face: face, deep: deep, fs: p.fs || 1, hip: hip, waist: sp.at(T1), sh: sh, spine: sp, d1: d1, d2: d2, hd: hd, head: add(sh, hd, (NECK + (p.nk || 0)) * (p.fs || 1)), tw: p.tw || 0, tp: p.tp || 0,
+      so: [], el: [], hand: [], hc: [], hz: [], wr: [], ho: [], knee: [], ankle: [], toe: [], fd: [], far: 0, ka: [], kl: [] };
+    J.f1 = [-d1[1] * face, d1[0] * face]; J.f2 = [-d2[1] * face, d2[0] * face];
+    var hands = p.hands.slice(), feet = p.feet.slice(), px = [-d2[1], d2[0]];
+    if (ex.mirror) { if (hands.length === 1) hands.push(mirror(hands[0], hip[0])); if (feet.length === 1) feet.push(mirror(feet[0], hip[0])); }
+    function joint(o, l, i, l1, l2, dfl, base) {
+      var side = i === 0 ? -1 : 1, r, h, e;
+      if (l[0] === 'z') {
+        h = reach3([l[1], l[2], l[3]], l1, l2, [l[4] == null ? 1 : l[4], l[5] == null ? 0.6 : l[5], l[6] == null ? -0.3 : l[6]]);
+        r = { j: [o[0] + side * h.j[0], o[1] + h.j[1] + deep * h.j[2]], e: [o[0] + side * h.e[0], o[1] + h.e[1] + deep * h.e[2]], z: h.e[2], far: h.far };
+      } else if (l[0] === 'p') r = { j: [l[1], l[2]], e: [l[3], l[4]] };
+      else if (typeof l[0] === 'string') { base = l[0] === 'fkr' ? base : 0; e = add(o, dir(base + l[1]), l1); r = { j: e, e: add(e, dir(base + l[2]), l2) }; }
+      else r = reach(o, l, l1, l2, l[2] == null ? dfl : l[2]);
+      J.far = Math.max(J.far, r.far || 0); return r;
     }
-    /* near arm */
-    if (J.el.length) {
-      var S = J.so[0], E = J.el[0], W = J.hand[0];
-      s += cap(S, E, 3.8, 3.1, 'b');
-      if (has(hot, 'biceps')) s += belly(S, E, 3.8, 3.1, sideOf(S, E, sub(W, E), J.f2, 1), 0.18, 0.92, 0.6);
-      if (has(hot, 'triceps')) s += belly(S, E, 3.8, 3.1, sideOf(S, E, sub(W, E), J.f2, -1), 0.12, 0.9, 0.6);
-      if (has(hot, 'delts')) s += dotc(add(S, unit(sub(E, S)), 1.2), 4.3, 'h');
-      s += cap(E, W, 3.1, 2.4, 'b');
-      if (has(hot, 'forearms')) s += cap(add(E, sub(W, E), 0.1), add(E, sub(W, E), 0.8), 2.3, 1.8, 'h');
-      s += dotc(W, 2.8, 'b');
-    }
-    return s;
+    hands.forEach(function (h, i) {
+      var tw = J.tw * RAD, sgn = i === 0 ? -1 : 1, o = front ? add(add(add(sh, px, sgn * SW * Math.cos(tw)), [0, 1], 1 + (p.sy || 0)), [0, 1], -sgn * SW * Math.sin(tw) * deep) : add(add(sh, J.f2, p.sx || 0), d2, p.sy || 0);
+      var flat = ex.flat && ex.flat[i % ex.flat.length] != null, named = h[0] === 'fk' || h[0] === 'fkr', l1 = UA * (named || typeof h[0] === 'number' ? (h[3] == null ? 1 : h[3]) : 1), l2 = (FA - (flat ? PALM : 0)) * (named || typeof h[0] === 'number' ? (h[4] == null ? 1 : h[4]) : 1);
+      var r = joint(o, h, i, l1, l2, 1, t + curl);
+      J.so.push(o); J.el.push(r.j); J.hand.push(r.e); J.hz.push(r.z || 0); J.ka.push([dist(o, r.j) / UA, dist(r.j, r.e) / (FA - (flat ? PALM : 0))]);
+      var wr = p.wr && p.wr[i % p.wr.length] || 0, fd = unit(sub(r.e, r.j)), fa = Math.atan2(fd[1], fd[0]) / RAD;
+      J.wr.push(flat ? { flat: 1, a: ex.flat[i % ex.flat.length] } : { a: wr }); J.hc.push(wr && !flat ? add(add(r.e, fd, -2.9), dir(fa + wr), 2.9) : r.e);
+    });
+    var pd = dir(p.pel || 0);
+    feet.forEach(function (f, i) {
+      var o = front ? add(hip, pd, (i === 0 ? -HW : HW) * (ex.over == null ? 1 : Math.cos((p.tp || 0) * RAD))) : hip, named = f[0] === 'fk' || f[0] === 'fkr', num = typeof f[0] === 'number';
+      var r = joint(o, f, i, TH * (named || num ? (f[4] == null ? 1 : f[4]) : 1), SN * (named || num ? (f[5] == null ? 1 : f[5]) : 1), -1, t), fd;
+      if (named) fd = f[3] == null ? (f[0] === 'fkr' ? t : 0) + f[2] - 90 * face : f[3]; else if (f[0] === 'p') fd = f[5]; else fd = f[3];
+      if (fd == null) fd = face > 0 ? 0 : 180;
+      J.ho.push(o); J.knee.push(r.j); J.ankle.push(r.e); J.fd.push(fd); J.toe.push(front ? null : add(r.e, dir(fd), FOOT)); J.kl.push([dist(o, r.j) / TH, dist(r.j, r.e) / SN]);
+    });
+    return J;
   }
 
-  function figureFront(J, hot, isBack) {
-    var s = '', i, sh = J.sh, hip = J.hip, w = J.waist;
-    var px = [-J.d2[1], J.d2[0]];
-    for (i = 0; i < J.knee.length; i++) {
-      s += cap(J.ho[i], J.knee[i], 5, 3.9, 'b') ;
-      if (has(hot, 'quads') || has(hot, 'hams') || has(hot, 'adductors')) s += cap(add(J.ho[i], sub(J.knee[i], J.ho[i]), 0.14), add(J.ho[i], sub(J.knee[i], J.ho[i]), 0.86), 3.2, 2.5, 'h');
-      s += cap(J.knee[i], J.ankle[i], 3.9, 2.6, 'b');
-      if (has(hot, 'calves')) s += cap(add(J.knee[i], sub(J.ankle[i], J.knee[i]), 0.08), add(J.knee[i], sub(J.ankle[i], J.knee[i]), 0.6), 2.7, 1.9, 'h');
-      s += cap(J.ankle[i], J.toe[i], 2.6, 2.2, 'b');
-    }
-    var sl = J.so[0] || add(sh, px, -SW), sr = J.so[1] || add(sh, px, SW);
-    var pts = [[sl[0] + 1.5, sl[1] - 1], [sr[0] - 1.5, sr[1] - 1], [w[0] + 6.4, w[1]], [hip[0] + HW + 2, hip[1] + 1], [hip[0] - HW - 2, hip[1] + 1], [w[0] - 6.4, w[1]]];
-    s += '<path class="b0 tr" d="M' + pts.map(function (p) { return n1(p[0]) + ' ' + n1(p[1]); }).join('L') + 'Z"/>';
-    s += cap(add(sh, J.d2, -1), J.head, 3.1, 3.1, 'b0') + dotc(J.head, HEAD, 'b0');
-    if (has(hot, 'traps')) s += '<path class="h" d="M' + n1(sl[0] + 4) + ' ' + n1(sl[1] - 2.6) + 'L' + n1(sh[0]) + ' ' + n1(sh[1] - 6.5) + 'L' + n1(sr[0] - 4) + ' ' + n1(sr[1] - 2.6) + 'Z"/>';
-    if (has(hot, 'chest') && !isBack) s += '<ellipse class="h" cx="' + n1(sh[0] - 4.7) + '" cy="' + n1(sh[1] + 6.2) + '" rx="4.1" ry="3.7"/><ellipse class="h" cx="' + n1(sh[0] + 4.7) + '" cy="' + n1(sh[1] + 6.2) + '" rx="4.1" ry="3.7"/>';
-    if (has(hot, 'abs') && !isBack) s += '<rect class="h" x="' + n1(w[0] - 3.9) + '" y="' + n1(sh[1] + 11.5) + '" width="7.8" height="' + n1(Math.max(4, hip[1] - sh[1] - 13.5)) + '" rx="2.6"/>';
-    if (has(hot, 'back')) s += '<path class="h" d="M' + n1(sl[0] + 3.2) + ' ' + n1(sl[1] + 3) + 'L' + n1(sr[0] - 3.2) + ' ' + n1(sr[1] + 3) + 'L' + n1(w[0] + 4.6) + ' ' + n1(w[1] + 2) + 'L' + n1(w[0]) + ' ' + n1(w[1] + 6) + 'L' + n1(w[0] - 4.6) + ' ' + n1(w[1] + 2) + 'Z"/>';
-    if (has(hot, 'lowback')) s += '<rect class="h" x="' + n1(w[0] - 4) + '" y="' + n1(w[1] + 1) + '" width="8" height="8" rx="2.6"/>';
-    if (has(hot, 'glutes') || has(hot, 'abductors')) s += isBack
-      ? '<ellipse class="h" cx="' + n1(hip[0] - 3.5) + '" cy="' + n1(hip[1] + 0.9) + '" rx="3.3" ry="3.7"/><ellipse class="h" cx="' + n1(hip[0] + 3.5) + '" cy="' + n1(hip[1] + 0.9) + '" rx="3.3" ry="3.7"/>'
-      : dotc([hip[0] - 6.4, hip[1] - 1.5], 3.5, 'h') + dotc([hip[0] + 6.4, hip[1] - 1.5], 3.5, 'h');
-    /* front or back? Front: eyes, chest line, a centre line and a bulge. Back: spine, shoulder blades and buttocks. */
-    var up = J.d2, P = function (ax, dn) { return add(add(sh, px, ax), up, -dn); }, Hq = function (ax, dn) { return [hip[0] + ax, hip[1] + dn]; };
-    var q = function (pt) { return n1(pt[0]) + ' ' + n1(pt[1]); };
-    if (isBack) {
-      s += '<path class="d" d="M' + q(P(0, 3)) + 'L' + q(w) + 'L' + q(Hq(0, -4.5)) + '"/>' +
-        '<path class="d" d="M' + q(P(-6.6, 5.2)) + 'L' + q(P(-3.4, 11)) + 'M' + q(P(6.6, 5.2)) + 'L' + q(P(3.4, 11)) + '"/>' +
-        '<path class="d" d="M' + q(Hq(0, -3.4)) + 'L' + q(Hq(0, 3.6)) + 'M' + q(Hq(-7, 0.4)) + 'Q' + q(Hq(-3.8, 6.2)) + ' ' + q(Hq(-0.2, 3.4)) + 'M' + q(Hq(7, 0.4)) + 'Q' + q(Hq(3.8, 6.2)) + ' ' + q(Hq(0.2, 3.4)) + '"/>';
-    } else {
-      s += dotc(add(add(J.head, px, -2.3), up, 0.4), 0.85, 'df') + dotc(add(add(J.head, px, 2.3), up, 0.4), 0.85, 'df') +
-        '<path class="d" d="M' + q(P(-7.8, 8.6)) + 'Q' + q(P(-4, 11.6)) + ' ' + q(P(-0.5, 9.2)) + 'M' + q(P(7.8, 8.6)) + 'Q' + q(P(4, 11.6)) + ' ' + q(P(0.5, 9.2)) + '"/>' +
-        '<path class="d" d="M' + q(P(0, 9.6)) + 'L' + q(Hq(0, -6.5)) + '"/>' +
-        '<path class="d" d="M' + q(Hq(-2.9, 2.6)) + 'Q' + q(Hq(0, 9)) + ' ' + q(Hq(2.9, 2.6)) + '"/>';
-    }
-    for (i = 0; i < J.el.length; i++) {
-      s += cap(J.so[i], J.el[i], 3.8, 3.1, 'b');
-      if (has(hot, 'biceps') || has(hot, 'triceps')) s += cap(add(J.so[i], sub(J.el[i], J.so[i]), 0.2), add(J.so[i], sub(J.el[i], J.so[i]), 0.88), 2.5, 2, 'h');
-      if (has(hot, 'delts')) s += dotc(add(J.so[i], unit(sub(J.el[i], J.so[i])), 0.8), 4.2, 'h');
-      s += cap(J.el[i], J.hand[i], 3.1, 2.4, 'b');
-      if (has(hot, 'forearms')) s += cap(add(J.el[i], sub(J.hand[i], J.el[i]), 0.1), add(J.el[i], sub(J.hand[i], J.el[i]), 0.8), 2.2, 1.7, 'h');
-      s += dotc(J.hand[i], 2.8, 'b');
-    }
-    return s;
+  /* ---- the moment in the movement ---- */
+  function ease(x) { return x * x * x * (x * (x * 6 - 15) + 10); }
+  var EX = {}, UP = 1200, TOP = 320, DOWN = 1650, REST = 380;
+  function get(key) {
+    var e = EX[key], b, m, q; if (!e || !e.use) return e; if (e._m) return e._m;
+    b = get(e.use); m = {}; for (q in b) if (q.charAt(0) !== '_') m[q] = b[q]; for (q in e) if (q !== 'use') m[q] = e[q]; e._m = m; return m;
   }
-
-  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-
-  var EX = {};
-  function render(key, t) {
-    var ex = EX[key]; if (!ex) return '';
-    if (ex.use) { var base = EX[ex.use], merged = {}; for (var k in base) merged[k] = base[k]; for (k in ex) if (k !== 'use') merged[k] = ex[k]; ex = merged; }
-    var p = poseAt(ex, t), J = solve(ex, p), s = '', pr = ex.props ? ex.props(J, t, ex) : null;
-    var z = ex.z || 1, open = '', close = '';
-    if (z !== 1 || ex.rot) { open = '<g transform="translate(60 109) ' + (ex.rot ? 'rotate(' + ex.rot + ') ' : '') + 'scale(' + z + ') translate(-60 -109)">'; close = '</g>'; }
-    if (ex.ground !== false) s += '<line x1="4" y1="' + (G + 0.5) + '" x2="116" y2="' + (G + 0.5) + '" class="g"/>';
-    s += open;
-    if (pr && pr.b) s += pr.b.join('');
-    s += ex.v === 'front' || ex.v === 'back' ? figureFront(J, ex.hot, ex.v === 'back') : figureSide(J, ex.hot);
-    if (pr && pr.f) s += pr.f.join('');
-    return s + close;
-  }
+  /* 0 is the first keyframe, 1 the second. The lift takes a good second, the way back longer; ecc marks movements whose first half is the way down. */
   function phase(key, ms) {
-    var ex = EX[key]; if (!ex) return 0;
-    if (ex.use && !ex.fn && !ex.a) ex = EX[ex.use];
+    var ex = get(key), c, up; if (!ex) return 0;
     if (ex.fn) { var per = ex.period || 2400; return (ms % per) / per; }
-    if (!ex.b) return 0;
-    var c = (ms % 3200) / 3200;
-    if (c < 0.38) return ease(c / 0.38);
-    if (c < 0.5) return 1;
-    if (c < 0.88) return 1 - ease((c - 0.5) / 0.38);
-    return 0;
+    if (!ex.b && !ex.at) return 0;
+    /* ms: a tempo of its own, [there, hold, back, rest] */
+    up = ex.ms || (ex.ecc ? [DOWN, TOP, UP, REST] : [UP, TOP, DOWN, REST]); c = ms % (up[0] + up[1] + up[2] + up[3]);
+    if (c < up[0]) return ease(c / up[0]); c -= up[0]; if (c < up[1]) return 1; c -= up[1]; if (c < up[2]) return 1 - ease(c / up[2]); return 0;
   }
-  function restT(key) { var ex = EX[key]; if (!ex) return 0; if (ex.use && !ex.fn && !ex.a) ex = EX[ex.use]; return ex.still != null ? ex.still : (ex.fn ? 0.12 : (ex.b ? 0.72 : 0)); }
+  /* the moment that says most in a still picture */
+  function restT(key) { var ex = get(key); if (!ex) return 0; return ex.still != null ? ex.still : (ex.fn ? 0.12 : (ex.b || ex.at ? 0.72 : 0)); }
 
   return {
-    EX: EX, render: render, phase: phase, restT: restT, has: function (k) { return !!EX[k]; }, keys: function () { return Object.keys(EX); },
-    _: { dir: dir, add: add, sub: sub, unit: unit, n1: n1, G: G }
+    EX: EX, get: get, poseAt: poseAt, solve: solve, hipFrom: hipFrom, phase: phase, restT: restT, has: function (k) { return !!EX[k]; }, keys: function () { return Object.keys(EX); },
+    _: { dir: dir, add: add, sub: sub, unit: unit, mixp: mixp, dist: dist, smooth: smooth, reach: reach, G: G, RAD: RAD, T1: T1, T2: T2, UA: UA, FA: FA, TH: TH, SN: SN, SW: SW, HW: HW, NECK: NECK, PALM: PALM, DEPTH: DEPTH }
   };
 })();
 
 
-/* Poses. Coordinates are in a 120 x 120 box, ground at y = 109. Side views face right unless the
-   equipment says otherwise. hands/feet: [x, y, bend] = reach for a point; ['fk', a1, a2] = joint angles. */
+/* Exercise figures, 2 of 3: the body. Joints in, outlines out: one closed outline per limb, rounded outside a bend and folded inside it
+   at any angle, and the muscles as parts of the outline they lie on, so nothing slides over the skin when the figure moves.
+   Every rule here has to be smooth in time: a point may glide, never appear, vanish or change sides from one moment to the next. */
 (function () {
   'use strict';
-  var EX = ILLO.EX, U = ILLO._, add = U.add, sub = U.sub, unit = U.unit, n1 = U.n1, dir = U.dir, G = U.G, AN = 105.8;
+  var U = ILLO._, RAD = U.RAD, G = U.G, T1 = U.T1, smooth = U.smooth, mixp = U.mixp, dist = U.dist, FLOOR = 109.2, EDGE = 0.8, TINY = false;
+  function add(p, d, k) { return k == null ? [p[0] + d[0], p[1] + d[1]] : [p[0] + d[0] * k, p[1] + d[1] * k]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+  function unit(v) { var l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; }
+  function rot(v, deg) { var c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; }
+  function n(v) { return Math.round(v * 100) / 100; }
+  function clamp(a, b, x) { return Math.min(b, Math.max(a, x)); }
 
-  /* ---- equipment ---- */
-  function L(x1, y1, x2, y2, w, cls) { return '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke-width="' + w + '" class="' + (cls || 'e') + '"/>'; }
-  function C(p, r, cls) { return '<circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="' + r + '" class="' + (cls || 'wf') + '"/>'; }
-  function ring(p, r, w, cls) { return '<circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="' + r + '" stroke-width="' + (w || 3) + '" class="' + (cls || 'w') + '"/>'; }
-  function plate(p, r) { return ring(p, r, 3.2) + C(p, 2.3); }                       /* barbell, seen end-on */
-  function dbEnd(p) { return C(p, 4.5) + C(p, 1.5, 'wh'); }                          /* dumbbell, seen end-on */
-  function dbSide(p, deg) { var d = dir(deg || 0), a = add(p, d, -5.2), b = add(p, d, 5.2); return L(a[0], a[1], b[0], b[1], 2.2, 'w') + L(add(p, d, -5.6)[0], add(p, d, -5.6)[1], add(p, d, -3.6)[0], add(p, d, -3.6)[1], 7, 'wb') + L(add(p, d, 3.6)[0], add(p, d, 3.6)[1], add(p, d, 5.6)[0], add(p, d, 5.6)[1], 7, 'wb'); }
-  function barFront(a, b, over, pl) { var y1 = a[1], y2 = b[1], x1 = a[0] - over, x2 = b[0] + over, s = L(x1, y1, x2, y2, 2.4, 'w'); if (pl !== false) s += L(x1 + 2, y1 - (pl || 8), x1 + 2, y1 + (pl || 8), 4.2, 'wb') + L(x2 - 2, y2 - (pl || 8), x2 - 2, y2 + (pl || 8), 4.2, 'wb'); return s; }
-  function pad(x1, y1, x2, y2) { return L(x1, y1, x2, y2, 5.5, 'ep'); }
-  function post(x1, y1, x2, y2) { return L(x1, y1, x2, y2, 3, 'e'); }
-  function base(x1, x2) { return L(x1, G - 1, x2, G - 1, 3, 'e'); }
-  function bench(x1, x2, y) { return [post(x1 + 9, y + 2, x1 + 9, G - 1), post(x2 - 9, y + 2, x2 - 9, G - 1), pad(x1, y, x2, y)]; }
-  function stack(x) { return [L(x, 5, x, G - 1, 4.5, 'e'), base(x - 8, x + 8)]; }
-  function cable(a, b) { return L(a[0], a[1], b[0], b[1], 1.3, 'c'); }
-  function pulley(p) { return ring(p, 2.8, 1.6, 'e'); }
-  function grip(p) { return C(p, 2.9); }
-  function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
-  /* a pad running along the back of a reclined or seated torso */
-  function backPad(J, ext) { var bk = [-J.f2[0], -J.f2[1]], a = add(add(J.hip, [-J.f1[0], -J.f1[1]], 9.6), J.d1, -1), b = add(add(J.sh, bk, 9.6), J.d2, ext == null ? 4 : ext); return pad(a[0], a[1], b[0], b[1]); }
-  function shinFront(J, i) { var s = unit(sub(J.ankle[i], J.knee[i])); return [s[1] * J.face, -s[0] * J.face]; }
+  /* Numbers as text. A moving figure writes thousands of them a second, the same ones again and again: each is written once and kept */
+  var OFF = 6000, HUN = new Array(24001), TEN = new Array(2 * OFF + 1), ROOT = new Float64Array(96), BUF = [];
+  for (var z = 0; z < HUN.length; z++) HUN[z] = '';
+  for (z = 0; z < TEN.length; z++) TEN[z] = '';
+  function num(v) { v = Math.round(v * 100); var i = v + OFF; return i >= 0 && i < 24001 ? HUN[i] || (HUN[i] = '' + v / 100) : '' + v / 100; }
+  function tenth(v) { v = Math.round(v); var i = v + OFF; return i >= 0 && i < 2 * OFF ? TEN[i] || (TEN[i] = tenthText(v)) : tenthText(v); }
+  function tenthText(v) { return v < 0 ? (v > -10 ? '-.' + -v : '' + v / 10) : v < 10 ? ' .' + v : ' ' + v / 10; }
+  /* a closed curve through the points (centripetal Catmull-Rom, written as cubics) */
+  function spline(P) {
+    var m = P.length, i, c = 0, s = 'M' + num(P[0][0]) + ' ' + num(P[0][1]) + 'C', x0, y0, p0, p1, p2 = P[0], p3 = P[1 % m], dx, dy, d1, d2, d3, a, b, u, v, q;
+    if (TINY) { x0 = Math.round(P[0][0] * 10); y0 = Math.round(P[0][1] * 10); s = 'M' + x0 / 10 + ' ' + y0 / 10 + 'c'; }
+    if (m > ROOT.length) ROOT = new Float64Array(2 * m);
+    for (i = 0; i < m; i++) { p0 = P[i]; p1 = P[i + 1 < m ? i + 1 : 0]; dx = p1[0] - p0[0]; dy = p1[1] - p0[1]; ROOT[i] = Math.sqrt(Math.sqrt(dx * dx + dy * dy)) + 0.02; }
+    p1 = P[m - 1]; d2 = ROOT[m - 1]; d3 = ROOT[0];
+    for (i = 0; i < m; i++) {
+      p0 = p1; p1 = p2; p2 = p3; p3 = P[(i + 2) % m]; d1 = d2; d2 = d3; d3 = ROOT[i + 1 < m ? i + 1 : 0]; u = d1 * d1; q = d2 * d2; v = d3 * d3;
+      a = 2 * u + 3 * d1 * d2 + q; b = 2 * v + 3 * d3 * d2 + q; dx = 3 * d1 * (d1 + d2); dy = 3 * d3 * (d3 + d2);
+      var ax = (p2[0] * u - p0[0] * q + p1[0] * a) / dx, ay = (p2[1] * u - p0[1] * q + p1[1] * a) / dx, bx = (p1[0] * v - p3[0] * q + p2[0] * b) / dy, by = (p1[1] * v - p3[1] * q + p2[1] * b) / dy;
+      if (!TINY) { BUF[c++] = num(ax); BUF[c++] = num(ay); BUF[c++] = num(bx); BUF[c++] = num(by); BUF[c++] = num(p2[0]); BUF[c++] = num(p2[1]); continue; }
+      /* a small picture: steps of a tenth, counted from the last point, so a long list of them stays light */
+      var x = Math.round(p2[0] * 10), y = Math.round(p2[1] * 10); BUF[c++] = tenth(ax * 10 - x0); BUF[c++] = tenth(ay * 10 - y0); BUF[c++] = tenth(bx * 10 - x0); BUF[c++] = tenth(by * 10 - y0); BUF[c++] = tenth(x - x0); BUF[c++] = tenth(y - y0); x0 = x; y0 = y;
+    }
+    BUF.length = c; return s + BUF.join(TINY ? '' : ' ') + 'Z';
+  }
+  /* outlines that share a path all run the same way round, or they would cut holes in each other */
+  function way(P) { var A = 0, i, u = P[P.length - 1], v; for (i = 0; i < P.length; i++) { v = P[i]; A += u[0] * v[1] - v[0] * u[1]; u = v; } return A < 0 ? P.slice().reverse() : P; }
+  /* An outline is written once, however often a picture uses it. In motion the pictures of one figure follow each other (MEMO): there the outlines come in the
+     same order every time, and one that has not moved since the last picture, like the legs on a bench, keeps its text */
+  var MEMO = null, at0 = 0;
+  function curve(P) {
+    if (P._d) return P._d; if (!MEMO) return (P._d = spline(way(P)));
+    var q = MEMO[at0], i = P.length, e = TINY ? 0.02 : 0.004, same = q && q.length === i;
+    while (same && i--) same = Math.abs(P[i][0] - q[i][0]) < e && Math.abs(P[i][1] - q[i][1]) < e;
+    if (same) P._d = q._d; else { P._d = spline(way(P)); MEMO[at0] = P; } at0++; return P._d;
+  }
+  function path(cls, L, x) { return '<path class="il-' + cls + '" d="' + (L.length ? L.map(curve).join('') : 'M0 0') + '"' + (x || '') + '/>'; }
 
-  var STAND = [[55, AN, -1]], HANG = [['fk', 90, 86]];
+  /* a width table [[u, w], …] read at any u, without overshoot */
+  function rd(T, u) {
+    var i, m = T.length; if (u <= T[0][0]) return T[0][1]; if (u >= T[m - 1][0]) return T[m - 1][1];
+    for (i = 1; i < m; i++) if (u <= T[i][0]) break;
+    var a = T[i - 1], b = T[i], h = b[0] - a[0], x = (u - a[0]) / h, x2 = x * x, x3 = x2 * x;
+    function sl(j) { if (j <= 0) return (T[1][1] - T[0][1]) / (T[1][0] - T[0][0]); if (j >= m - 1) return (T[m - 1][1] - T[m - 2][1]) / (T[m - 1][0] - T[m - 2][0]); var l = (T[j][1] - T[j - 1][1]) / (T[j][0] - T[j - 1][0]), r = (T[j + 1][1] - T[j][1]) / (T[j + 1][0] - T[j][0]); return l * r <= 0 ? 0 : 2 * l * r / (l + r); }
+    return (2 * x3 - 3 * x2 + 1) * a[1] + (x3 - 2 * x2 + x) * sl(i - 1) * h + (-2 * x3 + 3 * x2) * b[1] + (x3 - x2) * sl(i) * h;
+  }
 
-  /* ================= CHEST ================= */
-  EX['bench-press'] = { v: 'side', hot: ['chest', 'triceps'],
-    a: { hip: [74, 85], t: 180, hands: [[47.5, 70, 1, 0.6, 1]], feet: [[98, AN, -1]] },
-    b: { hip: [74, 85], t: 180, hands: [[45.5, 53.6, 1, 1, 1]] },
-    props: function (J) { return { b: bench(24, 88, 94.6), f: [plate(J.hand[0], 10.5)] }; } };
-  EX['bench-press-db'] = { use: 'bench-press', props: function (J) { return { b: bench(24, 88, 94.6), f: [dbEnd(J.hand[0])] }; } };
-  EX['incline-db-press'] = { v: 'side', hot: ['chest', 'triceps'],
-    a: { hip: [78, 85], t: 210, hands: [[57, 60, 1, 0.6, 1]], feet: [[102, AN, -1]] },
-    b: { hip: [78, 85], t: 210, hands: [[52, 38.6, 1, 1, 1]] },
-    props: function (J, t, ex) { return { b: [post(46, 80, 46, G - 1), post(88, 96, 88, G - 1), backPad(J, 12), pad(76, 94.6, 94, 94)], f: [ex.bar ? plate(J.hand[0], 10.5) : dbEnd(J.hand[0])] }; } };
-  EX['incline-press'] = { use: 'incline-db-press', bar: 1 };
-  EX['machine-chest-press'] = { v: 'side', hot: ['chest', 'triceps'],
-    a: { hip: [42, 85], t: -97, hands: [[53, 59.5, 1, 0.7, 1]], feet: [[66, AN, -1]] },
-    b: { hip: [42, 85], t: -97, hands: [[69, 57, 1, 1, 1]] },
-    props: function (J) { var h = J.hand[0]; return { b: [post(44, 96, 44, G - 1), base(28, 62), pad(32, 93.6, 56, 93.6), backPad(J, 0), L(62, 14, h[0] + 1.5, h[1] - 9, 2.4, 'e')], f: [L(h[0] + 1.5, h[1] - 9, h[0] + 1.5, h[1] + 7, 3.6, 'w')] }; } };
-  EX['push-up'] = { v: 'side', hot: ['chest', 'triceps'],
-    a: { hip: [51.5, 83.4], t: -21, head: -8, hands: [[79, 105.2, 1, 0.94, 1]], feet: [[7, 100.5, 1, 95]] },
-    b: { hip: [54.2, 95.4], t: -6, head: -20, hands: [[78, 105.2, 1, 0.6, 0.8]] } };
-  EX['dip'] = { v: 'side', hot: ['chest', 'triceps'],
-    a: { hip: [55, 56], t: -83, hands: [[60, 57, 1]], feet: [['fk', 96, 150, 95]] },
-    b: { hip: [50, 73], t: -66, hands: [[60, 57, 1]], feet: [['fk', 72, 158, 100]] },
-    props: function () { return { b: [post(60, 63, 60, G - 1), base(46, 74)], f: [C([60, 60.6], 2.7)] }; } };
-  EX['pec-deck'] = { v: 'front', mirror: true, hot: ['chest'],
-    a: { hip: [60, 80], hands: [['st', 19.5, 46.5, -0.1]], feet: [[53.5, AN, 1, 0, 0.3, 1]] },
-    m: { hands: [['st', 36, 53]] },
-    b: { hip: [60, 80], hands: [['st', 56.2, 55.5, 0.16]] },
-    props: function (J) { var a = J.hand[0], b = J.hand[1]; return { b: [post(60, 90, 60, G - 1), base(46, 74), pad(46, 87.4, 74, 87.4), L(60, 20, 60, 46, 12, 'ep')], f: [L(a[0], a[1] - 9, a[0], a[1] + 7, 4, 'w'), L(b[0], b[1] - 9, b[0], b[1] + 7, 4, 'w')] }; } };
-  EX['cable-fly'] = { v: 'front', mirror: true, hot: ['chest'],
-    a: { hip: [60, 58.3], hands: [['st', 22, 22.5, -0.12]], feet: [[52.5, AN, 1]] },
-    m: { hands: [['st', 31, 44]] },
-    b: { hip: [60, 58.3], hands: [['st', 56.4, 57.5, 0.13]] },
-    props: function (J) { return { b: [L(6, 4, 6, G - 1, 4.5, 'e'), L(114, 4, 114, G - 1, 4.5, 'e'), pulley([8, 9]), pulley([112, 9]), cable([8, 9], J.hand[0]), cable([112, 9], J.hand[1])], f: [grip(J.hand[0]), grip(J.hand[1])] }; } };
-  EX['low-to-high-cable-fly'] = { v: 'front', mirror: true, hot: ['chest'],
-    a: { hip: [60, 58.3], hands: [['st', 30.5, 55, 0.09]], feet: [[52.5, AN, 1]] },
-    m: { hands: [['st', 36.5, 39]] },
-    b: { hip: [60, 58.3], hands: [['st', 55.8, 30, 0.3]] },
-    props: function (J) { return { b: [L(6, 46, 6, G - 1, 4.5, 'e'), L(114, 46, 114, G - 1, 4.5, 'e'), pulley([8, 101]), pulley([112, 101]), cable([8, 101], J.hand[0]), cable([112, 101], J.hand[1])], f: [grip(J.hand[0]), grip(J.hand[1])] }; } };
-  EX['db-fly'] = { v: 'front', mirror: true, hot: ['chest'], ground: false,
-    a: { hip: [60, 66], hands: [['st', 20.5, 34, -0.1]], feet: [[51, 103, 1, 0, 0.85, 0.75]] },
-    m: { hands: [['st', 34, 27]] },
-    b: { hip: [60, 66], hands: [['st', 55.4, 35.5, -0.22]] },
-    props: function (J) { return { b: ['<rect x="47" y="6" width="26" height="76" rx="6" class="epf"/>'], f: [C(J.hand[0], 4.2), C(J.hand[1], 4.2)] }; } };
-  EX['pullover'] = { v: 'side', hot: ['chest', 'back'],
-    a: { hip: [78, 85], t: 180, hands: [['fk', 166, 176]], feet: [[102, AN, -1]] },
-    b: { hip: [78, 85], t: 180, hands: [['fk', 258, 268]] },
-    props: function (J) { return { b: bench(30, 92, 94.6), f: [dbEnd(J.hand[0])] }; } };
+  /* ---- the build: broad shoulders and chest, narrow hips, a straight back. u runs along a limb from joint to joint, w is the half width there.
+     f = front (from the front: the outer side), b = back (the inner side). Names with F are the limbs seen from the front. ---- */
+  var W = {
+    thigh: { f: [[-0.02, 4.5], [0.12, 5.45], [0.28, 5.85], [0.46, 5.55], [0.64, 4.85], [0.8, 4.2], [0.92, 3.85]], b: [[-0.02, 4.9], [0.12, 5.1], [0.28, 5], [0.46, 4.65], [0.64, 4.05], [0.8, 3.5], [0.92, 3.2]] },
+    shank: { f: [[0.08, 3.5], [0.2, 3.15], [0.36, 2.85], [0.55, 2.5], [0.74, 2.15], [0.88, 1.98]], b: [[0.07, 3.45], [0.17, 4.25], [0.28, 4.7], [0.4, 4.45], [0.54, 3.55], [0.7, 2.5], [0.84, 2]] },
+    uarm: { f: [[-0.12, 2.7], [-0.03, 3.8], [0.1, 4.15], [0.24, 3.85], [0.38, 3.55], [0.56, 3.65], [0.72, 3.2], [0.88, 2.65]], b: [[-0.12, 2.9], [-0.03, 3.95], [0.1, 4.3], [0.24, 4.15], [0.4, 3.85], [0.58, 3.5], [0.74, 2.95], [0.88, 2.55]] },
+    farm: { f: [[0.12, 2.95], [0.26, 3.05], [0.42, 2.7], [0.58, 2.2], [0.72, 1.85]], b: [[0.12, 2.8], [0.26, 2.8], [0.42, 2.45], [0.58, 2.05], [0.72, 1.8]] },
+    thighF: { f: [[-0.1, 3.95], [0, 4.1], [0.1, 4.35], [0.24, 4.7], [0.44, 4.8], [0.64, 4.4], [0.8, 3.75], [0.92, 3.4]], b: [[-0.02, 4.1], [0.1, 4.35], [0.24, 4.45], [0.44, 4.2], [0.64, 3.85], [0.8, 3.6], [0.92, 3.3]] },
+    shankF: { f: [[0.08, 3.35], [0.22, 3.9], [0.36, 3.8], [0.52, 3.05], [0.7, 2.3], [0.86, 1.95]], b: [[0.08, 3.4], [0.2, 3.9], [0.32, 3.9], [0.46, 3.2], [0.66, 2.25], [0.84, 1.9]] },
+    uarmF: { f: [[-0.16, 3.1], [-0.06, 4.4], [0.08, 4.95], [0.22, 4.75], [0.38, 4], [0.56, 3.6], [0.74, 3.05], [0.9, 2.65]], b: [[-0.16, 2.5], [-0.06, 3.3], [0.08, 3.6], [0.22, 3.55], [0.38, 3.5], [0.56, 3.45], [0.74, 2.95], [0.9, 2.55]] },
+    farmF: { f: [[0.12, 2.95], [0.26, 3.1], [0.42, 2.75], [0.58, 2.2], [0.72, 1.85]], b: [[0.12, 2.75], [0.26, 2.75], [0.42, 2.45], [0.58, 2.05], [0.72, 1.8]] }
+  };
+  /* the torso from the side (s along the back from the hip joint: width to the front and to the back) and its half width from the front */
+  var TF = [[-6, 3], [-2, 4.7], [3, 5], [8, 5.1], [13, 5.25], [17.5, 6.15], [21.5, 7.65], [25, 8.2], [28, 7.2], [30.6, 4.8]], TB = [[0, 6.05], [3, 5.75], [6.5, 5.3], [10, 5.15], [14, 5.3], [18.5, 5.6], [23, 5.8], [26.8, 5.5], [30, 4.5]];
+  var TW = [[-2, 8.1], [2, 7.95], [6, 7.75], [10, 7.6], [13.5, 7.75], [17, 8.5], [20.5, 9.9], [24, 11.2], [27, 11.55]];
 
-  /* ================= BACK ================= */
-  EX['lat-pulldown'] = { v: 'back', mirror: true, hot: ['back', 'biceps'],
-    a: { hip: [60, 82], hands: [[38, 24, -1]], feet: [[53.5, AN, 1, 0, 0.3, 1]] },
-    b: { hip: [60, 82], hands: [[40.5, 46.5, -1]] },
-    props: function (J) { var y = J.hand[0][1] - 0.5; return { b: [L(42, 3, 78, 3, 3, 'e'), cable([60, 3], [60, y]), post(60, 92, 60, G - 1), base(46, 74), pad(46, 89.4, 74, 89.4)], f: [L(J.hand[0][0] - 8, y, J.hand[1][0] + 8, y, 3.2, 'w')] }; } };
-  EX['pull-up'] = { v: 'back', mirror: true, ground: false, hot: ['back', 'biceps'],
-    a: { hip: [60, 75], hands: [[45, 12.5, -1]], feet: [[56, 108.2, 1, 0, 1, 0.42]] },
-    b: { hip: [60, 52], hands: [[45, 12.5, -1]], feet: [[56, 85.2, 1, 0, 1, 0.42]] },
-    props: function () { return { b: [post(30, 11, 30, 2), post(90, 11, 90, 2)], f: [L(24, 11, 96, 11, 3.6, 'w')] }; } };
-  EX['chin-up'] = { v: 'back', mirror: true, ground: false, hot: ['biceps', 'back'],
-    a: { hip: [60, 75.5], hands: [[52, 12.5, -1]], feet: [[56, 108.7, 1, 0, 1, 0.42]] },
-    b: { hip: [60, 52], hands: [[52, 12.5, -1, 0.7, 0.8]], feet: [[56, 85.2, 1, 0, 1, 0.42]] },
-    props: function () { return { b: [post(30, 11, 30, 2), post(90, 11, 90, 2)], f: [L(24, 11, 96, 11, 3.6, 'w')] }; } };
-  EX['dead-hang'] = { v: 'back', mirror: true, ground: false, hot: ['forearms'],
-    a: { hip: [60, 75], hands: [[45, 12.5, -1]], feet: [[56, 108.2, 1, 0, 1, 0.42]] },
-    b: { hip: [60, 75.6], hands: [[45, 12.5, -1]], feet: [[56, 108.8, 1, 0, 1, 0.42]] },
-    props: function () { return { b: [post(30, 11, 30, 2), post(90, 11, 90, 2)], f: [L(24, 11, 96, 11, 3.6, 'w')] }; } };
-  EX['straight-arm-pulldown'] = { v: 'side', hot: ['back'],
-    a: { hip: [48, 58], t: -76, hands: [['fk', -28, -24]], feet: [[49, AN, -1]] },
-    b: { hip: [48, 58], t: -76, hands: [['fk', 78, 74]] },
-    props: function (J) { return { b: stack(108).concat([pulley([104, 7]), cable([104, 7], J.hand[0])]), f: [L(J.hand[0][0] - 1, J.hand[0][1] - 4, J.hand[0][0] + 1, J.hand[0][1] + 4, 3.2, 'w')] }; } };
-  EX['bent-row'] = { v: 'side', hot: ['back', 'biceps'],
-    a: { hip: [40, 61], t: -28, head: -24, hands: [[67.5, 79.6, 1]], feet: [[50, AN, -1]] },
-    b: { hip: [40, 61], t: -28, head: -24, hands: [[55, 63.5, 1]] },
-    props: function (J) { return { f: [plate(J.hand[0], 9)] }; } };
-  EX['db-row'] = { v: 'side', hot: ['back', 'biceps'],
-    a: { hip: [44, 64], t: -8, head: -20, hands: [[74.5, 92, 1], [86, 85.6, -1]], feet: [[33, AN, -1], ['fk', 52, 176, 100]] },
-    b: { hip: [44, 64], t: -8, head: -20, hands: [[62, 71, 1], [86, 85.6, -1]] },
-    props: function (J) { return { b: bench(54, 106, 91.4), f: [dbEnd(J.hand[0])] }; } };
-  EX['chest-supported-row'] = { v: 'side', hot: ['back', 'biceps'],
-    a: { hip: [44, 70], t: -40, head: -22, hands: [[68, 83.4, 1]], feet: [[13, 102, -1, 70]] },
-    b: { hip: [44, 70], t: -40, head: -22, hands: [[56, 64, 1]] },
-    props: function (J) { return { b: [post(75, 60, 85, G - 1), post(53, 80, 53, G - 1), base(44, 94), pad(48.5, 79, 77, 55)], f: [dbEnd(J.hand[0])] }; } };
-  EX['seated-cable-row'] = { v: 'side', hot: ['back', 'biceps'],
-    a: { hip: [38, 87], t: -78, hands: [[72, 66, 1]], feet: [[76, 93, -1, -72]] },
-    b: { hip: [38, 87], t: -97, hands: [[50, 71, 1]] },
-    props: function (J) { return { b: bench(24, 54, 96.5).concat(stack(110), [L(83, 85, 81, 101, 4.5, 'e'), pulley([104, 73]), cable(J.hand[0], [104, 73])]), f: [grip(J.hand[0])] }; } };
-  EX['deadlift'] = { v: 'side', hot: ['hams', 'glutes', 'lowback'],
-    a: { hip: [40, 72.5], t: -19, head: -30, hands: [[66.5, 96.4, 1]], feet: [[57, AN, -1]] },
-    b: { hip: [54, 58], t: -90, head: 0, hands: [[58, 60.6, 1]], feet: [[57, AN, -1]] },
-    props: function (J) { return { f: [plate(J.hand[0], 11)] }; } };
-  EX['romanian-deadlift'] = { v: 'side', hot: ['hams', 'glutes'],
-    a: { hip: [54, 58], t: -88, head: 0, hands: [[58.5, 60.6, 1]], feet: [[55, AN, -1]] },
-    b: { hip: [45, 61], t: -18, head: -26, hands: [[73.5, 84.6, 1]] },
-    props: function (J) { return { f: [plate(J.hand[0], 9)] }; } };
-  EX['good-morning'] = { v: 'side', hot: ['hams', 'glutes', 'lowback'],
-    a: { hip: [54, 58], t: -88, head: 0, hands: [['fkr', 150, -30, 0.7, 0.5]], feet: [[55, AN, -1]] },
-    b: { hip: [45, 61], t: -18, head: -26, hands: [['fkr', 150, -30, 0.7, 0.5]] },
-    props: function (J) { return { f: [plate(add(add(J.sh, J.f2, -6), J.d2, -1.5), 8.6)] }; } };
-  EX['back-extension'] = { v: 'side', hot: ['lowback', 'glutes', 'hams'],
-    a: { hip: [60, 68], t: 52, head: -30, hands: [['fkr', 165, 40, 0.8, 0.7]], feet: [[26.5, 100, 1, 50]] },
-    b: { hip: [60, 68], t: -43, head: 0, hands: [['fkr', 165, 40, 0.8, 0.7]] },
-    props: function (J) { return { b: [post(62, 80, 74, G - 1), base(16, 92), post(24, 106, 20, G - 1), pad(50, 82, 68, 67), C([21, 97.5], 3.6, 'epf')] }; } };
-  EX['shrug'] = { v: 'front', mirror: true, hot: ['traps'],
-    a: { hip: [60, 58.3], sy: 1, hands: [['fk', 97, 93]], feet: [[52.5, AN, 1]] },
-    b: { hip: [60, 58.3], sy: -4, hands: [['fk', 97, 93]] },
-    props: function (J) { return { f: [C(J.hand[0], 4.4), C(J.hand[1], 4.4)] }; } };
-  EX['face-pull'] = { v: 'side', hot: ['delts', 'traps'],
-    a: { hip: [46, 58], t: -86, hands: [[78, 28, -1]], feet: [[40, AN, -1], [57, AN, -1]] },
-    b: { hip: [46, 58], t: -93, hands: [[58.5, 22, -1, 0.5, 1]] },
-    props: function (J) { return { b: stack(108).concat([pulley([104, 24]), cable([104, 24], J.hand[0])]), f: [grip(J.hand[0])] }; } };
+  /* head and hair: x to the front, y up, chin to crown about 2 high; foot: x to the toes from the ankle, y to the sole */
+  var HEAD_S = [[-0.04, 1], [0.38, 0.92], [0.68, 0.67], [0.81, 0.34], [0.84, 0.08], [0.93, -0.15], [0.84, -0.33], [0.82, -0.58], [0.74, -0.81], [0.53, -0.94], [0.2, -0.84], [-0.1, -0.62], [-0.5, -0.52], [-0.8, -0.14], [-0.88, 0.3], [-0.72, 0.72], [-0.42, 0.94]];
+  var HAIR_S = [[-0.02, 1.08], [0.46, 0.99], [0.8, 0.66], [0.62, 0.52], [0.3, 0.5], [0.08, 0.34], [0.02, 0.02], [-0.1, -0.1], [-0.3, -0.12], [-0.5, -0.42], [-0.72, -0.34], [-0.9, -0.04], [-0.98, 0.34], [-0.8, 0.78], [-0.44, 1.02]];
+  var JAW_S = [[-0.36, -0.3], [-0.12, -0.42], [0.14, -0.62], [0.42, -0.78], [0.72, -0.84], [0.53, -0.94], [0.2, -0.84], [-0.1, -0.62], [-0.42, -0.53]];
+  var HEAD_F = [[0, 1], [0.4, 0.9], [0.66, 0.6], [0.74, 0.2], [0.7, -0.2], [0.58, -0.58], [0.34, -0.88], [0, -0.98], [-0.34, -0.88], [-0.58, -0.58], [-0.7, -0.2], [-0.74, 0.2], [-0.66, 0.6], [-0.4, 0.9]];
+  var HAIR_F = [[0, 1.08], [0.44, 0.98], [0.74, 0.66], [0.8, 0.22], [0.72, 0.1], [0.62, 0.42], [0.36, 0.6], [0, 0.56], [-0.36, 0.6], [-0.62, 0.42], [-0.72, 0.1], [-0.8, 0.22], [-0.74, 0.66], [-0.44, 0.98]];
+  var HAIR_B = [[0, 1.08], [0.44, 0.98], [0.74, 0.66], [0.82, 0.2], [0.76, -0.2], [0.56, -0.52], [0.28, -0.62], [0, -0.64], [-0.28, -0.62], [-0.56, -0.52], [-0.76, -0.2], [-0.82, 0.2], [-0.74, 0.66], [-0.44, 0.98]];
+  var EAR_F = [[0.62, 0.2], [0.8, 0.22], [0.9, 0.08], [0.86, -0.12], [0.74, -0.26], [0.62, -0.22]], EAR_S = [[-0.26, 0.13], [-0.12, 0.16], [0.01, 0.07], [0.02, -0.08], [-0.06, -0.24], [-0.18, -0.28], [-0.27, -0.12]];
+  var FOOT = [[2.5, -1.7], [4.2, -0.7], [6.6, 0.15], [9, 1], [10.3, 1.9], [10.2, 2.9], [9, 3.3], [6.4, 3.3], [2.5, 3.3], [-2.4, 3.3], [-3.4, 2.6], [-3.4, 1], [-2.5, -1]];
+  /* an open hand resting on something: x to the fingertips from the wrist, y to the palm */
+  var PALM = [[-1.7, -1.2], [-1.9, 0.6], [-1.5, 2.2], [0.6, 2.7], [4, 2.7], [7.4, 2.7], [8.6, 2.2], [8.3, 1.4], [6, 0.7], [3.4, -0.2], [1.7, -1.5]];
+  function place(T, o, x, y, k) { k = k || 1; return T.map(function (p) { return [o[0] + (x[0] * p[0] + y[0] * p[1]) * k, o[1] + (x[1] * p[0] + y[1] * p[1]) * k]; }); }
 
-  /* ================= SHOULDERS ================= */
-  EX['ohp'] = { v: 'front', mirror: true, z: 0.84, hot: ['delts', 'triceps'],
-    a: { hip: [60, 58.3], hands: [[40, 25, -1]], feet: [[52, AN, 1]] },
-    b: { hip: [60, 58.3], hands: [[48, -2, -1]] },
-    props: function (J) { return { f: [barFront(J.hand[0], J.hand[1], 15)] }; } };
-  EX['ohp-db'] = { v: 'front', mirror: true, z: 0.84, hot: ['delts', 'triceps'],
-    a: { hip: [60, 76], hands: [[38, 43, -1]], feet: [[53.5, AN, 1, 0, 0.3, 1]] },
-    b: { hip: [60, 76], hands: [[47, 16, -1]] },
-    props: function (J) { return { b: [post(60, 86, 60, G - 1), base(46, 74), pad(46, 83.4, 74, 83.4), L(60, 30, 60, 60, 13, 'ep')], f: [dbSide(J.hand[0], 0), dbSide(J.hand[1], 0)] }; } };
-  EX['lateral-raise'] = { v: 'front', mirror: true, hot: ['delts'],
-    a: { hip: [60, 58.3], hands: [['fk', 98, 94]], feet: [[52.5, AN, 1]] },
-    b: { hip: [60, 58.3], hands: [['fk', 186, 180]] },
-    props: function (J) { return { f: [C(J.hand[0], 4.2), C(J.hand[1], 4.2)] }; } };
-  EX['cable-lateral-raise'] = { v: 'front', hot: ['delts'],
-    a: { hip: [58, 58.3], hands: [[43.5, 58, 1], ['fk', 110, 106]], feet: [[51, AN, 1], [65, AN, -1]] },
-    b: { hip: [58, 58.3], hands: [[43.5, 58, 1], ['fk', -6, 0]] },
-    props: function (J) { return { b: [L(12, 30, 12, G - 1, 4.5, 'e'), base(4, 20), pulley([14, 100]), cable([14, 100], J.hand[1])], f: [grip(J.hand[1])] }; } };
-  EX['front-raise'] = { v: 'side', hot: ['delts'],
-    a: { hip: [52, 58], t: -90, hands: [['fk', 86, 82]], feet: [[53, AN, -1]] },
-    b: { hip: [52, 58], t: -92, hands: [['fk', -6, -10]] },
-    props: function (J) { return { f: [dbEnd(J.hand[0])] }; } };
-  EX['upright-row'] = { v: 'front', mirror: true, hot: ['delts', 'traps'],
-    a: { hip: [60, 58.3], hands: [['fk', 97, 80]], feet: [[52.5, AN, 1]] },
-    b: { hip: [60, 58.3], hands: [['fk', 192, 30]] },
-    props: function (J) { return { f: [barFront(J.hand[0], J.hand[1], 12, 6)] }; } };
-  EX['reverse-pec-deck'] = { v: 'back', mirror: true, hot: ['delts', 'back'],
-    a: { hip: [60, 80], hands: [['st', 56.2, 55.5, 0.16]], feet: [[53.5, AN, 1, 0, 0.3, 1]] },
-    m: { hands: [['st', 36, 51]] },
-    b: { hip: [60, 80], hands: [['st', 19.5, 47, -0.1]] },
-    props: function (J) { var a = J.hand[0], b = J.hand[1]; return { b: [post(60, 90, 60, G - 1), base(46, 74), pad(46, 87.4, 74, 87.4)], f: [L(a[0], a[1] - 9, a[0], a[1] + 7, 4, 'w'), L(b[0], b[1] - 9, b[0], b[1] + 7, 4, 'w')] }; } };
-  EX['reverse-fly'] = { v: 'back', mirror: true, hot: ['delts', 'back'],
-    a: { hip: [60, 58.3], hands: [['fk', 102, 96, 0.8, 0.8]], feet: [[52.5, AN, 1]] },
-    b: { hip: [60, 58.3], hands: [['fk', 186, 180]] },
-    props: function (J) { return { f: [C(J.hand[0], 4.2), C(J.hand[1], 4.2)] }; } };
+  /* one bone as a frame: P(u, w) is the point at u along it, w to the side */
+  function bone(A, B, side) {
+    var v = sub(B, A), L = Math.hypot(v[0], v[1]) || 0.01, d = [v[0] / L, v[1] / L], nn = side > 0 ? [-d[1], d[0]] : [d[1], -d[0]];
+    return { A: A, B: B, d: d, n: nn, L: L, P: function (u, w) { return [A[0] + d[0] * u * L + nn[0] * w, A[1] + d[1] * u * L + nn[1] * w]; } };
+  }
+  /* a limb that points at us loses its bulges and becomes an even, round shape; k is its share of the full length */
+  function even(T, k) {
+    var q = 1 - smooth(0.4, 0.88, k); if (q <= 0) return T; function f(t) { var m = 0; t.forEach(function (p) { m += p[1]; }); m = m / t.length * 1.06; return t.map(function (p) { return [p[0], p[1] + (m - p[1]) * q]; }); }
+    return { f: f(T.f), b: f(T.b), q: q };
+  }
+  /* One part of a limb as a closed outline of its own, round at both ends, from the front: there an arm can point at us and its forearm can pass over
+     the upper arm, and two shapes that overlap have no fold that could change sides. r0 and r1 are the round ends (r0 0: a cap), tail the hand. */
+  function part(F, T, r0, r1, tail, more) {
+    var L = F.L, q = T.q || 0, x = more ? EDGE : 0, A = [], B = [], O = [];
+    function at(s, w) { return add(add(F.A, F.d, s), F.n, w); }
+    function side(tab, sg, out) {
+      tab.forEach(function (p, i) { var s = p[0] * L, w = p[1] + x * (r0 ? 1 : smooth(0.06, 0.5, p[0])), g = !r0 && i < 3; if (g && q) { s += ([-0.8, -0.44, 0.02][i] * p[1] - s) * q; w *= 1 - [0.36, 0.09, 0][i] * q; } out.push(at(s, sg * w)); });
+    }
+    side(T.f, 1, A); side(T.b, -1, B); B.reverse();
+    O = r0 ? [at(-0.1 * r0, -r0 - x), at(-0.74 * (r0 + x), -0.68 * (r0 + x)), at(-r0 - x, 0), at(-0.74 * (r0 + x), 0.68 * (r0 + x)), at(-0.1 * r0, r0 + x)] : [at(T.f[0][0] * L * (1 - q) - q * T.f[0][1] - 0.9 * (1 - q), (T.f[0][1] - T.b[0][1]) * 0.5)];
+    return O.concat(A, tail || [at(L + 0.1 * r1, r1 + x), at(L + 0.74 * (r1 + x), 0.68 * (r1 + x)), at(L + r1 + x, 0), at(L + 0.74 * (r1 + x), -0.68 * (r1 + x)), at(L + 0.1 * r1, -r1 - x)], B);
+  }
+  /* The outline of a limb with a joint in it. Both sides always have the same number of points; on the inside of the bend they slide back
+     from the fold as it closes, on the outside three points swing round the joint. ua and uz say how far the skin of each part reaches.
+     cut is a bend this joint never comes near, so the count of degrees has no seam where the limb is. */
+  function limb(F1, F2, Ta, Tz, wf, wb, tail, cap, cut, ex) {
+    ex = ex || function () { return 0; };
+    var c = F1.B, d1 = F1.d, d2 = F2.d, th = Math.atan2(dot(d2, F1.n), dot(d2, d1)) / RAD, e1 = ex(1), out = { ua: [1, 1], uz: [0, 0] };
+    if (th < cut) th += 360; else if (th > cut + 360) th -= 360;
+    function side(sg, A, Z, w0) {
+      var b = th * sg, h = b / 2 * RAD, n1 = [F1.n[0] * sg, F1.n[1] * sg], n2 = [F2.n[0] * sg, F2.n[1] * sg], m = [n1[0] * Math.cos(h) - d1[0] * Math.sin(h), n1[1] * Math.cos(h) - d1[1] * Math.sin(h)], w = w0 + e1;
+      var inn = Math.max(0, b), k = smooth(8, 62, -b), lim = 0.6 * Math.min(F1.L, F2.L), x = w * Math.tan(Math.min(inn, 164) / 2 * RAD), q = lim > 0.1 ? lim * (1 - Math.exp(-x / lim)) : 0, gap = 2.4 * smooth(0, 45, inn);
+      var ul = A[A.length - 1][0], u0 = A[0][0], ua = Math.max(u0 + 0.2, Math.min(ul, 1 - (q + gap) / F1.L)), zf = Z[0][0], zl = Z[Z.length - 1][0], uz = Math.min(zl - 0.2, Math.max(zf, (q + gap) / F2.L));
+      var P = A.map(function (p) { var u = u0 + (p[0] - u0) * (ua - u0) / (ul - u0); return F1.P(u, sg * (rd(A, u) + ex(u))); }), R = Z.map(function (p) { var u = zl - (zl - p[0]) * (zl - uz) / (zl - zf); return F2.P(u, sg * (rd(Z, u) + e1)); });
+      var r = inn > 0 ? w + 5.5 * (1 - Math.exp(-(w / Math.cos(Math.min(inn, 164) / 2 * RAD) - w) / 5.5)) : w * (1 + 0.03 * k), J = add(c, m, r);
+      var o1 = add(c, unit(add(n1, m, 0.7)), w), o2 = add(c, unit(add(n2, m, 0.7)), w), i = sg > 0 ? 0 : 1; out.ua[i] = ua; out.uz[i] = uz;
+      return P.concat([mixp(mixp(P[P.length - 1], J, 0.5), o1, k), J, mixp(mixp(R[0], J, 0.5), o2, k)], R);
+    }
+    var f = side(1, Ta.f, Tz.f, wf), b = side(-1, Ta.b, Tz.b, wb).reverse();
+    out.line = f.concat(tail || [], b); if (cap) out.line.push(F1.P(Ta.f[0][0] - cap / F1.L, (Ta.f[0][1] - Ta.b[0][1]) * 0.5));
+    return out;
+  }
+  /* the frame for the muscles: where the outline has become even, they become narrower or wider with it */
+  function onSkin(F, T0, T1) { if (T0 === T1) return F.P; return function (u, w) { var a = w > 0 ? T0.f : T0.b, b = w > 0 ? T1.f : T1.b; return F.P(u, w * Math.min(1.1, rd(b, u) / rd(a, u))); }; }
+  /* a muscle on one side of a bone: its outer edge is the outline, th is how thick its belly is */
+  function belly(F, tab, sg, u0, u1, th, sk, pw) {
+    var N = 6, A = [], B = [], i, x, u, w; if (u1 < u0 + 0.12) u1 = u0 + 0.12; th *= 0.25 + 0.75 * smooth(2, 8, (u1 - u0) * F.L);
+    for (i = 0; i <= N; i++) { x = i / N; u = u0 + (u1 - u0) * x; A.push(F.P(u, sg * rd(tab, u))); }
+    for (i = N - 1; i >= 1; i--) { x = i / N; u = u0 + (u1 - u0) * x; w = rd(tab, u); B.push(F.P(u, sg * (w - Math.min(th, w * 1.7) * Math.pow(Math.sin(Math.PI * Math.pow(x, sk || 1)), pw || 0.6)))); }
+    return A.concat(B);
+  }
+  /* the plate of a whole limb part, a little inside its outline */
+  function plate(F, T, u0, u1, ins) {
+    var i, N = 5, A = [], B = [], u, r; for (i = 0; i <= N; i++) { u = u0 + (u1 - u0) * i / N; r = i === 0 ? 0.55 : i === N ? 0.5 : 1; A.push(F.P(u, (rd(T.f, u) - ins) * r)); B.push(F.P(u, -(rd(T.b, u) - ins) * r)); }
+    return A.concat(B.reverse());
+  }
+
+  /* which way each arm bends, taken once for a movement, so nothing changes sides while the arm is straight */
+  function bends(ex) {
+    if (ex._el) return ex._el; if (ex.el) return (ex._el = ex.el); var A = [];
+    for (var i = 0; i <= 16; i++) { var J = ILLO.solve(ex, ILLO.poseAt(ex, i / 16)); J.el.forEach(function (e, k) { var a = unit(sub(e, J.so[k])), b = unit(sub(J.hand[k], e)), c = a[0] * b[1] - a[1] * b[0]; if (A[k] == null || Math.abs(c) > Math.abs(A[k])) A[k] = c; }); }
+    return (ex._el = A.map(function (c) { return Math.abs(c) < 0.09 ? -(ex.face || 1) : c > 0 ? 1 : -1; }));
+  }
+  function arm(J, i, side, T1a, T2a, peak) {
+    var S = J.so[i], E = J.el[i], H = J.hand[i], u = bone(S, E, side), f = bone(E, H, side), k = J.ka[i], wr = J.wr[i], Ta = even(T1a, k[0]), Tz = even(T2a, k[1]);
+    /* the biceps rises as the elbow bends */
+    if (peak) { var up = peak * smooth(30, 115, Math.acos(clamp(-1, 1, dot(u.d, f.d))) / RAD); Ta = { f: Ta.f.map(function (q) { var x = (q[0] - 0.54) / 0.2; return [q[0], q[1] + up * Math.exp(-x * x)]; }), b: Ta.b }; }
+    var a = { i: i, u: u, f: f, S: S, E: E, H: H, Ta: Ta, Tz: Tz, k: k, P: onSkin(u, T1a, Ta), Q: onSkin(f, T2a, Tz) };
+    if (wr.flat) {                                                        /* an open hand on the floor or the wall: its own direction, whatever the forearm does */
+      var x = U.dir(wr.a), end = [add(add(H, f.d, 1.6), f.n, 1.5), add(add(H, f.d, 1.6), f.n, -1.5)], y = [-x[1] * J.face, x[0] * J.face]; if (J.front) y = [0, 1]; else if (Math.abs(x[0]) > 0.7 && y[1] < 0) y = [-y[0], -y[1]];
+      a.hand = place(PALM, H, x, y); a.fist = a.hand;
+      if (J.front) { a.L = [part(u, Ta, 0, 2.7), part(f, Tz, 2.7, 0, end), a.hand]; a.G = [part(u, Ta, 0, 2.7, null, 1), part(f, Tz, 2.7, 0, end, 1)]; return a; }
+      a.line = limb(u, f, Ta, Tz, 2.7, 2.55, end, 0.9, -100);
+    } else {
+      /* a closed hand, a little longer than wide; it can bend at the wrist */
+      var w0 = add(H, f.d, -2.9), d = rot(f.d, wr.a || 0), nn = rot(f.n, wr.a || 0), C = add(w0, d, 2.9), Q = function (x, w) { return add(add(C, d, x), nn, w); };
+      a.d = d; a.n = nn; a.C = C; a.hand = [Q(-2.6, 1.9), Q(-1.3, 2.45), Q(0.5, 2.6), Q(2.1, 2.2), Q(2.8, 1), Q(2.8, -0.7), Q(2.2, -1.95), Q(0.6, -2.35), Q(-1.2, -2.15), Q(-2.6, -1.8)];
+      a.fist = a.hand.concat([Q(-3.9, -1.6), Q(-3.9, 1.6)]);
+      var big = a.hand.map(function (q) { var v = sub(q, C), l = Math.hypot(v[0], v[1]); return add(C, v, 1 + EDGE / l); });
+      if (J.front) { a.L = [part(u, Ta, 0, 2.7), part(f, Tz, 2.7, 0, a.hand)]; a.G = [part(u, Ta, 0, 2.7, null, 1), part(f, Tz, 2.7, 0, big, 1)]; return a; }
+      a.line = limb(u, f, Ta, Tz, 2.7, 2.55, a.hand, 0.9, -100);
+      a.halo = limb(u, f, Ta, Tz, 2.7, 2.55, big, 0.9, -100, function (x) { return EDGE * smooth(0.06, 0.5, x); }).line;
+    }
+    if (!a.halo) a.halo = limb(u, f, Ta, Tz, 2.7, 2.55, null, 0.9, -100, function (x) { return EDGE * smooth(0.06, 0.5, x); }).line;
+    a.ua = a.line.ua; a.uz = a.line.uz; a.line = a.line.line; return a;
+  }
+  /* the outlines of an arm, and the slightly larger ones its shadow is made of */
+  function skin(a) { return a.L || [a.line].concat(a.C ? [] : [a.hand]); }
+  function halo(a) { return a.G || [a.halo]; }
+  function flat(L) { return [].concat.apply([], L); }
+  function leg(J, i, side, T1a, T2a, flatTo) {
+    var H = J.ho[i], K = J.knee[i], A = J.ankle[i], t = bone(H, K, side), s = bone(K, A, side), k = J.kl[i], Ta = even(T1a, k[0]), Tz = even(T2a, k[1]), l = { i: i, t: t, s: s, H: H, K: K, A: A, Ta: Ta, Tz: Tz, k: k, P: onSkin(t, T1a, Ta), Q: onSkin(s, T2a, Tz) };
+    if (!J.front) {
+      var x = U.dir(J.fd[i]), y = [-x[1] * J.face, x[0] * J.face], al = J.face > 0 ? J.fd[i] : 180 - J.fd[i], ball = add(add(A, x, 6.9), y, 3); al = ((al + 180) % 360 + 360) % 360 - 180;
+      /* with the heel up the toes stay flat on what they push against */
+      var bend = flatTo != null ? clamp(-20, 72, al - flatTo) : clamp(0, 72, al) * smooth(104.4, 107.6, ball[1]), c = FOOT.map(function (p) { var q = smooth(5.6, 8.4, p[0]); if (!q || !bend) return p; var v = rot([p[0] - 6.9, p[1] - 3], -bend * q); return [6.9 + v[0], 3 + v[1]]; });
+      l.tail = place(c, A, x, y); l.fx = x;
+    } else {
+      var dn = J.down ? J.down[i % J.down.length] : [0, 1], ox = side > 0 ? [-dn[1], dn[0]] : [dn[1], -dn[0]], q = function (a, b) { return add(add(A, ox, a), dn, b); };
+      l.tail = [q(2.1, -2), q(2.9, 0), q(4.2, 1.6), q(4.3, 2.9), q(2.6, 3.35), q(-1.6, 3.35), q(-2.6, 2.7), q(-2.5, 0.8)];
+    }
+    var r = limb(t, s, Ta, Tz, J.front ? 3.3 : 3.65, J.front ? 3.3 : 3.2, l.tail, 3.2, J.front ? -180 : -240); l.line = r.line; l.ua = r.ua; l.uz = r.uz; return l;
+  }
+
+  /* a leg that lies across the body, the hips rolled after it: we look at its outer side, so it is a leg from the side, with the hip it hangs on */
+  function across(J, i) {
+    var K = Object.create(J), d = J.d1, f = i === 0 ? [-d[1], d[0]] : [d[1], -d[0]], l, dn = [-d[0], -d[1]], phi; K.front = false; K.face = i === 0 ? 1 : -1; l = leg(K, i, -K.face, W.thigh, W.shank);
+    phi = Math.atan2(dn[0] * l.t.d[1] - dn[1] * l.t.d[0], dot(dn, l.t.d)) / RAD;
+    function S(s, w) { return add(add(l.H, d, s), f, w); }
+    function q(k, w, e) { return add(add(l.H, rot([-f[0], -f[1]], phi * k), w * 0.8176), rot(dn, phi * k), e); }
+    l.across = 1; l.hip = [S(4.6, -4.35), S(2.4, -5.15), S(0, -5.8), q(0.33, 7.1, 3.1), q(0.66, 6.1, 6), q(1, 4.8, 9), q(1.05, 1, 9.5), S(-2, 3), S(3, 3)];
+    l.seat = [S(5.6, -4), S(3, -5), S(0, -5.8), q(0.33, 7.1, 3.1), q(0.66, 6.1, 5.6), q(0.85, 4.2, 6.9), q(0.7, 1.9, 5), q(0.4, 0.6, 1.6), S(2.4, -1.2), S(4.6, -2.7)]; return l;
+  }
+
+  /* ---- the figure from the side ---- */
+  function sideFig(J, ex) {
+    var F = { v: 'side', J: J, arms: [], legs: [], face: J.face }, face = J.face, sp = J.spine, hd = J.hd, hf = rot(hd, 90 * face), el = bends(ex), R = 6.6;
+    function S(s, w) { var c = sp.at(s), a = U.dir(sp.ang(s)); return [c[0] - a[1] * face * w, c[1] + a[0] * face * w]; }
+    F.S = S; var N1 = add(add(J.head, hd, -3.2), hf, 0.2);
+    F.neck = [S(29.8, 5.2), S(32, 3.1), S(34, 2.5), add(add(N1, hd, 0.4), hf, 2.4), add(add(N1, hd, 3), hf, 1.6), add(add(N1, hd, 3), hf, -3.4), add(N1, hf, -3.3), S(33.6, -3.1), S(31.4, -3.49), S(28.8, -4.8), S(26, -3), S(26, 3)];
+    /* the seat turns with the thigh, so a bent hip stays round */
+    var nb = [-J.f1[0], -J.f1[1]], dn = [-J.d1[0], -J.d1[1]], th = J.knee.length ? unit(sub(J.knee[0], J.ho[0])) : dn, phi = Math.atan2(dn[0] * th[1] - dn[1] * th[0], dot(dn, th)) / RAD;
+    F.seat = function (k, w, d) { return add(add(J.hip, rot(nb, phi * k), w * 0.8176), rot(dn, phi * k), d); };
+    F.torso = TF.map(function (p) { return S(p[0], p[1]); }).concat([S(32, 0)], TB.slice().reverse().map(function (p) { return S(p[0], -p[1]); }), [F.seat(0.33, 7.1, 3.1), F.seat(0.66, 6, 6), F.seat(1, 4.4, 9)]);
+    F.hip = [S(4, -5.2), S(1.5, -5.75), S(0, -5.95), F.seat(0.33, 7.1, 3.1), F.seat(0.66, 6.1, 6), F.seat(1, 4.8, 9), F.seat(1.05, 1, 9.5), S(-2, 3), S(3, 3)];
+    var hc = add(J.head, hf, 0.9); F.head = place(HEAD_S, hc, hf, hd, R); F.hair = place(HAIR_S, hc, hf, hd, R); F.jaw = place(JAW_S, hc, hf, hd, R); F.ear = place(EAR_S, hc, hf, hd, R); F.hd = hd; F.hf = hf;
+    J.el.forEach(function (e, i) { F.arms.push(arm(J, i, el[i], W.uarm, W.farm, 0.95)); });
+    J.knee.forEach(function (k, i) { F.legs.push(leg(J, i, -face, W.thigh, W.shank, ex.toe)); });
+    return F;
+  }
+  /* ---- the figure from the front or from behind ---- */
+  function frontFig(J, ex) {
+    var F = { v: J.v, J: J, arms: [], legs: [], face: 1 }, isBack = J.v === 'back', sp = J.spine, hd = J.hd, hx = [-hd[1], hd[0]], R = 6.35, NK = 1.16;
+    function tw(s) { return (J.tp + (J.tw - J.tp) * smooth(4, 27, s)) * RAD; }
+    function at(s, w) { var c = sp.at(s), a = U.dir(sp.ang(s)); return [c[0] - a[1] * w, c[1] + a[0] * w]; }
+    /* a turned trunk: what lies on its front moves across, the outline gets narrower */
+    function edge(s, w) { if (!J.tw && !J.tp) return at(s, w); var q = tw(s), c = Math.cos(q), d = 0.66 * Math.sin(q); return at(s, w * Math.sqrt(c * c + d * d)); }
+    function S(s, w) { if (!J.tw && !J.tp) return at(s, w); var q = tw(s), a = rd(TW, s), y = clamp(-1, 1, w / a), m = a * 0.985 * Math.sqrt(Math.pow(Math.cos(q), 2) + Math.pow(0.66 * Math.sin(q), 2)); return at(s, clamp(-m, m, w * Math.cos(q) + (isBack ? -1 : 1) * 0.66 * a * Math.sqrt(1 - y * y) * Math.sin(q))); }
+    F.S = S; var sl = F.sl = J.so[0] || at(30.5, -U.SW), sr = F.sr = J.so[1] || at(30.5, U.SW), lift = Math.max(0, at(29.5, -U.SW)[1] - sl[1]), liftR = Math.max(0, at(29.5, U.SW)[1] - sr[1]);
+    /* the neck leans with the head; the shoulders do not */
+    function nape(s, w) { var a = at(s, w), k = smooth(31.5, 36.6, s); return hd[0] === J.d2[0] ? a : mixp(a, add(add(J.sh, hd, (s - 30.5) * J.fs), hx, w), k); }
+    F.nape = nape;
+    function slope(k, o, h) { var N = nape(34.8 + h * 0.3, k * 4.3), A = add(o, [-0.6 * k, -3.1]), M = mixp(N, A, 0.4); return { N: N, A: A, M: [M[0], M[1] + 1.05 * (1 - Math.min(1.3, h / 4.4))] }; }
+    F.lineL = slope(-1, sl, lift); F.lineR = slope(1, sr, liftR);
+    var top = [add(sl, [-1.2, 0.2]), F.lineL.A, F.lineL.M, F.lineL.N, nape(36.6, -3.15 * NK), nape(38.4, -3.1 * NK), nape(38.4, 3.1 * NK), nape(36.6, 3.15 * NK), F.lineR.N, F.lineR.M, F.lineR.A, add(sr, [1.2, 0.2])];
+    F.torso = TW.map(function (p) { return edge(p[0], -p[1]); }).concat(top, TW.slice().reverse().map(function (p) { return edge(p[0], p[1]); }), [at(-6.4, 2.6), at(-7.3, 0), at(-6.4, -2.6)]);
+    F.neck = [nape(35.8, -3.7), nape(39, -3.6), nape(39, 3.6), nape(35.8, 3.7), at(32.8, 5.3), at(30, 0), at(32.8, -5.3)];
+    var hc = add(J.head, hd, 0.1); F.head = place(HEAD_F, hc, hx, hd, R); F.hair = place(isBack ? HAIR_B : HAIR_F, hc, hx, hd, R); F.ears = [-1, 1].map(function (k) { return place(EAR_F.map(function (p) { return [p[0] * k, p[1]]; }), hc, hx, hd, R); }); F.hd = hd;
+    J.el.forEach(function (e, i) { F.arms.push(arm(J, i, i === 0 ? 1 : -1, W.uarmF, W.farmF, 0)); });
+    J.knee.forEach(function (k, i) { F.legs.push(ex.over === i ? across(J, i) : leg(J, i, i === 0 ? 1 : -1, W.thighF, W.shankF)); });
+    F.rim = function (s, sg) { return edge(s, sg * 0.985 * rd(TW, s)); };
+    return F;
+  }
+
+  /* ---- muscles: { n: name, i: which arm or leg (-1 the trunk), P: outline, o: how clearly it shows } ---- */
+  function edgeOf(S, tab, sg, s0, s1, m) { var o = [], i, s; for (i = 0; i <= m; i++) { s = s0 + (s1 - s0) * i / m; o.push(S(s, sg * rd(tab, s))); } return o; }
+  function shows(k) { return smooth(0.4, 0.74, k); }
+  function legSide(l, put) {
+    var o1 = shows(l.k[0]), o2 = shows(l.k[1]);
+    put('quads', belly(l.t, l.Ta.f, 1, 0.1, 0.93, 5.9, 0.85), l.i, o1);
+    put('hams', belly(l.t, l.Ta.b, -1, 0.2, Math.min(0.96, l.ua[1] + 0.05), 4.5, 0.85), l.i, o1);
+    put('calves', belly(l.s, l.Tz.b, -1, Math.max(0.03, l.uz[1] - 0.05), 0.66, 4.7, 0.8), l.i, o2);
+    put('shin', belly(l.s, l.Tz.f, 1, 0.1, 0.78, 2.2, 0.7), l.i, o2);
+  }
+  function sideMus(F) {
+    var S = F.S, M = [], q = F.seat, a = F.arms[0], l = F.legs[0];
+    function put(nm, P, i, o) { M.push({ n: nm, i: i == null ? -1 : i, P: P, o: o == null ? 1 : o }); }
+    put('back', edgeOf(S, TB, -1, 28.4, 10.2, 7).concat([S(11.8, -2.95), S(16.2, -0.7), S(20.6, 1.1), S(24, 1.7), S(26.6, 0.6), S(28.1, -1.6)]));
+    put('lowback', edgeOf(S, TB, -1, 13, 3.4, 4).concat([S(5.6, -3.1), S(9, -2.4), S(12, -3.3)]));
+    put('chest', edgeOf(S, TF, 1, 18.6, 28.8, 5).concat([S(28.6, 3.16), S(26, 0.85), S(22.6, 0.96), S(19.9, 3.05)]));
+    put('abs', edgeOf(S, TF, 1, 0, 17.4, 6).concat([S(17, 3.67), S(12, 2.41), S(6, 2.14), S(1.5, 2.8)]));
+    put('obliques', [S(16, 2.62), S(12, 1.54), S(6, 1.4), S(2.6, 1.78), S(3.6, -1.18), S(7, -2.69), S(10.6, -2.32), S(14.4, -0.41)]);
+    put('glutes', [S(6, -5.35), S(3, -5.75), S(0, -6.05), q(0.33, 7.1, 3.1), q(0.66, 6.1, 5.6), q(0.85, 4.2, 6.9), q(0.7, 1.9, 5), q(0.4, 0.6, 1.6), S(2.4, -1.49), S(4.8, -3.3)]);
+    put('abductors', [S(7.6, -2.47), S(8.4, 0.56), S(6, 2.42), S(1.6, 1.96), S(-1.4, 0.38), S(1.4, -1.15), S(4.6, -2.24)]);
+    if (l) legSide(l, put);
+    if (a) {
+      var P = a.u.P, T = a.Ta, o = shows(a.k[0]), oo = shows(a.k[1]), cf = function (u) { return rd(T.f, u); }, cb = function (u) { return -rd(T.b, u); };
+      put('cap', [P(-0.165, 0), P(-0.12, cf(-0.12)), P(-0.03, cf(-0.03)), P(0.1, cf(0.1)), P(0.22, cf(0.22) - 0.1), P(0.35, cf(0.35) * 0.62), P(0.5, 0.15), P(0.37, cb(0.37) * 0.58), P(0.24, cb(0.24) + 0.15), P(0.1, cb(0.1)), P(-0.03, cb(-0.03)), P(-0.12, cb(-0.12))], 0, o);
+      put('frontDelts', [P(-0.15, 0.9), P(-0.12, cf(-0.12)), P(-0.03, cf(-0.03)), P(0.1, cf(0.1)), P(0.22, cf(0.22) - 0.1), P(0.35, cf(0.35) * 0.62), P(0.49, 0.35), P(0.3, 0.75), P(0.1, 1.05), P(-0.05, 1.05)], 0, 1);
+      put('sideDelts', [P(-0.165, 0), P(-0.14, 1.7), P(-0.02, 2.1), P(0.14, 1.95), P(0.32, 1.15), P(0.5, 0.15), P(0.32, -1.25), P(0.14, -2.1), P(-0.02, -2.2), P(-0.14, -1.8)], 0, 1);
+      put('rearDelts', [P(-0.15, -1), P(-0.12, cb(-0.12)), P(-0.03, cb(-0.03)), P(0.1, cb(0.1)), P(0.24, cb(0.24) + 0.15), P(0.37, cb(0.37) * 0.58), P(0.49, -0.1), P(0.3, -0.9), P(0.1, -1.25), P(-0.05, -1.2)], 0, 1);
+      put('biceps', belly(a.u, T.f, 1, 0.24, Math.min(0.96, a.ua[0] + 0.07), 3.9, 0.95), 0, o);
+      put('triceps', belly(a.u, T.b, -1, 0.24, Math.min(0.95, a.ua[1] + 0.07), 3.7, 0.8), 0, o);
+      put('forearms', belly(a.f, a.Tz.f, 1, 0.02, 0.76, 3, 0.75), 0, oo); put('forearms', belly(a.f, a.Tz.b, -1, 0.02, 0.76, 2.5, 0.75), 0, oo);
+      put('forearm1', plate(a.f, a.Tz, 0.03, 0.8, 0.35), 0, 1);
+    }
+    put('traps', [S(35.6, -2.75), S(35.9, -1.3), S(34.6, 0.5), S(33.5, 1.5), S(32.7, -0.5), S(31.2, -2.2), S(28.4, -4.2), S(28.6, -4.85), S(31, -4), S(33.4, -3.1)]);
+    return M;
+  }
+  function frontMus(F) {
+    var S = F.S, M = [], isBack = F.v === 'back';
+    function put(nm, P, i, o) { M.push({ n: nm, i: i == null ? -1 : i, P: P, o: o == null ? 1 : o }); }
+    function both(nm, L, limb) { [-1, 1].forEach(function (k, i) { put(nm, L.map(function (p) { return S(p[0], p[1] * k); }), limb ? i : -1); }); }
+    if (!isBack) {
+      [F.lineL, F.lineR].forEach(function (l, i) { var k = i ? 1 : -1, o = i ? F.sr : F.sl; put('traps', [F.nape(35.9, 3.5 * k), l.N, l.M, add(l.A, [-k * 0.5, 0.15]), add(o, [-k * 2.4, -1.1]), S(30.9, 5.4 * k), S(31.8, 3 * k), F.nape(34, 2.7 * k)], i); });
+      [-1, 1].forEach(function (k, i) {                                    /* the chest follows the arm: r = 0 hanging, 1 overhead */
+        var a = F.arms[i], r = a ? (1 - a.u.d[1]) / 2 : 0;
+        put('chest', [[29.2, 0.99], [29.8 + r * 0.6, 5.08], [29.4 + r * 1.2, 8.73], [26.6 + r * 1.6, 10.5], [23.2 + r * 0.8, 9.37], [20.9, 6.14], [20.6, 2.85], [21.8, 0.88], [25.5, 0.61]].map(function (p) { return S(p[0], p[1] * k); }), i);
+      });
+      [[19.6, 16.2, 3.8], [15.6, 12.2, 3.8], [11.6, 8.2, 3.55], [7.6, 1.4, 2.95]].forEach(function (r, j) {
+        both('abs', j < 3 ? [[r[0], 0.45], [r[0] + 0.1, r[2] * 0.6], [r[0] - 0.5, r[2]], [(r[0] + r[1]) / 2, r[2] + 0.15], [r[1] + 0.4, r[2] - 0.1], [r[1], r[2] * 0.6], [r[1], 0.45], [(r[0] + r[1]) / 2, 0.4]] : [[r[0], 0.45], [r[0], 2.1], [r[0] - 0.4, r[2] + 0.4], [4.6, 2.7], [2.2, 1.5], [0.6, 0.4], [4, 0.38]]);
+      });
+      both('obliques', [[19, 5.44], [18.6, 8.03], [14.5, 7.32], [10, 7.18], [7, 7.21], [5, 5.65], [6.8, 4.03], [12, 4.56]]);
+      if (F.ex.over == null) both('abductors', F.ex.seat ? [[9.6, 7.1], [6.4, 7.62], [2.4, 7.8], [-2.6, 7.9], [-3.4, 4.4], [1, 3.7], [5.2, 4.2], [8.2, 5.5]] : [[8.8, 6.2], [7.4, 7.3], [4, 7.65], [0.6, 7.8], [-2, 7.75], [-2.2, 6.3], [0.6, 4.7], [3.8, 3.7], [6.6, 3.8], [8.3, 4.8]], 1);
+      else {                                                               /* the hips rolled over: the lower back shows behind the flank */
+        var sg = F.ex.over === 0 ? -1 : 1, r = function (s, k) { return mixp(F.rim(s, sg), S(s, sg * 7.3), k); };
+        put('lowback', [F.rim(6.4, sg), F.rim(9, sg), F.rim(11.6, sg), F.rim(14.2, sg), F.rim(16.6, sg), r(14.4, 0.62), r(11.6, 0.8), r(8.8, 0.78)], F.ex.over);
+        put('glutes', F.legs[F.ex.over].seat, F.ex.over);
+      }
+    } else {
+      put('traps', [[37, -1.44], [34.6, -3.65], [32.4, -7.29], [31, -9.51], [29.2, -6.85], [27.2, -3.54], [22, -1.32], [17, 0], [22, 1.32], [27.2, 3.54], [29.2, 6.85], [31, 9.51], [32.4, 7.29], [34.6, 3.65], [37, 1.44], [37.4, 0]].map(function (p) { return S(p[0], p[1]); }));
+      both('back', [[27.8, 9.06], [26.4, 10.72], [23, 10.47], [19, 8.81], [14.6, 6.82], [10.4, 3.71], [9.2, 0.93], [13, 0.56], [16.6, 0.74], [21.6, 2.2], [26, 4.09], [28, 6.41]], 1);
+      both('lowback', [[15.6, 0.63], [15, 2.49], [10, 3.12], [5.4, 2.47], [4.4, 0.67], [9, 0.46]]);
+      both('glutes', [[4.6, 0.84], [5.2, 3.39], [3.4, 5.88], [-0.6, 7.12], [-4.4, 6.95], [-6.6, 4.53], [-6, 1.42], [-2.6, 0.37], [1.6, 0.4]], 1);
+      both('abductors', [[8.6, 6.58], [5, 7.34], [1.8, 7.5], [3.8, 5.76], [6.4, 4.34]], 1);
+    }
+    F.legs.forEach(function (l) {
+      if (l.across) return legSide(l, put);
+      var P = l.P, Q = l.Q, i = l.i, o = shows(l.k[0]), oo = shows(l.k[1]), p = l.t.P;
+      if (!isBack) {
+        /* a thigh turned out to the side shows its inside, all along; one that points at us shows its top and its inside */
+        if (F.ex.inner) { put('quads', belly(l.t, l.Ta.f, 1, 0.14, 0.93, 3.7, 0.9), i, o); put('adductors', belly(l.t, l.Ta.b, -1, 0.03, Math.min(0.9, l.ua[1]), 5, 0.8), i, o); }
+        else if (F.ex.seat) { put('quads', [p(-0.1, 0.4), p(-0.02, 2.9), p(0.32, 3.9), p(0.72, 3.6), p(0.95, 2.2), p(1, -0.3), p(0.86, -1.7), p(0.55, -1.7), p(0.22, -0.9)], i, 1); put('adductors', belly(l.t, l.Ta.b, -1, 0.02, Math.min(0.88, l.ua[1]), 2.5, 0.9), i, 1); }
+        else {
+        put('quads', [P(0.1, 3.75), P(0.24, 4.35), P(0.44, 4.5), P(0.64, 4.1), P(0.82, 3.2), P(0.86, 2.2), P(0.7, 1.9), P(0.45, 2.4), P(0.22, 2.9)], i, o);
+        put('quads', [P(0.08, 1.9), P(0.2, 2.4), P(0.45, 1.8), P(0.7, 1.2), P(0.86, 0.6), P(0.8, -0.5), P(0.55, -1.3), P(0.3, -1.6), P(0.14, 0)], i, o);
+        put('quads', [P(0.46, -2), P(0.6, -1.7), P(0.78, -1.1), P(0.9, -1.4), P(0.92, -2.8), P(0.82, -3.5), P(0.68, -3.6), P(0.54, -3.3)], i, o);
+        put('adductors', [P(0.17, -1.1), P(0.28, -2.1), P(0.44, -2.5), P(0.58, -3.7), P(0.44, -3.85), P(0.29, -3.85), P(0.19, -3.2)], i, o); }
+        put('calves', [Q(0.12, 2.6), Q(0.22, 3.8), Q(0.36, 3.65), Q(0.5, 2.8), Q(0.62, 1.9), Q(0.44, 1.9), Q(0.24, 1.9)], i, oo); put('calves', [Q(0.12, -2.6), Q(0.22, -3.8), Q(0.34, -3.7), Q(0.48, -2.8), Q(0.6, -1.9), Q(0.42, -1.9), Q(0.22, -1.8)], i, oo);
+        put('shin', [Q(0.14, 0.9), Q(0.3, 1.2), Q(0.5, 1.2), Q(0.76, 0.6), Q(0.5, -0.5), Q(0.3, -0.7), Q(0.16, -0.3)], i, oo);
+      } else {
+        put('hams', [P(0.3, 4.3), P(0.44, 4.65), P(0.64, 4.15), P(0.84, 3.4), P(0.96, 2.9), P(0.8, 1.1), P(0.55, 0.5), P(0.34, 1.2)], i, o); put('hams', [P(0.28, -0.4), P(0.5, -0.3), P(0.74, -0.5), P(0.94, -2.3), P(0.82, -3.4), P(0.64, -3.7), P(0.44, -4), P(0.3, -4.1)], i, o);
+        put('calves', [Q(0.06, 1), Q(0.12, 2.8), Q(0.24, 3.75), Q(0.38, 3.5), Q(0.5, 2.2), Q(0.52, 0.8), Q(0.36, 0.4), Q(0.18, 0.4)], i, oo); put('calves', [Q(0.06, -1), Q(0.12, -2.9), Q(0.24, -3.8), Q(0.4, -3.4), Q(0.54, -2.2), Q(0.57, -0.8), Q(0.4, -0.4), Q(0.18, -0.4)], i, oo);
+      }
+    });
+    F.arms.forEach(function (a) {
+      var P = a.P, Q = a.Q, i = a.i, o = shows(a.k[0]), oo = shows(a.k[1]), T = a.Ta;
+      put('sideDelts', [P(-0.2, 1.1), P(-0.14, 3.1), P(-0.05, 4.2), P(0.08, 4.68), P(0.22, 4.45), P(0.36, 3.2), P(0.5, 1.5), P(0.34, 1.6), P(0.18, 1.7), P(0.02, 1.7), P(-0.1, 1.4)], i, o);
+      put(isBack ? 'rearDelts' : 'frontDelts', [P(-0.2, 0.6), P(-0.1, 0.9), P(0.02, 1.2), P(0.18, 1.2), P(0.34, 1.1), P(0.48, 1.1), P(0.36, 0), P(0.2, -1.6), P(0.04, -2.6), P(-0.1, -2.2)], i, o);
+      if (!isBack) {
+        /* the upper arm turns with the forearm: the biceps lies on the side the elbow closes, the triceps shows on the other */
+        var c = F.ex.turn || clamp(-1, 1, dot(a.f.d, a.u.n) * 1.25) * smooth(0.25, 0.7, a.k[1]), m = -0.65 + 1.75 * c, h = 2.2 - 0.35 * Math.abs(c), th = 2.5 * (F.ex.tri || 1) * Math.abs(c), sg = c > 0 ? -1 : 1;
+        put('biceps', [P(0.3, m + 0.3), P(0.42, m + h * 0.75), P(0.56, m + h), P(0.74, m + h * 0.9), P(0.93, m * 0.6 + 0.8), P(0.86, m - h * 0.45), P(0.7, m - h * 0.92), P(0.52, m - h), P(0.36, m - h * 0.9)], i, o);
+        put('triceps', belly(a.u, sg > 0 ? T.f : T.b, sg, sg > 0 ? 0.5 : 0.26, 0.94, Math.max(0.05, th), 0.85), i, o * smooth(0.12, 0.4, Math.abs(c)));
+      } else { put('triceps', [P(0.3, 2.9), P(0.44, 3.3), P(0.6, 3.1), P(0.78, 2.3), P(0.72, 0.9), P(0.56, 0.5), P(0.42, 1.2)], i, o); put('triceps', [P(0.22, -0.6), P(0.38, 0.4), P(0.56, -0.2), P(0.74, 0.2), P(0.82, -1.4), P(0.7, -2.7), P(0.5, -3.2), P(0.32, -3.1)], i, o); }
+      put('forearms', [Q(0.02, 1.6), Q(0.14, 2.8), Q(0.28, 2.9), Q(0.46, 2.4), Q(0.74, 1.4), Q(0.5, 0.5), Q(0.24, 0.4)], i, oo); put('forearms', [Q(0.04, -1.3), Q(0.16, -2.5), Q(0.3, -2.45), Q(0.48, -2), Q(0.72, -1.3), Q(0.48, -0.2), Q(0.2, -0.3)], i, oo);
+      put('forearm1', plate(a.f, a.Tz, 0.02, 0.8, 0.3), i, 1);
+    });
+    return M;
+  }
+
+  /* what would dip under the floor flattens on it */
+  function onFloor(F) { F.legs.forEach(function (l) { l.line = l.line.map(function (q) { return q[1] > FLOOR ? [q[0], FLOOR] : q; }); }); F.arms.forEach(function (a) { ['line', 'hand', 'fist'].forEach(function (k) { a[k] = a[k].map(function (q) { return q[1] > FLOOR ? [q[0], FLOOR] : q; }); }); }); }
+  function build(key, t) {
+    var ex = ILLO.get(key), J = ILLO.solve(ex, ILLO.poseAt(ex, t)), F; if (ex.down) J.down = ex.down;
+    F = J.front ? frontFig(J, ex) : sideFig(J, ex); F.ex = ex; F.t = t; F.key = key; if (ex.ground !== false && !ex.rot && !J.front) onFloor(F); F.mus = J.front ? frontMus(F) : sideMus(F); return F;
+  }
+
+  /* ---- the drawing: one tone, flat fills, light plates for the muscles, orange for the ones that work ---- */
+  var TRUNK = ['lowback', 'obliques', 'abs', 'back', 'traps', 'chest', 'abductors', 'glutes'], LEGS = ['adductors', 'quads', 'hams', 'shin', 'calves'], ARMS = ['cap', 'triceps', 'biceps', 'frontDelts', 'rearDelts', 'sideDelts'], ZA = [2.3, -1.1], ZL = [1.7, -0.8], PART = { calves: 1, shin: 1 };
+  function shift(P, z) { return P.map(function (q) { return [q[0] + z[0], q[1] + z[1]]; }); }
+  function off(P, S, z, a, b) { return P.map(function (q) { var k = smooth(a, b, dist(q, S)); return [q[0] + z[0] * k, q[1] + z[1] * k]; }); }
+  function op(o) { return ' fill-opacity="' + n(o) + '"'; }
+  var last = 0;
+  function render(key, t, o) {
+    o = o || {}; TINY = !!o.small; MEMO = o.memo || null; at0 = 0;
+    var F = build(key, t == null ? ILLO.restT(key) : t), ex = F.ex, J = F.J, side = F.v === 'side', isBack = F.v === 'back', g = ILLO.gear(F), id = o.id || 'il' + (++last), small = o.small, hot = {}, warm = {}, s = '', z = ex.z || 1, a = '', b = '';
+    function mark(list, into) { (list || []).forEach(function (m) { if (m === 'delts') { into.frontDelts = into.sideDelts = into.rearDelts = 1; } else into[m === 'lowerBack' ? 'lowback' : m] = 1; }); }
+    mark(o.hot || ex.hot, hot); mark(o.hot ? o.warm : ex.warm, warm); (ex.plus || []).forEach(function (m) { if (hot.abs) hot[m] = 1; else if (warm.abs) warm[m] = 1; }); if (F.v === 'front' && (hot.glutes || warm.glutes) && !hot.abductors) (hot.glutes ? hot : warm).abductors = 1;
+    /* hot, warm or neither; an exercise for one side marks only that side */
+    function kind(m) {
+      var nm = m.n === 'forearm1' ? 'forearms' : m.n, c = hot[nm] ? 'hot' : warm[nm] ? 'warm' : ''; if (!c || !ex.only || m.i < 0) return c;
+      return ex.only.indexOf(m.i) >= 0 ? c : '';
+    }
+    function plates(names, own, but) {                                              /* the quiet ones: one path for each arm and leg, one for the trunk */
+      var by = {}, out = ''; F.mus.forEach(function (m) { if (names.indexOf(m.n) < 0 || kind(m) || (own != null && m.i !== own) || (but != null && m.i === but)) return; if ((m.n === 'glutes' || m.n === 'abductors') || (side && /Delts$/.test(m.n)) || (side && m.n === 'traps')) return; var k = m.i + '|' + (names === TRUNK ? 1 : small ? n(m.o) : PART[m.n] || 0); (by[k] = by[k] || []).push(m); });
+      Object.keys(by).forEach(function (k) { out += path('t', by[k].map(function (m) { return m.P; }), op(by[k][0].o)); }); return out;
+    }
+    function lit(names, own) {                                                 /* the working ones: two paths, whatever their number */
+      var L = { warm: [], hot: [] }; F.mus.forEach(function (m) { var c = names.indexOf(m.n) >= 0 && (own == null || m.i === own) && kind(m); if (c) L[c].push(m.P); });
+      return { warm: L.warm, hot: L.hot, s: (L.warm.length ? path('w', L.warm) : '') + (L.hot.length ? path('h', L.hot) : '') };
+    }
+    /* in a small picture nobody sees a soft shadow: the arm has a thin dark edge there instead */
+    function clip(k, L, d) { return small ? '' : '<clipPath id="' + id + k + '">' + '<path d="' + L.map(curve).join('') + '"/></clipPath><g clip-path="url(#' + id + k + ')">' + d + '</g>'; }
+    /* the arm's shadow on what lies behind it: grey on the body, a deeper orange on a working muscle */
+    function cast(arms) { return flat(arms.map(function (q) { return q._c || (q._c = halo(q).map(function (P) { return shift(P, [0.16, 0.32]); })); })); }
+    function shade(k, arms, on, lits) { if (small) return { a: '', b: '' }; var c = cast(arms), L = lits.warm.concat(lits.hot); return { a: clip(k + 'a', on, path('c', c)), b: L.length ? clip(k + 'b', L, path('k', c)) : '' }; }
+    var ARM = small ? 'b il-o' : 'b';
+    function grip(q) {
+      if (small || !q.C) return ''; var d = ''; (side ? [[-0.3, 1]] : [[-1.15, 1], [0.05, 1.15], [1.25, 0.95]]).forEach(function (r) { var u = add(add(q.C, q.d, 2.5), q.n, r[0]), v = add(add(q.C, q.d, 2.5 - 1.9 * r[1]), q.n, r[0]); d += 'M' + n(u[0]) + ' ' + n(u[1]) + 'L' + n(v[0]) + ' ' + n(v[1]); });
+      return '<path class="il-l" d="' + d + '"/>';
+    }
+    function face() { return side ? path('b', [F.head]) + (small ? '' : path('a', [F.jaw])) + path('e', [F.ear]) + path('r', [F.hair]) : path('b', F.ears.concat([F.head])) + path('r', [F.hair]); }
+    function armTop(list, own) {                                            /* a bent forearm lies on top of the upper arm, and so do its muscles */
+      var u = plates(ARMS, own) + lit(ARMS, own).s; u += list.map(function (q) { var c = Math.acos(clamp(-1, 1, dot(q.u.d, q.f.d))) / RAD; return path('b', [foreOver(q, smooth(80, 125, c))]); }).join(''); return u + plates(['forearms'], own) + lit(['forearm1'], own).s;
+    }
+    /* one arm holds the other: its upper arm behind, then the held arm, then its forearm across it */
+    function hooked(A, B) {
+      return path(ARM, [B.L[0]]) + plates(ARMS, B.i) + lit(ARMS, B.i).s + clip('p', [B.L[0]], path('c', cast([A]))) + path(ARM, skin(A)) + armTop([A], A.i) +
+        clip('q', skin(A), path('c', [shift(B.G[1], [0.16, 0.32])])) + path(ARM, B.L.slice(1)) + plates(['forearms'], B.i) + lit(['forearm1'], B.i).s;
+    }
+    function foreOver(q, k) { var T = q.Tz, A = [], B = [], i, u; for (i = 0; i <= 4; i++) { u = 0.16 + 0.64 * i / 4; A.push(q.f.P(u, rd(T.f, u) - 0.05)); B.push(q.f.P(u, -rd(T.b, u) + 0.05)); } return A.concat(B.reverse(), [q.f.P(0.16 - 2.2 * k / q.f.L, 0)]); }
+    function ground() {                                                     /* soft shadows where feet and hands meet the floor */
+      if (ex.ground === false || ex.rot) return ''; var r = ''; function el(x, rx, ry, h, y) { var k = Math.max(0, 1 - h / 9); r += '<ellipse class="il-s" cx="' + n(x) + '" cy="' + n(y) + '" rx="' + n(rx * k) + '" ry="' + n(ry * k) + '"/>'; }
+      J.ankle.forEach(function (q, i) { var fy = G; if (!side) { fy = J.kl[i] && ex.seat ? Math.max(G, q[1] + 3.2) : G; } el(q[0] + (side ? 3.4 * J.face : 0), side ? 10.5 : 6.6, 1.5, Math.max(0, fy - q[1] - 3.2), fy + 0.6); });
+      if (side) J.hand.forEach(function (q) { el(q[0] + (J.wr[0].flat ? 2.6 : 0), 6, 1.2, Math.max(0, G - q[1] - 2.6), G + 0.6); }); return r;
+    }
+    if (z !== 1 || ex.rot) { a = '<g transform="translate(60 109) ' + (ex.rot ? 'rotate(' + ex.rot + ') ' : '') + 'scale(' + z + ') translate(-60 -109)">'; b = '</g>'; }
+    if (ex.ground !== false && !o.plain) s += '<rect class="il-f0" x="-60" y="' + (G + 0.2) + '" width="240" height="60"/>';
+    s += a + (o.plain ? '' : ground()) + g.b;
+
+    var jaw = shift(F.head, side ? [-F.hd[0] * 1.5 + F.hf[0] * 0.7, -F.hd[1] * 1.5 + F.hf[1] * 0.7] : [0.4, isBack ? 0.8 : 1.5]);
+    if (side) {
+      var A = F.arms[0], L = F.legs[0], T, C, Lg = L ? [L.line] : [];
+      s += F.arms.length > 1 ? F.arms.slice(1).map(function (q) { return path('f', skin(q)); }).join('') : A ? path('f', [off(A.line, A.S, ZA, 3, 15)].concat(A.C ? [] : [shift(A.hand, ZA)])) : '';
+      s += g.m; s += F.legs.length > 1 ? F.legs.slice(1).map(function (q) { return path('f', [q.line]); }).join('') : L ? path('f', [off(L.line, L.H, ZL, 4, 18)]) : ''; s += g.n;
+      s += path('b', [F.neck]) + clip('n', [F.neck], path('c', [jaw])) + (ex.under ? path('b', [F.torso]) : '') + face();
+      var UPPER = TRUNK.filter(function (m) { return m !== 'glutes' && m !== 'abductors' && m !== 'traps'; }), SEAT = ['glutes', 'abductors'];
+      if (ex.under) s += plates(TRUNK) + lit(UPPER).s + (A ? path(ARM, skin(A)) + armTop([A]) : '');
+      s += path('b', (L ? [L.line] : []).concat([F.hip])) + (ex.under ? '' : path('b', [F.torso]) + plates(TRUNK)) + plates(LEGS);
+      T = lit((ex.under ? SEAT : UPPER.concat(SEAT)).concat(LEGS));
+      if (A && !ex.under) { C = shade('s', [A], [F.torso, F.neck, F.head].concat(Lg), T); s += C.a + T.s + C.b + path(ARM, skin(A)) + armTop([A]); } else s += T.s;
+      s += lit(['traps']).s;
+    } else {
+      var on = isBack ? [F.torso, F.neck] : [F.torso, F.neck, F.head], armsS = ex.hook != null ? hooked(F.arms[1 - ex.hook], F.arms[ex.hook]) : path(ARM, flat(F.arms.map(skin))) + armTop(F.arms), Q;
+      if (ex.under) { s += g.m + armsS + (g.hold ? F.arms.map(grip).join('') : '') + g.u; g.hold = false; }
+      if (ex.seat && !isBack) {
+        var legsS = function () { return F.legs.map(function (l) { return path('b', [l.line]); }).join('') + plates(LEGS) + lit(LEGS).s; }, legC = function () { return clip('l', [F.torso].concat(ex.armsLow ? flat(F.arms.map(skin)) : []), path('c', F.legs.map(function (l) { return shift(l.line, [0, -0.9]); }))); };
+        s += path('b', [F.neck, F.torso]) + plates(TRUNK) + clip('n', [F.neck, F.torso], path('c', [jaw])); Q = lit(TRUNK); C = shade('s', F.arms, on, Q);
+        s += face() + C.a + Q.s + C.b + (ex.armsLow ? armsS : '') + legC() + legsS() + (ex.armsLow ? '' : clip('m', F.legs.map(function (l) { return l.line; }), path('c', cast(F.arms))) + armsS);
+        return finish();
+      }
+      var bent = isBack && J.fs < 0.85, sit = isBack && ex.seat, legsQ = lit(LEGS), xi = ex.over != null ? ex.over : ex.fore, X = xi == null ? null : F.legs[xi], under = F.legs.filter(function (l) { return l !== X; }).map(function (l) { return l.line; });
+      s += path('b', under) + (sit ? plates(LEGS) + legsQ.s : '') + g.l + (bent ? face() : '') + path('b', bent ? [F.torso] : [F.neck, F.torso]) + plates(TRUNK) + (sit ? '' : plates(LEGS, null, xi)) + (bent ? '' : clip('n', [F.neck, F.torso], path('c', [jaw])));
+      /* a leg in front of the other one, or across the whole body: its own shape and muscles, on top, with its shadow */
+      if (X) s += clip('x', (X.hip ? [F.torso] : []).concat(under), path('c', [0.9, -0.9].map(function (d) { return X.hip ? shift(X.line, [d, 0.5]) : X.line.map(function (q) { var k = smooth(8, 24, dist(q, X.H)), p = mixp(X.H, q, 0.86 + 0.14 * k); return [p[0] + d * k, p[1] + 0.5 * k]; }); }))) + path(X.hip ? ARM : 'b', [X.line].concat(X.hip ? [X.hip] : [])) + plates(LEGS, X.i);
+      Q = lit(sit ? TRUNK : TRUNK.concat(LEGS)); if (ex.under) s += Q.s + (bent ? '' : face()) + plates(['sideDelts', 'rearDelts', 'frontDelts']) + lit(['sideDelts', 'rearDelts', 'frontDelts']).s;
+      else { C = shade('s', F.arms, on.concat(F.legs.map(function (l) { return l.line; })), Q); s += face() + C.a + Q.s + C.b + armsS; }
+    }
+    return finish();
+    function finish() { s += g.f; if (g.hold) F.arms.forEach(function (q, i) { if (!q.C || (side && i)) return; s += path('b', [q.fist]) + grip(q); }); MEMO = null; return s + g.t + b; }
+  }
+
+  /* ---- the tile. frame: the whole movement, floor always at the same height; near: one moment, closer, for small pictures ---- */
+  function box(s, B) {
+    function pt(x, y, r) { r = r || 0; B[0] = Math.min(B[0], x - r); B[1] = Math.min(B[1], y - r); B[2] = Math.max(B[2], x + r); B[3] = Math.max(B[3], y + r); }
+    s = s.replace(/<rect class="il-f0"[^>]*>|<ellipse class="il-s"[^>]*>/g, '').replace(/<clipPath.*?<\/clipPath>/g, '');
+    s = s.replace(/<g transform="matrix\(([^)]*)\)">(.*?)<\/g>/g, function (m, mt, inn) { var q = mt.split(' ').map(Number); inn.replace(/<rect class="[^"]*" x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)"/g, function (m0, x, y, w, h) { [[+x, +y], [+x + +w, +y], [+x, +y + +h], [+x + +w, +y + +h]].forEach(function (c) { pt(q[0] * c[0] + q[2] * c[1] + q[4], q[1] * c[0] + q[3] * c[1] + q[5]); }); return ''; }); return ''; });
+    s = s.replace(/<g transform="translate\(([-\d.]+) ([-\d.]+)\) rotate[^>]*>.*?<\/g>/g, function (m, x, y) { pt(+x, +y, 7.4); return ''; });
+    s.replace(/<circle [^>]*cx="([^"]*)" cy="([^"]*)" r="([^"]*)"/g, function (m, x, y, r) { pt(+x, +y, +r); return m; });
+    s.replace(/<rect [^>]*x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)"/g, function (m, x, y, w, h) { pt(+x, +y); pt(+x + +w, +y + +h); return m; });
+    s.replace(/ d="([^"]*)"/g, function (m, d) { if (d === 'M0 0' || /[VHAa]/.test(d)) return m; var q = d.match(/-?\d+(\.\d+)?/g).map(Number), i; for (i = 0; i + 1 < q.length; i += 2) pt(q[i], q[i + 1]); return m; });
+    return B;
+  }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function measure(key, small) {
+    var ex = ILLO.get(key), B = [1e3, 1e3, -1e3, -1e3], z = ex.z || 1, i, X0, X1, Y0, Y1, w, h, S; TINY = false; if (ex.box) return small && ex.boxS ? ex.boxS : ex.box;
+    if (small) { var F = build(key, ILLO.restT(key)), g = ILLO.gear(F); flat(F.arms.map(skin)).concat(F.legs.map(function (l) { return l.line; })).forEach(function (P) { B = box(' d="' + spline(P) + '"', B); }); B = box(' d="' + spline(F.torso) + '" d="' + spline(F.hair) + '"', B); B = box((g.f + g.n + g.t).replace(/<circle class="il-gz"[^>]*r="([\d.]+)"[^>]*>|<path class="il-wf il-hx"[^>]*>|<g transform="translate[^]*?<\/g>|<[^>]*>/g, function (m, r) { return r || /hx|translate/.test(m) ? m : ''; }), B); } else for (i = 0; i <= 8; i++) B = box(render(key, i / 8, { id: 'm' }), B);
+    X0 = 60 + (B[0] - 60) * z; X1 = 60 + (B[2] - 60) * z; Y0 = 109 + (B[1] - 109) * z; Y1 = 109 + (B[3] - 109) * z; w = X1 - X0; h = Y1 - Y0;
+    if (ex.ground === false) { S = small ? Math.max(66, w + 9, h + 9) : Math.min(126, Math.max(92, w + 12, h + 10)); return [r2((X0 + X1) / 2 - S / 2), r2((Y0 + Y1) / 2 - S / 2), r2(S)]; }
+    S = small ? Math.max(66, w + 9, (109 - Y0) / 0.86) : Math.min(124, Math.max(86, w + 11, (109 - Y0) / 0.855)); return [r2((X0 + X1) / 2 - S / 2), r2(109 - S * (small ? 0.93 : 0.905)), r2(S)];
+  }
+  var MEM = {};
+  function frame(key, small) { var k = key + (small ? '|s' : ''); return MEM[k] || (MEM[k] = (ILLO.BOX && ILLO.BOX[key] ? ILLO.BOX[key].slice(small ? 3 : 0, small ? 6 : 3) : measure(key, small))); }
+
+  /* ---- in motion: the shapes stay, only their outlines move ---- */
+  function read(s) { return s.match(/<[a-zA-Z][^>]*>/g).map(function (t) { var a = [t.slice(1, t.search(/[ >\/]/))]; t.replace(/([\w-]+)="([^"]*)"/g, function (m, k, v) { a.push(k, v); return m; }); return a; }); }
+  function paint(el, key, t, o) {
+    o = o || {}; var P = el._illo; o.id = P ? P.id : 'il' + (++last); o.memo = P && P.key === key ? P.memo : []; var s = render(key, t, o), next = read(s), i, k, a, b, same = P && P.key === key && P.nodes.length === next.length && P.nodes[0].parentNode === el;
+    if (same) for (i = 0; i < next.length; i++) if (next[i][0] !== P.nodes[i].nodeName) { same = false; break; }
+    if (!same) { el.innerHTML = s; el._illo = { id: o.id, key: key, memo: o.memo, nodes: [].slice.call(el.querySelectorAll('*')), now: next }; return; }
+    for (i = 0; i < next.length; i++) { a = next[i]; b = P.now[i]; for (k = 1; k < a.length; k += 2) if (b[k] !== a[k] || b[k + 1] !== a[k + 1]) P.nodes[i].setAttribute(a[k], a[k + 1]); }
+    P.now = next;
+  }
+
+  ILLO.render = render; ILLO.paint = paint; ILLO.frame = frame; ILLO.measure = measure; ILLO.build = build;
+  ILLO.draw = { n: n, add: add, sub: sub, dot: dot, unit: unit, rot: rot, spline: spline, path: path, rd: rd, mixp: mixp, smooth: smooth };
 })();
 
+/* Exercise figures, 3 of 3: the gym. One kit of parts, so every machine is built from the same steel, pads and iron.
+   A pose's props(J, t) returns layers of these: b behind everything, m over the far arm (or under arms that lie behind the body), n over the
+   far leg, u over arms that lie behind the body, l over the legs of a figure seen from the front, f in front of the body and under the hand
+   that holds it, t on top of all. */
 (function () {
   'use strict';
-  var EX = ILLO.EX, U = ILLO._, add = U.add, sub = U.sub, unit = U.unit, n1 = U.n1, dir = U.dir, G = U.G, AN = 105.8;
-  function L(x1, y1, x2, y2, w, cls) { return '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke-width="' + w + '" class="' + (cls || 'e') + '"/>'; }
-  function C(p, r, cls) { return '<circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="' + r + '" class="' + (cls || 'wf') + '"/>'; }
-  function ring(p, r, w, cls) { return '<circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="' + r + '" stroke-width="' + (w || 3) + '" class="' + (cls || 'w') + '"/>'; }
-  function plate(p, r) { return ring(p, r, 3.2) + C(p, 2.3); }
-  function dbEnd(p) { return C(p, 4.5) + C(p, 1.5, 'wh'); }
-  function dbSide(p, deg) { var d = dir(deg || 0), a = add(p, d, -5.2), b = add(p, d, 5.2), c1 = add(p, d, -5.6), c2 = add(p, d, -3.6), c3 = add(p, d, 3.6), c4 = add(p, d, 5.6); return L(a[0], a[1], b[0], b[1], 2.2, 'w') + L(c1[0], c1[1], c2[0], c2[1], 7, 'wb') + L(c3[0], c3[1], c4[0], c4[1], 7, 'wb'); }
-  function pad(x1, y1, x2, y2) { return L(x1, y1, x2, y2, 5.5, 'ep'); }
-  function post(x1, y1, x2, y2) { return L(x1, y1, x2, y2, 3, 'e'); }
-  function base(x1, x2) { return L(x1, G - 1, x2, G - 1, 3, 'e'); }
-  function bench(x1, x2, y) { return [post(x1 + 9, y + 2, x1 + 9, G - 1), post(x2 - 9, y + 2, x2 - 9, G - 1), pad(x1, y, x2, y)]; }
-  function stack(x) { return [L(x, 5, x, G - 1, 4.5, 'e'), base(x - 8, x + 8)]; }
-  function cable(a, b) { return L(a[0], a[1], b[0], b[1], 1.3, 'c'); }
-  function pulley(p) { return ring(p, 2.8, 1.6, 'e'); }
-  function grip(p) { return C(p, 2.9); }
-  function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
-  function backPad(J, ext) { var bk = [-J.f2[0], -J.f2[1]], a = add(add(J.hip, [-J.f1[0], -J.f1[1]], 9.6), J.d1, -1), b = add(add(J.sh, bk, 9.6), J.d2, ext == null ? 4 : ext); return pad(a[0], a[1], b[0], b[1]); }
-  function shinFront(J, i) { var s = unit(sub(J.ankle[i], J.knee[i])); return [s[1] * J.face, -s[0] * J.face]; }
-  function roller(J, i, side) { var s = unit(sub(J.ankle[i], J.knee[i])), n = shinFront(J, i); return C(add(add(J.ankle[i], s, -2.5), n, 5.8 * side), 3.7); }
+  var U = ILLO._, G = U.G, RAD = U.RAD, n = ILLO.draw.n, end = false;
+  function cl(c) { return c.split(' ').map(function (x) { return 'il-' + x; }).join(' '); }
+  function ln(a, b, w, c) { return '<path class="' + cl(c) + '" stroke-width="' + n(w) + '" d="M' + n(a[0]) + ' ' + n(a[1]) + 'L' + n(b[0]) + ' ' + n(b[1]) + '"/>'; }
+  function ci(p, r, c, w) { return '<circle class="' + cl(c) + '" cx="' + n(p[0]) + '" cy="' + n(p[1]) + '" r="' + n(r) + '"' + (w ? ' stroke-width="' + w + '"' : '') + '/>'; }
+  function rc(x, y, w, h, r, c) { return '<rect class="' + cl(c) + '" x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" rx="' + n(r) + '"/>'; }
+  /* the lit edge of a tube faces the light, up and to the left; keep says which side, for tubes that turn */
+  function off(a, b, k, keep) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, x = -dy / l, y = dx / l; if (keep ? keep < 0 : x * -0.5 + y * -0.86 < 0) { x = -x; y = -y; } return [[a[0] + x * k, a[1] + y * k], [b[0] + x * k, b[1] + y * k]]; }
+  function shrink(a, b, k) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; if (l < 2 * k) k = l * 0.3; return [[a[0] + dx / l * k, a[1] + dy / l * k], [b[0] - dx / l * k, b[1] - dy / l * k]]; }
+  function tube(a, b, w, keep) { var o = off(a, b, w * 0.24, keep), s = shrink(o[0], o[1], 0.5); return ln(a, b, w, 'gs') + ln(s[0], s[1], w * 0.26, 'gh'); }
+  function bar(a, b, w, keep) { var o = off(a, b, w * 0.2, keep), s = shrink(o[0], o[1], 0.4); return ln(a, b, w, 'gw') + ln(s[0], s[1], w * 0.24, 'gl'); }
+  /* a pad between two points, w thick, its bright edge up (or on the side keep says) */
+  function pad(a, b, w, keep) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 0.1, x = dx / l, y = dy / l, e = w > 8 ? 2.6 : 1.9, h = w > 8 ? w : w * 0.92, L = l + e * 2, r = Math.min(h * 0.36, 2.3);
+    if (keep ? keep < 0 : (-y * -0.5 + x * -0.86) > 0) { x = -x; y = -y; }
+    return '<g transform="matrix(' + n(x) + ' ' + n(y) + ' ' + n(-y) + ' ' + n(x) + ' ' + n((a[0] + b[0]) / 2) + ' ' + n((a[1] + b[1]) / 2) + ')">' + rc(-L / 2 + 0.9, h * 0.1, L - 1.8, h * 0.52, 0.9, 'pd') + rc(-L / 2, -h / 2, L, h * 0.86, r, 'pf') + rc(-L / 2 + 1, -h / 2 + 0.7, L - 2, Math.min(1.1, h * 0.18), 0.55, 'ph') + '</g>';
+  }
+  function hexa(p, r, c) { var i, s = ''; for (i = 0; i < 6; i++) s += (i ? 'L' : 'M') + n(p[0] + Math.cos(i * 60 * RAD) * r) + ' ' + n(p[1] + Math.sin(i * 60 * RAD) * r); return '<path class="' + cl(c) + '" d="' + s + 'Z"/>'; }
+  function foot(x) { return rc(x - 3.6, G - 2.4, 7.2, 2.6, 1.2, 'gd'); }
+  function back(J, w) { return [-J.f2[0] * w, -J.f2[1] * w]; }
+
+  var K = {
+    tube: function (x1, y1, x2, y2, w, keep) { return tube([x1, y1], [x2, y2], w || 3.2, keep); },
+    bar: function (x1, y1, x2, y2, w, keep) { return bar([x1, y1], [x2, y2], w || 3, keep); },
+    pad: function (x1, y1, x2, y2, w, keep) { return pad([x1, y1], [x2, y2], w || 6.4, keep); },
+    /* a post down to the floor on its own foot */
+    post: function (x1, y1, x2, y2) { x2 = x2 == null ? x1 : x2; y2 = y2 == null ? G - 1 : y2; return tube([x1, y1], [x2, Math.min(y2, G - 1.6)], 3.2) + (y2 >= G - 1.2 ? foot(x2) : ''); },
+    rail: function (x1, x2) { return rc(x1 - 1.4, G - 2.9, x2 - x1 + 2.8, 3.1, 1.3, 'gf') + rc(x1 - 0.4, G - 2.5, x2 - x1 + 0.8, 0.75, 0.4, 'gg') + rc(x1 - 1.4, G - 2.9, 3, 3.1, 1.2, 'gd') + rc(x2 - 1.6, G - 2.9, 3, 3.1, 1.2, 'gd'); },
+    bench: function (x1, x2, y) { var a = x1 + 8, b = x2 - 8; return tube([a, y + 4], [a, G - 2], 3) + tube([b, y + 4], [b, G - 2], 3) + rc(a - 4, G - 2.5, 8, 2.7, 1.2, 'gd') + rc(b - 4, G - 2.5, 8, 2.7, 1.2, 'gd') + tube([x1 + 4, y + 4], [x2 - 4, y + 4], 2.4) + pad([x1, y], [x2, y], 6.4); },
+    /* a pad that faces us, standing: a backrest */
+    slab: function (x, y1, y2, w) { return rc(x - w / 2, y1, w, y2 - y1, 2.8, 'pf') + rc(x - w / 2 + 1.5, y1 + 1.4, w - 3, 1.1, 0.55, 'ph'); },
+    box: function (x, y, w, h) { return rc(x, y, w, h, 2.2, 'pf') + rc(x + 1.2, y + 0.9, w - 2.4, 1.2, 0.6, 'ph'); },
+    /* the pad behind a leaning or seated back; from and to run along the back from hip to shoulder */
+    backPad: function (J, from, to, w) { var a = U.add(U.add(J.hip, back(J, 1), w || 9.4), J.d1, from), b = U.add(U.add(J.sh, back(J, 1), w || 9.4), J.d2, to); return pad(a, b, 6.4); },
+    stack: function (x, y0) { var i, w = 10.4, l = x - 5.2, s = rc(l, y0 || 3, w, 104 - (y0 ? y0 - 3 : 0), 2.6, 'gt') + ln([l + 2.6, (y0 || 3) + 5], [l + 2.6, 103], 0.7, 'gh') + ln([l + w - 2.6, (y0 || 3) + 5], [l + w - 2.6, 103], 0.7, 'gh'); for (i = 0; i < 9; i++) s += rc(l + 1.1, 70 + i * 3.7, w - 2.2, 3.05, 0.7, 'wf' + (i % 2 ? ' lo' : '')); return s + rc(x - 0.5, 60, 1, 11, 0.4, 'wf') + rc(l - 2.4, G - 2.9, w + 4.8, 3.1, 1.3, 'gd'); },
+    column: function (x, y) { var l = x - 5.2; return rc(l, y, 10.4, 107 - y, 2.6, 'gt') + ln([l + 2.6, y + 5], [l + 2.6, 103], 0.7, 'gh') + ln([l + 7.8, y + 5], [l + 7.8, 103], 0.7, 'gh') + rc(l - 2.4, G - 2.9, 15.2, 3.1, 1.3, 'gd'); },
+    mast: function (x, y) { return tube([x, y || 4], [x, G - 2], 4.4) + rc(x - 6, G - 2.9, 12, 3.1, 1.3, 'gd'); },
+    cable: function (a, b) { return ln(a, b, 0.95, 'gc'); },
+    pulley: function (p) { return ci(p, 3.1, 'wf') + ci(p, 1.9, 'gl nf', 0.6) + ci(p, 0.8, 'lf'); },
+    /* ---- what the hands hold; seen end-on it covers the hand ---- */
+    plate: function (p, r) { end = true; r += 0.4; return ci(p, r - 3.2, 'gz') + ci(p, r - 1.75, 'gw nf', 3.5) + ci(p, r - 0.95, 'gl nf', 0.45) + ci(p, r - 3, 'gq nf', 0.5) + (r > 7.5 ? ci(p, r * 0.4, 'gw nf', 0.8) : '') + ci(p, 2.35, 'wf') + ci(p, 1.15, 'lf'); },
+    dbEnd: function (p, r) { end = true; r = r || 4.5; return hexa(p, r, 'wf hx') + hexa(p, r * 0.69, 'gl nf hl') + ci(p, r * 0.28, 'lf'); },
+    dbSide: function (p, deg, k) { k = k || 1; return '<g transform="translate(' + n(p[0]) + ' ' + n(p[1]) + ') rotate(' + n(deg || 0) + ')">' + '<path class="il-gw" stroke-width="' + n(2 * k) + '" d="M' + n(-3 * k) + ' 0H' + n(3 * k) + '"/>' + rc(-7.4 * k, -4.1 * k, 4.4 * k, 8.2 * k, 1.3, 'wf') + rc(3 * k, -4.1 * k, 4.4 * k, 8.2 * k, 1.3, 'wf') + '<path class="il-gl il-bt" stroke-width="0.7" d="M' + n(-6.3 * k) + ' ' + n(-2.9 * k) + 'V' + n(2.9 * k) + 'M' + n(4.1 * k) + ' ' + n(-2.9 * k) + 'V' + n(2.9 * k) + '"/></g>'; },
+    grip: function (p, r) { end = true; r = r || 1.75; return ci(p, r, 'wf') + ci(p, r * 0.43, 'lf'); },
+    ball: function (p, r) { return ci(p, r, 'pf') + ci([p[0] - r * 0.25, p[1] - r * 0.3], r * 0.42, 'ph'); },
+    bell: function (p, deg) { return '<g transform="translate(' + n(p[0]) + ' ' + n(p[1]) + ') rotate(' + n(deg || 0) + ')"><path class="il-gw il-nf" stroke-width="1.9" d="M-2.9 5.2C-4.1 1.2 -2.6 -1.1 0 -1.1C2.6 -1.1 4.1 1.2 2.9 5.2"/>' + '<circle class="il-wf" cx="0" cy="8.4" r="5.3"/><path class="il-gl il-nf" stroke-width="0.6" d="M-3.4 6.4C-2.4 4.9 -1 4.5 0.4 4.6"/></g>'; },
+    /* a barbell across the picture; over: how far it runs past the hands; pl: half the height of its plates, none when false */
+    barFront: function (a, b, over, pl) {
+      var x1 = a[0] - over, x2 = b[0] + over, y1 = a[1], y2 = b[1], h = pl || 8, s = bar([x1, y1], [x2, y2], 2); if (pl === false) return s;
+      function pt(x, y, k) { return rc(x + (k < 0 ? 0.2 : -3), y - h, 2.8, h * 2, 1.1, 'wf') + rc(x + (k < 0 ? -2.5 : 0.1), y - h * 0.74, 2.4, h * 1.48, 1, 'wf') + '<path class="il-gl il-bt" stroke-width="0.5" d="M' + n(x + (k < 0 ? 1.1 : -2.1)) + ' ' + n(y - h + 1.4) + 'V' + n(y + h - 1.4) + '"/>'; }
+      return s + pt(x1 + 3, y1, -1) + pt(x2 - 3, y2, 1);
+    },
+    /* the wheel of a cardio machine and its spokes, turning with a */
+    wheel: function (c, r, a) { var s = ci(c, r, 'gt') + ci(c, r - 1.2, 'gs nf', 2.4), i; for (i = 0; i < 3; i++) { var q = (a || 0) + i * Math.PI / 3; s += ln([c[0] - Math.cos(q) * (r - 2.4), c[1] - Math.sin(q) * (r - 2.4)], [c[0] + Math.cos(q) * (r - 2.4), c[1] + Math.sin(q) * (r - 2.4)], 0.9, 'gs'); } return s + ci(c, 2.2, 'wf') + ci(c, 0.9, 'lf'); },
+    /* the same thing in the far hand, set back like the far arm */
+    far: function (s) { return '<g class="il-g2" transform="translate(2.3 -1.1)">' + s + '</g>'; },
+    pair: function (s) { return { m: [K.far(s)], f: [s] }; }
+  };
+  ILLO.kit = K;
+  ILLO.gear = function (F) {
+    end = false; var ex = F.ex, p = ex.props ? ex.props(F.J, F.t, ex) || {} : {}, g = {};
+    ['b', 'm', 'n', 'u', 'l', 'f', 't'].forEach(function (k) { g[k] = p[k] ? (p[k].join ? p[k].join('') : p[k]) : ''; });
+    g.hold = p.hold != null ? p.hold : !!g.f && !end;
+    /* seen from behind, a bar is on the far side of the head and the hands close over it */
+    if (F.v === 'back' && g.f && !end) { g.b += g.f; g.f = ''; }
+    return g;
+  };
+})();
+
+/* Poses, 1 of 4: chest, back and shoulders. Side views face right unless the equipment says otherwise.
+   Hands and feet: [x, y, bend, share of the upper bone, share of the lower bone] reaches for a point (a share under 1 is a limb that leans
+   towards us); ['fk', a, b] gives the angles of the two bones; ['fkr', …] the same, measured from the back; ['z', x, y, z, …] reaches in space
+   from the figure's own joint: outwards, down, forwards; ['p', …] gives the joints themselves.
+   What stays put in the gym stays put here: hands do not slide on a bar, planted feet and knees do not move, a bar travels straight up. */
+(function () {
+  'use strict';
+  var EX = ILLO.EX, U = ILLO._, K = ILLO.kit, D = ILLO.draw, dir = U.dir, add = U.add, sub = U.sub, unit = U.unit, mixp = U.mixp, smooth = U.smooth, dist = U.dist, G = U.G, RAD = U.RAD, AN = 105.8;
+  function mix(a, b, t) { return a + (b - a) * t; }
+  function at(T) { return function (u) { return D.rd(T, u); }; }                    /* a value along a movement, from a table of moments */
+  function S(J, s, w) { var c = J.spine.at(s), a = dir(J.spine.ang(s)); return [c[0] - a[1] * J.face * w, c[1] + a[0] * J.face * w]; }
+  function slerp(a, b, t) { var la = Math.hypot(a[0], a[1], a[2]), lb = Math.hypot(b[0], b[1], b[2]), u = a.map(function (v) { return v / la; }), v = b.map(function (q) { return q / lb; }), o = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))), s = Math.sin(o) || 1, l = mix(la, lb, t); return u.map(function (q, i) { return (q * Math.sin((1 - t) * o) + v[i] * Math.sin(t * o)) / s * l; }); }
+  /* a seat seen from the front or from behind: its pad, a post and a foot; and the legs of whoever sits on it */
+  function stool(y, fy) { fy = fy || G; return [K.tube(60, y + 3, 60, fy - 1.4, 4), '<rect class="il-gd" x="49" y="' + (fy - 2.4) + '" width="22" height="3" rx="1.3"/>', K.pad(47.5, y, 72.5, y, 7)]; }
+  function rest(y1, y2, w) { return K.slab(60, y1 - 2.6, y2 + 2.6, w || 15); }
+  var SIT = ['z', 3.4, 24.6, 22, 0.1, -1, 0.9];
+  ILLO.sit = { stool: stool, rest: rest, legs: SIT };
+  function db(p) { return K.pair(K.dbEnd(p)); }
+
+  /* ================= CHEST ================= */
+  /* on the bench: the bar comes down to the lower chest with the forearms upright, and goes up and back to stand over the shoulders */
+  EX['bench-press'] = { v: 'side', still: 0.94, hot: ['chest', 'triceps'],
+    a: { hip: [74, 85], t: 180, hands: [[53, 75.6, 1, 0.68, 1]], feet: [[98, AN, -1]] }, m: { hands: [[48.4, 64.6]] },
+    b: { hip: [74, 85], t: 180, hands: [[45.6, 52.8, 1, 0.97, 0.985]] },
+    props: function (J) { return { b: K.bench(24, 88, 94.6), f: K.plate(J.hand[0], 10.5) }; } };
+  EX['bench-press-db'] = { use: 'bench-press', a: { hip: [74, 85], t: 180, hands: [[52, 77.4, 1, 0.7, 1]], feet: [[98, AN, -1]] }, props: function (J) { var d = db(J.hand[0]); d.b = K.bench(24, 88, 94.6); return d; } };
+  EX['bench-press-smith'] = { use: 'bench-press', m: { hands: [[49.6, 64.6]] }, a: { hip: [74, 85], t: 180, hands: [[49.6, 75.8, 1, 0.7, 1]], feet: [[98, AN, -1]] }, b: { hip: [74, 85], t: 180, hands: [[49.6, 53.2, 1, 0.97, 0.985]] },
+    props: function (J) { return { b: K.tube(49.6, 20, 49.6, G - 2, 3.2) + K.rail(38, 62) + K.bench(24, 88, 94.6), f: K.plate(J.hand[0], 10.5) }; } };
+  EX['bench-press-close'] = { use: 'bench-press', still: 0.72, a: { hip: [74, 85], t: 180, hands: [[56, 76, 1, 0.95, 1]], feet: [[98, AN, -1]] }, m: { hands: [[50.4, 64.6]] }, b: { hip: [74, 85], t: 180, hands: [[46.4, 52.2, 1, 1, 1]] } };
+  EX['bench-press-decline'] = { v: 'side', still: 1, hot: ['chest', 'triceps'],
+    a: { hip: [74, 76], t: 164, hands: [[54.2, 74.8, 1, 0.68, 1]], feet: [['fk', -14, 78, 34]] }, m: { hands: [[49.6, 64]] },
+    b: { hip: [74, 76], t: 164, hands: [[46.6, 52.4, 1, 0.97, 0.985]], feet: [['fk', -14, 78, 34]] },
+    props: function (J) { var k = J.knee[0], a = J.ankle[0]; return { b: K.post(40, 96) + K.post(84, 86) + K.rail(40, 104) + K.tube(102, 80, 102, G - 2, 3) + K.backPad(J, -3, 14) + K.ball([k[0] - 1, k[1] + 7.4], 3.6), f: K.plate(J.hand[0], 10.5) + K.ball([a[0] + 5.6, a[1] - 3.4], 3.5) }; } };
+  EX['incline-db-press'] = { v: 'side', hot: ['chest', 'triceps'],
+    a: { hip: [78, 85], t: 210, hands: [[58.4, 64.8, 1, 0.7, 1]], feet: [[102, AN, -1]] }, m: { hands: [[54.6, 50.6]] },
+    b: { hip: [78, 85], t: 210, hands: [[52.8, 37.6, 1, 0.97, 0.985]] },
+    props: function (J, t, ex) { var d = ex.bar ? { f: K.plate(J.hand[0], 10.5) } : db(J.hand[0]); d.b = K.post(46, 78) + K.post(88, 96) + K.rail(46, 88) + K.backPad(J, -1, 12) + K.pad(76, 94.6, 94, 94); return d; } };
+  EX['incline-press'] = { use: 'incline-db-press', bar: 1, a: { hip: [78, 85], t: 210, hands: [[58.6, 63.4, 1, 0.69, 1]], feet: [[102, AN, -1]] } };
+  EX['machine-chest-press'] = { v: 'side', still: 1, hot: ['chest', 'triceps'],
+    a: { hip: [42, 85], t: -97, hands: [[50.4, 61, 1, 0.47, 1]], feet: [[66, AN, -1]] }, b: { hip: [42, 85], t: -97, hands: [[69.4, 58.6, 1, 0.95, 1]] },
+    props: function (J) { var h = J.hand[0]; return { b: K.post(24, 9) + K.rail(16, 62) + K.tube(24, 9.6, 60, 9.6, 3.1) + K.post(44, 96) + K.tube(60, 10.5, h[0] + 1.5, h[1] - 8, 2.6, 1) + K.pulley([60, 9.8]) + K.tube(24, 84, 33, 84, 2.7) + K.tube(24, 56, 30, 56, 2.7) + K.pad(33, 93.6, 56, 93.6) + K.backPad(J, 1, 1), f: K.bar(h[0] + 1.5, h[1] - 8, h[0] + 1.5, h[1] + 6.5, 3, 1) }; } };
+  /* the back leans away and the handles go up and forward: they swing about a hinge behind the head */
+  EX['machine-incline-press'] = { v: 'side', still: 1, hot: ['chest', 'triceps'],
+    at: function (t) { var a = mix(40, 4, t) * RAD; return { hip: [43, 85], t: -115, head: 9, hands: [[15 + 37.6 * Math.cos(a), 31 + 37.6 * Math.sin(a), 1, mix(0.52, 0.95, t), 1]], feet: [[67, AN, -1]] }; },
+    props: function (J) { var h = J.hand[0]; return { b: K.post(15, 26) + K.rail(8, 62) + K.tube(15, 80, 33, 88, 2.7) + K.tube(15, 54, 24, 58, 2.7) + K.post(45, 96) + K.tube(15, 31, h[0], h[1], 2.6, 1) + K.pulley([15, 31]) + K.pad(34, 93.6, 57, 93.6) + K.backPad(J, 1, 1), f: K.grip(h) }; } };
+  /* the body is one line from the heels to the head and turns about the toes; the hands stay flat under the chest */
+  function board(ankle, y) { var L = 77.9, a = Math.asin((ankle[1] - y) / L) / RAD, d = dir(-a); return { a: a, hip: add(ankle, d, 47.4), sh: add(ankle, d, L) }; }
+  EX['push-up'] = { v: 'side', hot: ['chest', 'triceps'], ecc: 1, still: 0.95, flat: [0],
+    at: function (t) { var A = [7.5, 101.5], b = board(A, mix(75.4, 97.6, t)); return { hip: b.hip, t: -b.a, head: mix(-6, -12, t), hands: [[80, 106.5, 1, mix(1, 0.675, t), 1]], feet: [[A[0], A[1], -1, 78]] }; } };
+  EX['dip'] = { v: 'side', hot: ['chest', 'triceps'], ecc: 1, still: 0.8,
+    a: { hip: [55.8, 55.2], t: -84, hands: [[58, 58, 1]], feet: [['fk', 99, 164, 112]] }, b: { hip: [48.7, 69.9], t: -62, head: -8, hands: [[58, 58, 1]], feet: [['fk', 84, 176, 122]] },
+    props: function () { return { b: K.tube(40, 58.6, 80, 58.6, 2.6) + K.rail(62, 92), f: K.post(80, 60) + K.tube(40, 60.4, 80, 60.4, 3.2) }; } };
+  EX['bench-dip'] = { v: 'side', hot: ['triceps', 'chest'], ecc: 1, still: 0.8, flat: [180], el: [-1],
+    a: { hip: [43.4, 74.6], t: -92, hands: [[36.4, 75.4, 1]], feet: [[74, AN, -1]] }, b: { hip: [44.6, 91], t: -91, hands: [[36.4, 75.4, 1]] },
+    props: function () { return { b: K.bench(2, 38, 81.3) }; } };
+  /* seen from the front: the arms sweep in a wide arc and meet in front of the chest */
+  EX['pec-deck'] = { v: 'front', mirror: true, seat: 1, hot: ['chest'],
+    at: function (t) { var q = mix(-8, 106, t), R = 30.9, c = Math.cos(q * RAD), s = Math.sin(q * RAD); return { hip: [60, 80], hands: [['z', R * c, 3, R * s, s, 0.4, -c]], feet: [SIT] }; },
+    props: function (J) { return { b: stool(89).concat([rest(24, 74, 15)]), f: J.hand.map(function (h) { return K.bar(h[0], h[1] - 9, h[0], h[1] + 7, 3.4, 1); }) }; } };
+  /* pulleys at shoulder height: the hands meet in front of the chest; pulleys high: they meet in front of the hips */
+  EX['cable-fly'] = { v: 'front', mirror: true, hot: ['chest'],
+    at: function (t) { var h = slerp([31, -1, -5], [-9, 5.5, 29], t); return { hip: [60, 58.3], hands: [['z', h[0], h[1], h[2], 0.8, 0.2, -0.8]], feet: [[52.5, AN, 1]] }; },
+    props: function (J) { return { b: K.mast(6) + K.mast(114) + K.pulley([8, 30]) + K.pulley([112, 30]), f: K.cable([8, 30], J.hand[0]) + K.cable([112, 30], J.hand[1]) + K.grip(J.hand[0]) + K.grip(J.hand[1]) }; } };
+  EX['cable-fly-high'] = { v: 'front', mirror: true, hot: ['chest'],
+    at: function (t) { var h = slerp([31, -7, -4], [-9, 22, 20.5], t); return { hip: [60, 58.3], hands: [['z', h[0], h[1], h[2], 0.7, -0.4, -1]], feet: [[52.5, AN, 1]] }; },
+    props: function (J) { return { b: K.mast(6) + K.mast(114) + K.pulley([8, 9]) + K.pulley([112, 9]), f: K.cable([8, 9], J.hand[0]) + K.cable([112, 9], J.hand[1]) + K.grip(J.hand[0]) + K.grip(J.hand[1]) }; } };
+  EX['low-to-high-cable-fly'] = { v: 'front', mirror: true, hot: ['chest'],
+    at: function (t) { var h = slerp([17, 27, -3], [-8.9, -15.5, 26], t); return { hip: [60, 58.3], hands: [['z', h[0], h[1], h[2], 1, 0.55, -0.35]], feet: [[52.5, AN, 1]] }; },
+    props: function (J) { return { b: K.mast(6, 46) + K.mast(114, 46) + K.pulley([8, 101]) + K.pulley([112, 101]), f: K.cable([8, 101], J.hand[0]) + K.cable([112, 101], J.hand[1]) + K.grip(J.hand[0]) + K.grip(J.hand[1]) }; } };
+  EX['db-fly'] = { v: 'front', mirror: true, hot: ['chest'], ground: false,                /* on a bench, seen from above */
+    at: function (t) { var h = slerp([31.4, 0, 1], [-5, 1, 31], t); return { hip: [60, 66], hands: [['z', h[0], h[1], h[2], 0.8, 0.5, -0.8]], feet: [['p', 50.6, 88, 47.8, 101]] }; },
+    props: function (J) { return { b: '<rect class="il-pf" x="47" y="6" width="26" height="76" rx="6"/>', f: K.dbEnd(J.hand[0]) + K.dbEnd(J.hand[1]) }; } };
+  EX['pullover'] = { v: 'side', hot: ['chest', 'back'], el: [-1],
+    a: { hip: [78, 85], t: 180, hands: [['fk', 173, 163]], feet: [[102, AN, -1]] }, b: { hip: [78, 85], t: 180, hands: [['fk', 275, 262]] },
+    props: function (J) { var f = sub(J.hand[0], J.el[0]); return { b: K.bench(30, 92, 94.6), f: K.dbSide(J.hand[0], Math.atan2(f[1], f[0]) / RAD), hold: true }; } };
+
+  /* ================= BACK ================= */
+  /* seated, seen from behind: the bar keeps its grip and comes down in front of the face to the upper chest */
+  EX['lat-pulldown'] = { v: 'back', mirror: true, seat: 1, hot: ['back', 'biceps'],
+    at: function (t) { return { hip: [60, 85], sy: mix(-2.4, 1, t), hands: [[37, mix(22.6, 59, t), -1]], feet: [SIT] }; },
+    props: function (J) { var y = J.hand[0][1] - 0.4; return { b: K.tube(44, 3.4, 76, 3.4, 3.2) + K.cable([60, 3], [60, y]), l: stool(95, 113), f: K.bar(J.hand[0][0] - 9, y, J.hand[1][0] + 9, y, 2.8) }; } };
+  /* a short handle, the palms facing each other: the elbows come down in front, not to the sides */
+  EX['lat-pulldown-neutral'] = { v: 'back', mirror: true, seat: 1, under: 1, hot: ['back', 'biceps'],
+    at: function (t) { var z = mix(0, 9, t); return { hip: [60, 85], sy: mix(-2.4, 1, t), hands: [['z', -1.5, mix(-32.5, 1.5, t) + 0.17 * z, z, mix(0.7, 0.45, t), mix(0.5, 1, t), 0.5]], feet: [SIT] }; },
+    props: function (J) { var y = J.hand[0][1] - 0.4, a = J.hand[0][0], b = J.hand[1][0]; return { b: K.tube(44, 3.4, 76, 3.4, 3.2) + K.cable([60, 3], [60, y - 5]) + K.bar(a, y - 5, b, y - 5, 2.2) + K.bar(a, y - 5, a, y + 3, 2.4, 1) + K.bar(b, y - 5, b, y + 3, 2.4, 1), l: stool(95, 113) }; } };
+  function rig(x) { return { b: K.tube(x ? 60 - x : 30, 10, x ? 60 - x : 30, 0, 3) + K.tube(x ? 60 + x : 90, 10, x ? 60 + x : 90, 0, 3), f: K.bar(24, 11, 96, 11, 3.1) }; }
+  /* from a dead hang until the chin is over the bar */
+  function hang(grip, su, sf, low) { return function (t) { var y = mix(low || 77.8, 43.4, t); return { hip: [60, y], sy: mix(-3.4, 1, smooth(0, 0.35, t)), hands: [[grip, 12.4, -1, mix(1, su || 1, t), mix(1, sf || 1, t)]], feet: [[56, y + 33.2, 1, 0, 1, 0.42]] }; }; }
+  EX['pull-up'] = { v: 'back', mirror: true, ground: false, hot: ['back', 'biceps'], at: hang(42.5), props: function () { return rig(); } };
+  EX['pull-up-assisted'] = { v: 'back', mirror: true, ground: false, hot: ['back', 'biceps'], at: hang(42.5), props: function (J) { var y = J.knee[0][1] + 8.6, r = rig(); r.b += K.tube(60, y + 2, 60, 122, 4.2) ; r.t = K.pad(48, y, 72, y, 6.4); return r; } };
+  EX['chin-up'] = { v: 'back', mirror: true, ground: false, under: 1, hot: ['biceps', 'back'],
+    at: function (t) { var p = hang(50.4, 1, 1, 78.5)(t), so = p.hip[1] - 30.5 + 1 + p.sy, z = mix(0, 7, t); p.hands = [['z', -0.9, 12.4 - so + 0.17 * z, z, mix(0.7, 0.42, t), mix(0.5, 1, t), 0.5]]; return p; }, props: function () { return rig(); } };
+  EX['dead-hang'] = { v: 'back', mirror: true, ground: false, hot: ['forearms'], a: { hip: [60, 77.8], sy: -3.4, hands: [[42.5, 12.4, -1]], feet: [[56, 111, 1, 0, 1, 0.42]] }, props: function () { return rig(); } };
+  EX['straight-arm-pulldown'] = { v: 'side', hot: ['back'], el: [-1],
+    a: { hip: [44, 59.4], t: -70, head: -8, hands: [['fk', -20, -27]], feet: [[47, AN, -1]] }, b: { hip: [44, 59.4], t: -70, head: -8, hands: [['fk', 98, 91]] },
+    props: function (J) { return { b: K.stack(108) + K.pulley([103, 8]) + K.cable([103, 8], J.hand[0]), f: K.grip(J.hand[0], 2) }; } };
+  /* hips back, the back flat and still; the bar hangs under the shoulders and is pulled to the waist */
+  EX['bent-row'] = { v: 'side', still: 0.45, hot: ['back', 'biceps'], el: [-1],
+    a: { hip: [32, 62], t: -27, head: -14, sx: 1.6, hands: [[58.6, 81.6, 1]], feet: [[48, AN, -1]] }, b: { hip: [32, 62], t: -27, head: -14, sx: -0.8, hands: [[46.8, 62.6, 1]] },
+    props: function (J) { return { f: K.plate(J.hand[0], 9) }; } };
+  EX['t-bar-row'] = { use: 'bent-row', a: { hip: [32, 62], t: -30, head: -14, sx: 1.6, hands: [[57.4, 79.8, 1]], feet: [[48, AN, -1]] }, b: { hip: [32, 62], t: -30, head: -14, sx: -0.8, hands: [[48.4, 63, 1]] },
+    props: function (J) { var h = J.hand[0], o = [2, 106.8], d = unit(sub(h, o)); return { n: K.bar(o[0], o[1], h[0] + d[0] * 13, h[1] + d[1] * 13, 2.6), f: K.plate(add(h, d, 9), 7.4) + K.grip(h) }; } };
+  EX['db-row'] = { v: 'side', still: 0.5, hot: ['back', 'biceps'], flat: [null, 0], el: [-1, -1],
+    a: { hip: [42, 62], t: -14, head: -16, sx: 1.6, hands: [[72.6, 88.6, 1], [75, 85.5, 1]], feet: [[34, AN, -1], [26.4, 84.8, -1, 176]] }, b: { hip: [42, 62], t: -14, head: -16, sx: -0.6, hands: [[56, 66.4, 1], [75, 85.5, 1]] },
+    props: function (J) { return { b: K.bench(38, 106, 91.4), f: K.dbEnd(J.hand[0]) }; } };
+  EX['chest-supported-row'] = { v: 'side', still: 0.45, hot: ['back', 'biceps'], el: [-1],
+    a: { hip: [44, 70], t: -40, head: -20, sx: 1.4, hands: [[68.4, 84.4, 1]], feet: [[14, 101.6, -1, 72]] }, b: { hip: [44, 70], t: -40, head: -20, sx: -1, hands: [[56.4, 66.4, 1]] },
+    props: function (J) { var a = S(J, 5, 8.4), b = S(J, 27.5, 11.2), h = J.hand[0], o = [20.8, 103], d = unit(sub(h, o)), e = add(h, d, 9); return { b: K.tube(70, 66, 86, G - 2, 3.2) + K.post(58, 74) + K.rail(14, 96) + K.pad(a[0], a[1], b[0], b[1]), n: K.bar(o[0], o[1], h[0] + d[0] * 13, h[1] + d[1] * 13, 2.8) + K.pulley(o), f: K.plate(e, 7.4) + K.grip(h) }; } };
+  EX['seated-cable-row'] = { v: 'side', hot: ['back', 'biceps'], el: [-1],
+    a: { hip: [36, 88], t: -73, sx: 2, hands: [[77.6, 69, 1]], feet: [[81.4, 93, -1, -72]] }, b: { hip: [36, 88], t: -95, sx: -1.2, hands: [[43.4, 74.6, 1]] },
+    props: function (J) { return { b: K.rail(20, 110) + K.bench(20, 52, 97.4) + K.stack(110) + K.pulley([104, 73]) + K.tube(88.6, 84, 86.4, 102, 4.6) + K.tube(87, 100, 94, G - 2, 3) + K.cable(J.hand[0], [104, 73]), f: K.grip(J.hand[0]) }; } };
+  EX['seated-machine-row'] = { v: 'side', hot: ['back', 'biceps'], el: [-1],
+    a: { hip: [40, 85], t: -86, sx: 2.2, hands: [[74.4, 63, 1]], feet: [[66, AN, -1]] }, b: { hip: [40, 85], t: -88, sx: -1.4, hands: [[52.4, 66.4, 1]] },
+    props: function (J) { var h = J.hand[0]; return { b: K.rail(26, 100) + K.post(42, 96) + K.pad(28, 93.6, 54, 93.6) + K.mast(96, 30) + K.tube(96, 78, 57, 72, 3) + K.pad(53.4, 59, 53.4, 76, 6.4) + K.tube(92, 34, h[0] + 1, h[1] - 6, 2.7, 1) + K.pulley([92, 34]), f: K.bar(h[0] + 1, h[1] - 6, h[0] + 1, h[1] + 6, 2.8, 1) }; } };
+
+  /* a barbell from the floor to the hips: straight up beside the shins; the knees open first, then the back comes up */
+  var LIFT = { back: at([[0, -24], [0.42, -33], [0.7, -48], [0.85, -64], [1, -90]]), lean: at([[0, 63.6], [0.42, 64], [0.7, 61], [0.85, 58.9], [1, 56.6]]) };
+  function pull(u) {
+    var by = mix(97.6, 60.7, u), bx = 61.8, sx = LIFT.lean(u), sh = [sx, by - Math.sqrt(33.15 * 33.15 - (sx - bx) * (sx - bx))], a = LIFT.back(u);
+    return { hip: sub(sh, [30.5 * Math.cos(a * RAD), 30.5 * Math.sin(a * RAD)]), t: a, head: mix(-20, 0, smooth(0.2, 0.95, u)), hands: [[bx, by, 1]], feet: [[56.5, AN, -1]] };
+  }
+  EX['deadlift'] = { v: 'side', hot: ['hams', 'glutes', 'lowback'], el: [-1], at: pull, props: function (J) { return { f: K.plate(J.hand[0], 11) }; } };
+  EX['rack-pull'] = { v: 'side', hot: ['hams', 'glutes', 'lowback'], el: [-1], at: function (t) { return pull(mix(0.4, 1, t)); },
+    props: function (J) { return { b: K.tube(40, 34, 40, G - 2, 3) + K.tube(84, 34, 84, G - 2, 3) + K.rail(40, 84) + K.tube(40, 84.8, 84, 84.8, 3), f: K.plate(J.hand[0], 11) }; } };
+  /* wide stance, seen from behind, where the muscles that do it are: the hands go straight down between the knees */
+  EX['sumo-deadlift'] = { v: 'back', mirror: true, under: 1, still: 0.4, hot: ['glutes', 'hams'],
+    at: function (t) { var y = mix(79.5, 64, t), f = mix(0.86, 1, t); return { hip: [60, y], fs: f, hands: [['p', 52.4 - 1.2 * (1 - t), mix(80.6, 51.6, t), 53, mix(97, 67.4, t)]], feet: [[33, AN, 1, 0, mix(0.98, 1, t), 1]] }; },
+    props: function (J) { return { b: K.barFront(J.hand[0], J.hand[1], 41, 11.4) }; } };
+  /* the hinge: the hips travel back, the shins stay upright, the back stays flat */
+  function hinge(q, back, deep, give) {
+    var x = 56.5 - back * Math.sin(q * Math.PI / 2), d = 47.45 - (give || 1.2) * q, a = -89 + deep * q; return { hip: [x, AN - Math.sqrt(d * d - (56.5 - x) * (56.5 - x))], t: a, head: mix(0, -16, q), feet: [[56.5, AN, -1]] };
+  }
+  function shoulderOf(p) { return add(p.hip, dir(p.t), 30.5); }
+  function holdBar(p, x) { var s = shoulderOf(p); p.hands = [[x, s[1] + Math.sqrt(33.1 * 33.1 - (x - s[0]) * (x - s[0])), 1]]; return p; }
+  EX['romanian-deadlift'] = { v: 'side', hot: ['hams', 'glutes'], ecc: 1, el: [-1], at: function (t) { return holdBar(hinge(t, 19.5, 71), mix(62.4, 59.4, t)); }, props: function (J) { return { f: K.plate(J.hand[0], 9) }; } };
+  EX['romanian-deadlift-db'] = { use: 'romanian-deadlift', props: function (J) { return db(J.hand[0]); } };
+  EX['romanian-deadlift-single'] = { v: 'side', hot: ['hams', 'glutes'], ecc: 1, el: [-1, -1],
+    at: function (t) { var p = holdBar(hinge(t, 11.5, 80, 0.9), mix(58, 64.5, t)); p.feet.push(['fk', mix(96, 172, t), mix(104, 176, t), mix(20, 96, t)]); return p; },
+    props: function (J) { return db(J.hand[0]); } };
+  /* the bar lies on the upper back and the hands hold it there, elbows down */
+  var RACKED = ['fkr', 205, 3, 0.75, 0.68];
+  function onBack(J) { return add(add(J.sh, J.f2, -5.4), J.d2, -1.2); }
+  EX['good-morning'] = { v: 'side', hot: ['hams', 'glutes', 'lowback'], ecc: 1, el: [1],
+    at: function (t) { var p = hinge(t, 23, 64, 1.6); p.hands = [RACKED]; return p; }, props: function (J) { return { f: K.plate(onBack(J), 8.6) }; } };
+  ILLO.hold = { hinge: hinge, racked: RACKED, onBack: onBack, board: board };
+  EX['back-extension'] = { v: 'side', hot: ['lowback', 'glutes', 'hams'], el: [-1],
+    a: { hip: [60, 68], t: 50, head: -14, hands: [['fkr', 158, 30, 0.8, 0.72]], feet: [[26.2, 100.8, -1, 46]] }, b: { hip: [60, 68], t: -43, head: 0, hands: [['fkr', 158, 30, 0.8, 0.72]] },
+    props: function () { return { b: K.tube(62, 80, 74, G - 2, 3.2) + K.rail(16, 92) + K.tube(25, 104, 20, G - 2, 3) + K.pad(50, 82.4, 67, 68.2) + K.ball([21.4, 96.6], 3.8) }; } };
+  EX['shrug'] = { v: 'front', mirror: true, hot: ['traps'],
+    a: { hip: [60, 58.3], sy: 1, hands: [['fk', 97, 93]], feet: [[52.5, AN, 1]] }, b: { hip: [60, 58.3], sy: -4.2, hands: [['fk', 97, 93]] },
+    props: function (J) { return { f: K.dbEnd(J.hand[0]) + K.dbEnd(J.hand[1]) }; } };
+  EX['shrug-bar'] = { use: 'shrug', a: { hip: [60, 58.3], sy: 1, hands: [['fk', 92, 88]], feet: [[52.5, AN, 1]] }, b: { hip: [60, 58.3], sy: -4.2, hands: [['fk', 92, 88]] }, props: function (J) { return { f: K.barFront(J.hand[0], J.hand[1], 25, 11) }; } };
+  /* from behind: the rope comes to the face, the elbows go high and wide, the hands end beside the ears */
+  EX['face-pull'] = { v: 'back', mirror: true, under: 1, hot: ['rearDelts', 'traps'],
+    at: function (t) { var h = slerp([-6.5, -3.5, 31.6], [7, -13.5, 4.5], smooth(0, 1, t)); return { hip: [60, 58.3], hands: [['z', h[0], h[1], h[2], 1, mix(0.35, -0.05, t), mix(0, -0.55, t)]], feet: [[52.5, AN, 1]] }; },
+    props: function (J) { return { b: K.column(60, 4) + K.cable([60, 19], J.hand[0]) + K.cable([60, 19], J.hand[1]) + K.pulley([60, 19]), u: K.grip(J.hand[0]) + K.grip(J.hand[1]) }; } };
+
+  /* ================= SHOULDERS ================= */
+  /* from the collarbones to straight arms, the bar level all the way */
+  EX['ohp'] = { v: 'front', mirror: true, z: 0.84, hot: ['delts', 'triceps'],
+    at: function (t) { return { hip: [60, 58.3], sy: mix(0, -3, smooth(0.5, 1, t)), hands: [['z', 6, mix(1.6, -32.8, t), mix(5.6, 0.4, t), mix(0.6, 1, t), mix(1, 0.25, t), mix(0, -0.1, t)]], feet: [[52, AN, 1]] }; },
+    props: function (J) { return { f: K.barFront(J.hand[0], J.hand[1], 17) }; } };
+  function overhead(t) { return { hip: [60, 80], sy: mix(0, -2.6, smooth(0.5, 1, t)), hands: [['z', mix(10.4, 5.4, t), mix(-3, -32.7, t), 1, 1, mix(0.9, 0.2, t), 0]], feet: [SIT] }; }
+  EX['ohp-db'] = { v: 'front', mirror: true, z: 0.88, seat: 1, hot: ['delts', 'triceps'], at: overhead,
+    props: function (J) { return { b: stool(89).concat([rest(38, 74, 16)]), f: K.dbSide(J.hand[0], 0) + K.dbSide(J.hand[1], 0) }; } };
+  EX['ohp-machine'] = { use: 'ohp-db', props: function (J) { var a = J.hand[0], b = J.hand[1]; return { b: stool(89).concat([rest(38, 74, 16), K.mast(26, 20), K.mast(94, 20), K.tube(26, 58, a[0] - 6, a[1], 2.8, 1), K.tube(94, 58, b[0] + 6, b[1], 2.8, -1), K.pulley([26, 58]), K.pulley([94, 58])]), f: K.bar(a[0] - 6, a[1], a[0] + 5, a[1], 3) + K.bar(b[0] - 5, b[1], b[0] + 6, b[1], 3) }; } };
+  /* the palms start towards the face and turn out on the way up */
+  EX['arnold-press'] = { v: 'front', mirror: true, z: 0.88, seat: 1, hot: ['delts', 'triceps'],
+    at: function (t) { var k = smooth(0, 0.55, t); return { hip: [60, 80], sy: mix(0, -2.6, smooth(0.5, 1, t)), hands: [['z', D.rd([[0, -1.5], [0.5, 10], [1, 5.4]], t), D.rd([[0, 1], [0.4, -5], [1, -32.7]], t), D.rd([[0, 13], [0.5, 2], [1, 1]], t), mix(0.35, 1, k), mix(1, 0.4, t), mix(0.35, 0, k)]], feet: [SIT] }; },
+    props: function (J) { return { b: stool(89).concat([rest(38, 74, 16)]), f: K.dbSide(J.hand[0], 0) + K.dbSide(J.hand[1], 0) }; } };
+  EX['lateral-raise'] = { v: 'front', mirror: true, hot: ['sideDelts'],
+    a: { hip: [60, 58.3], hands: [['fk', 98, 92]], feet: [[52.5, AN, 1]] }, b: { hip: [60, 58.3], hands: [['fk', 186, 178]] },
+    props: function (J) { return { f: K.dbEnd(J.hand[0]) + K.dbEnd(J.hand[1]) }; } };
+  /* sitting, the elbows bent and the pads on the outside of the arms: the elbows go up to shoulder height */
+  EX['lateral-raise-machine'] = { v: 'front', mirror: true, seat: 1, hot: ['sideDelts'],
+    at: function (t) { var q = mix(12, 88, t) * RAD, x = 17.5 * Math.sin(q), y = 17.5 * Math.cos(q); return { hip: [60, 80], hands: [['z', x - 1, y + 4.5 - 3 * t, 14.6, x, y, -4]], feet: [SIT] }; },
+    props: function (J) {
+      var P = J.el.map(function (e, i) { var s = J.so[i], k = i ? 1 : -1, d = unit(sub(e, s)), n = [d[1] * k, -d[0] * k]; return [add(add(s, d, 9), n, 6), add(add(s, d, 18), n, 6), add(add(s, d, 14), n, 9), add(s, [k, 0], -4)]; });
+      return { b: stool(89).concat([rest(38, 74, 16)], P.map(function (p, i) { return K.tube(p[3][0], p[3][1], p[2][0], p[2][1], 2.6, i ? -1 : 1); })), f: P.map(function (p, i) { return K.pad(p[0][0], p[0][1], p[1][0], p[1][1], 4.6, i ? -1 : 1); }), hold: false };
+    } };
+  EX['cable-lateral-raise'] = { v: 'front', hot: ['sideDelts'], only: [1],
+    a: { hip: [58, 58.3], hands: [[47.6, 57.6, 1], ['fk', 112, 106]], feet: [[51, AN, 1], [65, AN, -1]] }, b: { hip: [58, 58.3], hands: [[47.6, 57.6, 1], ['fk', -5, 2]] },
+    props: function (J) { return { b: K.mast(12, 30) + K.pulley([14, 100]), f: K.cable([14, 100], J.hand[1]) + K.grip(J.hand[1]) }; } };
+  EX['front-raise'] = { v: 'side', hot: ['frontDelts'], el: [-1],
+    a: { hip: [52, 58.3], t: -89, hands: [['fk', 80, 75]], feet: [[53, AN, -1]] }, b: { hip: [52, 58.3], t: -92, hands: [['fk', -2, -7]] },
+    props: function (J) { return db(J.hand[0]); } };
+  EX['upright-row'] = { v: 'front', mirror: true, hot: ['delts', 'traps'],
+    a: { hip: [60, 58.3], hands: [[47.6, 61.6, 1]], feet: [[52.5, AN, 1]] }, b: { hip: [60, 58.3], sy: -2, hands: [[47.6, 33.4, 1]] },
+    props: function (J) { return { f: K.barFront(J.hand[0], J.hand[1], 13, 6) }; } };
+  /* seen from behind the arms start in front of the chest, out of sight, and open to the sides */
+  EX['reverse-pec-deck'] = { v: 'back', mirror: true, seat: 1, under: 1, hot: ['rearDelts', 'back'],
+    at: function (t) { var q = mix(97, -4, t), R = 31, c = Math.cos(q * RAD), s = Math.sin(q * RAD); return { hip: [60, 84.6], hands: [['z', R * c, 2, R * s, s, 0.4, -c]], feet: [SIT] }; },
+    props: function (J) { return { b: K.column(60, 12), l: stool(95, 113), m: J.hand.map(function (h) { return K.bar(h[0], h[1] - 9, h[0], h[1] + 7, 3.4, 1); }) }; } };
+  /* bent over, seen from behind: the arms hang, then rise straight out to the sides */
+  EX['reverse-fly'] = { v: 'back', mirror: true, under: 1, hot: ['rearDelts', 'back'],
+    a: { hip: [60, 61.6], fs: 0.66, hands: [['fk', 94, 90]], feet: [['z', 3.6, 45, 5, 0.05, 0, 1]] }, b: { hip: [60, 61.6], fs: 0.66, hands: [['fk', 184, 177]] },
+    props: function (J) { return { u: K.dbEnd(J.hand[0]) + K.dbEnd(J.hand[1]) }; } };
+  EX['cable-rear-fly'] = { v: 'back', mirror: true, under: 1, hot: ['rearDelts', 'back'],
+    at: function (t) { var q = mix(118, -4, t), R = 31.6, c = Math.cos(q * RAD), s = Math.sin(q * RAD); return { hip: [60, 58.3], hands: [['z', R * c, 1, R * s, s, 0.4, -c]], feet: [[52.5, AN, 1]] }; },
+    props: function (J) { return { b: K.mast(6, 4) + K.mast(114, 4) + K.pulley([9, 24]) + K.pulley([111, 24]) + K.cable([111, 24], J.hand[0]) + K.cable([9, 24], J.hand[1]), u: K.grip(J.hand[0]) + K.grip(J.hand[1]) }; } };
+})();
+
+/* Poses, 2 of 4: arms, legs and core. The conventions are at the top of illo-poses.js. */
+(function () {
+  'use strict';
+  var EX = ILLO.EX, U = ILLO._, K = ILLO.kit, D = ILLO.draw, H = ILLO.hold, SEAT = ILLO.sit, dir = U.dir, add = U.add, sub = U.sub, unit = U.unit, smooth = U.smooth, G = U.G, RAD = U.RAD, AN = 105.8;
+  function mix(a, b, t) { return a + (b - a) * t; }
+  function deg(v) { return Math.atan2(v[1], v[0]) / RAD; }
+  function lower(J, i) { return deg(sub(J.hand[i || 0], J.el[i || 0])); }             /* the way a forearm points */
+  function db(p) { return K.pair(K.dbEnd(p)); }
+  /* a roller on the shin (side 1) or behind the ankle (side -1) */
+  function roller(J, i, side) { var s = unit(sub(J.ankle[i], J.knee[i])); return K.ball(add(add(J.ankle[i], s, -2.6), [s[1] * J.face, -s[0] * J.face], 6 * side), 3.8); }
 
   /* ================= ARMS ================= */
-  EX['curl'] = { v: 'side', hot: ['biceps'],
-    a: { hip: [52, 58], t: -90, hands: [['fk', 91, 84]], feet: [[53, AN, -1]] },
-    b: { hip: [52, 58], t: -90, hands: [['fk', 93, -62]] },
-    props: function (J, t, ex) { var h = J.hand[0]; return { f: [ex.db ? dbEnd(h) : ex.ham ? dbSide(h, Math.atan2(J.hand[0][1] - J.el[0][1], J.hand[0][0] - J.el[0][0]) * 180 / Math.PI - 90) : plate(h, 6.2)] }; } };
+  /* the upper arm stays at the side; only the forearm moves */
+  EX['curl'] = { v: 'side', hot: ['biceps'], el: [-1],
+    a: { hip: [52, 58.3], t: -90, hands: [['fk', 92, 84]], feet: [[53, AN, -1]] }, b: { hip: [52, 58.3], t: -91, hands: [['fk', 88, -60]] },
+    props: function (J, t, ex) { var h = J.hand[0]; return ex.db ? db(h) : ex.ham ? K.pair(K.dbSide(h, lower(J) - 90)) : { f: K.plate(h, 7.4) }; } };
   EX['curl-db'] = { use: 'curl', db: 1 };
   EX['hammer-curl'] = { use: 'curl', ham: 1, hot: ['biceps', 'forearms'] };
-  EX['curl-cable'] = { v: 'side', hot: ['biceps'],
-    a: { hip: [46, 58], t: -90, hands: [['fk', 91, 80]], feet: [[47, AN, -1]] },
-    b: { hip: [46, 58], t: -90, hands: [['fk', 93, -60]] },
-    props: function (J) { var h = J.hand[0]; return { b: stack(108).concat([pulley([103, 103]), cable([103, 103], h)]), f: [grip(h)] }; } };
-  EX['incline-db-curl'] = { v: 'side', hot: ['biceps'],
-    a: { hip: [66, 86], t: 242, hands: [['fk', 92, 86]], feet: [[92, AN, -1]] },
-    b: { hip: [66, 86], t: 242, hands: [['fk', 95, -56]] },
-    props: function (J) { return { b: [post(48, 76, 48, G - 1), post(76, 96, 76, G - 1), backPad(J, 12), pad(62, 95, 82, 94)], f: [dbEnd(J.hand[0])] }; } };
-  EX['preacher-curl'] = { v: 'side', hot: ['biceps'],
-    a: { hip: [36, 85], t: -70, hands: [['fk', 52, 44]], feet: [[60, AN, -1]] },
-    b: { hip: [36, 85], t: -70, hands: [['fk', 52, -80]] },
-    props: function (J) { var s = J.sh, e = J.el[0]; return { b: [post(60, 76, 62, G - 1), base(22, 74), post(36, 96, 36, G - 1), pad(26, 93.6, 46, 93.6), pad(s[0] + 1, s[1] + 7.5, e[0] + 5.5, e[1] + 7)], f: [plate(J.hand[0], 5.6)] }; } };
-  EX['triceps-pushdown'] = { v: 'side', hot: ['triceps'],
-    a: { hip: [46, 58], t: -83, hands: [['fk', 96, -28]], feet: [[47, AN, -1]] },
-    b: { hip: [46, 58], t: -83, hands: [['fk', 96, 86]] },
-    props: function (J) { var h = J.hand[0]; return { b: stack(108).concat([pulley([103, 8]), cable([103, 8], h)]), f: [L(h[0] - 4.5, h[1], h[0] + 5, h[1], 3.4, 'w')] }; } };
-  EX['overhead-triceps'] = { v: 'side', z: 0.9, hot: ['triceps'],
-    a: { hip: [56, 60], t: -74, hands: [['fk', -72, 150]], feet: [[45, AN, -1], [68, AN, -1]] },
-    b: { hip: [56, 60], t: -74, hands: [['fk', -70, 296]] },
-    props: function (J) { var h = J.hand[0]; return { b: stack(10).concat([pulley([14, 60]), cable([14, 60], h)]), f: [grip(h)] }; } };
-  EX['overhead-db-ext'] = { v: 'side', z: 0.86, hot: ['triceps'],
-    a: { hip: [56, 58], t: -90, hands: [['fk', -86, 152]], feet: [[57, AN, -1]] },
-    b: { hip: [56, 58], t: -90, hands: [['fk', -88, 268]] },
-    props: function (J) { return { f: [dbEnd(J.hand[0])] }; } };
-  EX['skullcrusher'] = { v: 'side', hot: ['triceps'],
-    a: { hip: [78, 85], t: 180, hands: [['fk', 258, 164]], feet: [[102, AN, -1]] },
-    b: { hip: [78, 85], t: 180, hands: [['fk', 264, 270]] },
-    props: function (J) { return { b: bench(30, 92, 94.6), f: [plate(J.hand[0], 5.8)] }; } };
-  EX['kickback'] = { v: 'side', hot: ['triceps'],
-    a: { hip: [40, 63], t: -14, head: -24, hands: [['fk', 176, 96], [70, 86, -1]], feet: [[33, AN, -1], [53, AN, -1]] },
-    b: { hip: [40, 63], t: -14, head: -24, hands: [['fk', 176, 180], [70, 86, -1]] },
-    props: function (J) { return { b: bench(60, 104, 91.4), f: [dbEnd(J.hand[0])] }; } };
-  EX['wrist-curl'] = { v: 'side', hot: ['forearms'],
-    a: { hip: [38, 85], t: -64, head: 20, hands: [[73, 79.5, 1]], feet: [[64, AN, -1]] },
-    b: { hip: [38, 85], t: -64, head: 20, hands: [[73, 79.5, 1]] },
-    props: function (J, t) { var h = J.hand[0]; return { b: bench(24, 54, 94.6), f: [dbEnd([h[0] + 4, h[1] + 4 - 8 * t])] }; } };
+  EX['curl-cable'] = { v: 'side', hot: ['biceps'], el: [-1],
+    a: { hip: [58, 58.3], t: -91, hands: [['fk', 92, 78]], feet: [[59, AN, -1]] }, b: { hip: [58, 58.3], t: -92, hands: [['fk', 90, -58]] },
+    props: function (J) { var h = J.hand[0]; return { b: K.stack(110) + K.pulley([104, 101]), f: K.cable([104, 101], h) + K.grip(h) }; } };
+  /* facing away from the pulley, the arm behind the body all the way */
+  EX['curl-cable-behind'] = { v: 'side', hot: ['biceps'], el: [-1, -1],
+    a: { hip: [62, 58.3], t: -86, hands: [['fk', 122, 116], ['fk', 84, 70]], feet: [[58, AN, -1], [72, AN, -1]] }, b: { hip: [62, 58.3], t: -86, hands: [['fk', 112, -36], ['fk', 84, 70]] },
+    props: function (J) { var h = J.hand[0]; return { b: K.stack(12) + K.pulley([18, 98]), f: K.cable([18, 98], h) + K.grip(h) }; } };
+  EX['incline-db-curl'] = { v: 'side', hot: ['biceps'], el: [-1],
+    a: { hip: [66, 86], t: 242, hands: [['fk', 94, 87]], feet: [[92, AN, -1]] }, b: { hip: [66, 86], t: 242, hands: [['fk', 91, -52]] },
+    props: function (J) { var d = db(J.hand[0]); d.b = K.post(48, 74) + K.post(76, 96) + K.rail(48, 76) + K.backPad(J, -1, 12) + K.pad(62, 95, 82, 94); return d; } };
+  EX['preacher-curl'] = { v: 'side', hot: ['biceps'], el: [-1],
+    a: { hip: [36, 85], t: -70, hands: [['fk', 52, 46]], feet: [[62, AN, -1]] }, b: { hip: [36, 85], t: -70, hands: [['fk', 52, -78]] },
+    props: function (J) { var s = J.sh, e = J.el[0]; return { b: K.rail(22, 82) + K.post(36, 96) + K.tube(57, 76, 77, G - 2, 3.2) + K.pad(26, 93.6, 46, 93.6), n: K.pad(s[0] + 0.5, s[1] + 8.3, e[0] + 5.8, e[1] + 7), f: K.plate(J.hand[0], 6) }; } };
+  /* sitting, the elbow against the thigh */
+  EX['concentration-curl'] = { v: 'side', hot: ['biceps'], el: [-1, -1],
+    a: { hip: [36, 85], t: -52, head: 8, hands: [['fk', 84, 84], [66, 79.4, 1]], feet: [[62, AN, -1], [66, AN, -1]] }, b: { hip: [36, 85], t: -52, head: 8, hands: [['fk', 84, -66], [66, 79.4, 1]] },
+    props: function (J) { return { b: K.bench(16, 50, 94.6), f: K.dbEnd(J.hand[0]) }; } };
+  /* lying with the chest on an incline bench, the arms hanging straight down */
+  EX['spider-curl'] = { v: 'side', hot: ['biceps'], el: [-1],
+    a: { hip: [44, 70], t: -40, head: -16, hands: [['fk', 90, 86]], feet: [[14, 101.6, -1, 72]] }, b: { hip: [44, 70], t: -40, head: -16, hands: [['fk', 88, -58]] },
+    props: function (J) { var a = add(J.hip, dir(-40), 5), b = add(J.hip, dir(-40), 26), f = dir(50), d = db(J.hand[0]); a = add(a, f, 8.6); b = add(b, f, 11.2); d.b = K.tube(68, 66, 82, G - 2, 3.2) + K.post(56, 74) + K.rail(44, 92) + K.pad(a[0], a[1], b[0], b[1]); return d; } };
+  EX['triceps-pushdown'] = { v: 'side', hot: ['triceps'], el: [-1],
+    a: { hip: [62, 58.3], t: -82, hands: [['fk', 97, -30]], feet: [[61, AN, -1]] }, b: { hip: [62, 58.3], t: -82, hands: [['fk', 97, 88]] },
+    props: function (J) { var h = J.hand[0]; return { b: K.stack(108) + K.pulley([101, 8]) + K.cable([101, 8], h), f: K.grip(h, 2) }; } };
+  /* one arm: the cable comes from the other side, high; the forearm sweeps down across the body */
+  EX['triceps-cross-body'] = { v: 'front', hot: ['triceps'], only: [1], turn: -1, tri: 1.5,
+    a: { hip: [62, 58.3], hands: [[51.6, 57.6, 1], ['fk', 86, 200]], feet: [[55, AN, 1], [69, AN, -1]] }, b: { hip: [62, 58.3], hands: [[51.6, 57.6, 1], ['fk', 84, 62]] },
+    props: function (J) { return { b: K.mast(10, 4) + K.pulley([13, 10]), f: K.cable([13, 10], J.hand[1]) + K.grip(J.hand[1]) }; } };
+  /* facing away from the pulley: the elbows stay by the ears, the forearms go from behind the head to straight */
+  EX['overhead-triceps'] = { v: 'side', z: 0.9, hot: ['triceps'], el: [-1],
+    a: { hip: [54, 59.4], t: -75, head: 14, hands: [['fk', -76, 146]], feet: [[43, AN, -1], [66, AN, -1]] }, b: { hip: [54, 59.4], t: -75, head: 14, hands: [['fk', -68, 290]] },
+    props: function (J) { var h = J.hand[0]; return { b: K.stack(10) + K.pulley([16, 60]), f: K.cable([16, 60], h) + K.grip(h) }; } };
+  EX['overhead-db-ext'] = { v: 'side', z: 0.86, hot: ['triceps'], el: [-1],
+    a: { hip: [56, 58.3], t: -89, head: 13, hands: [['fk', -93, 138]], feet: [[57, AN, -1]] }, b: { hip: [56, 58.3], t: -89, head: 13, hands: [['fk', -90, 268]] },
+    props: function (J) { return { f: K.dbSide(J.hand[0], lower(J)), hold: true }; } };
+  EX['skullcrusher'] = { v: 'side', hot: ['triceps'], el: [-1],
+    a: { hip: [78, 85], t: 180, hands: [['fk', 256, 158]], feet: [[102, AN, -1]] }, b: { hip: [78, 85], t: 180, hands: [['fk', 264, 261]] },
+    props: function (J) { return { b: K.bench(30, 92, 94.6), f: K.plate(J.hand[0], 6) }; } };
+  EX['kickback'] = { v: 'side', hot: ['triceps'], flat: [null, 0], el: [-1, -1],
+    a: { hip: [40, 63], t: -15, head: -18, hands: [['fk', 170, 84], [72, 85.5, 1]], feet: [[34, AN, -1], [52, AN, -1]] }, b: { hip: [40, 63], t: -15, head: -18, hands: [['fk', 170, 171], [72, 85.5, 1]] },
+    props: function (J) { return { b: K.bench(60, 104, 91.4), f: K.dbEnd(J.hand[0]) }; } };
+  /* the forearm rests on the thigh and only the wrist moves */
+  EX['wrist-curl'] = { v: 'side', hot: ['forearms'], el: [-1],
+    a: { hip: [36, 85], t: -60, head: 14, hands: [['fk', 107, 9]], wr: [60], feet: [[60, AN, -1]] }, b: { hip: [36, 85], t: -60, head: 14, hands: [['fk', 107, 9]], wr: [-56] },
+    props: function (J) { var d = db(J.hc[0]); d.b = K.bench(20, 52, 94.6); return d; } };
 
   /* ================= LEGS ================= */
-  EX['squat'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [54, 58], t: -87, hands: [['fkr', 150, -20, 0.7, 0.5]], feet: [[57, AN, -1]] },
-    b: { hip: [44, 86], t: -56, hands: [['fkr', 150, -20, 0.7, 0.5]] },
-    props: function (J) { return { f: [plate(add(add(J.sh, J.f2, -6), J.d2, -1.5), 8.6)] }; } };
-  EX['front-squat'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [54, 58], t: -88, hands: [['fkr', 62, -62, 0.75, 0.55]], feet: [[57, AN, -1]] },
-    b: { hip: [43, 86], t: -70, hands: [['fkr', 62, -62, 0.75, 0.55]] },
-    props: function (J) { return { f: [plate(add(add(J.sh, J.f2, 7), J.d2, -1), 8.6)] }; } };
-  EX['goblet-squat'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [54, 58], t: -88, hands: [['fkr', 130, 20, 0.75, 0.6]], feet: [[57, AN, -1]] },
-    b: { hip: [43, 86], t: -68, hands: [['fkr', 130, 20, 0.75, 0.6]] },
-    props: function (J) { return { f: [C(add(J.hand[0], [1, 1], 1), 5.2)] }; } };
-  EX['hack-squat'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [62, 55], t: 238, hands: [['fkr', 110, 10, 0.6, 0.6]], feet: [[89, 92, -1, -32]] },
-    b: { hip: [75, 76], t: 238, hands: [['fkr', 110, 10, 0.6, 0.6]] },
-    props: function (J) { return { b: [L(81, G - 1, 18, 8, 3, 'e'), base(60, 108), post(92, 96, 100, G - 1), L(83.5, 100, 100.5, 89.4, 4.6, 'e'), backPad(J, 6)] }; } };
-  EX['leg-press'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [48, 92], t: 205, hands: [[54, 97, 1, 0.7, 0.7]], feet: [[68, 72, -1, -135]] },
-    b: { hip: [48, 92], t: 205, hands: [[54, 97, 1, 0.7, 0.7]], feet: [[81, 59, -1, -135]] },
-    props: function (J) { var a = add(J.ankle[0], [0.707, -0.707], 3.6); return { b: [L(60, 104, 110, 54, 2.6, 'e'), base(34, 106), backPad(J, 8), pad(51, 103.4, 61, 101.8)], f: [L(a[0] + 7.4, a[1] + 7.4, a[0] - 8.5, a[1] - 8.5, 4.6, 'w'), C(add(a, [0.707, -0.707], 5.5), 4.2)] }; } };
-  EX['leg-press-calf-raise'] = { v: 'side', hot: ['calves'],
-    a: { hip: [48, 92], t: 205, hands: [[54, 97, 1, 0.7, 0.7]], feet: [[80, 60.6, -1, -152]] },
-    b: { hip: [48, 92], t: 205, hands: [[54, 97, 1, 0.7, 0.7]], feet: [[81.8, 57.6, -1, -106]] },
-    props: function (J) { var a = add(J.toe[0], [0.707, -0.707], 2.4); return { b: [L(60, 104, 110, 54, 2.6, 'e'), base(34, 106), backPad(J, 8), pad(51, 103.4, 61, 101.8)], f: [L(a[0] + 12, a[1] + 12, a[0] - 4, a[1] - 4, 4.6, 'w'), C(add(add(a, [0.707, 0.707], 4), [0.707, -0.707], 5.5), 4.2)] }; } };
-  EX['leg-extension'] = { v: 'side', hot: ['quads'],
-    a: { hip: [44, 79], t: 256, hands: [[49, 86, 1, 0.7, 0.7]], feet: [['fk', -3, 97, 8]] },
-    b: { hip: [44, 79], t: 256, hands: [[49, 86, 1, 0.7, 0.7]], feet: [['fk', -3, 2, -80]] },
-    props: function (J) { return { b: [post(50, 90, 50, G - 1), base(34, 74), pad(36, 87.4, 64, 87.4), backPad(J, 2), L(J.knee[0][0], J.knee[0][1] + 7, J.ankle[0][0], J.ankle[0][1], 1.6, 'e')], f: [roller(J, 0, 1)] }; } };
-  EX['seated-leg-curl'] = { v: 'side', hot: ['hams'],
-    a: { hip: [42, 77], t: -84, hands: [[57, 67, 1, 0.8, 0.8]], feet: [['fk', 2, 8, -70]] },
-    b: { hip: [42, 77], t: -84, hands: [[57, 67, 1, 0.8, 0.8]], feet: [['fk', 2, 112, 30]] },
-    props: function (J) { return { b: [post(44, 88, 44, G - 1), base(30, 70), pad(32, 85.4, 58, 85.4), backPad(J, 2)], f: [roller(J, 0, -1), L(54, 69.6, 66, 70, 5, 'w')] }; } };
-  EX['lying-leg-curl'] = { v: 'side', face: -1, hot: ['hams'],
-    a: { hip: [60, 80], t: 182, hands: [[36, 93, 1, 0.8, 0.8]], feet: [['fk', 4, 7, 96]] },
-    b: { hip: [60, 80], t: 182, hands: [[36, 93, 1, 0.8, 0.8]], feet: [['fk', 4, -102, -12]] },
-    props: function (J) { return { b: bench(18, 86, 89.6), f: [roller(J, 0, -1)] }; } };
-  EX['lunge'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [54, 62], t: -88, hands: [['fk', 91, 88]], feet: [[72, AN, -1], [29, 100.5, -1, 70]] },
-    b: { hip: [52, 80.5], t: -84, hands: [['fk', 91, 88]] },
-    props: function (J) { return { f: [dbEnd(J.hand[0])] }; } };
-  EX['bulgarian-split-squat'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [53, 61], t: -86, hands: [['fk', 91, 88]], feet: [[68, AN, -1], [25, 86.5, -1, 165]] },
-    b: { hip: [49, 80], t: -76, hands: [['fk', 91, 88]] },
-    props: function (J) { return { b: bench(6, 36, 93.2), f: [dbEnd(J.hand[0])] }; } };
-  EX['step-up'] = { v: 'side', z: 0.86, hot: ['quads', 'glutes'],
-    a: { hip: [48, 58], t: -82, hands: [['fk', 91, 88]], feet: [[70, 90.6, -1], [44, AN, -1]] },
-    b: { hip: [70, 43.2], t: -90, hands: [['fk', 91, 88]], feet: [[70, 90.6, -1], [64, 90.6, -1]] },
-    props: function (J) { return { b: ['<rect x="58" y="94" width="42" height="14.5" rx="2.5" class="epf"/>'], f: [dbEnd(J.hand[0])] }; } };
-  EX['hip-thrust'] = { v: 'side', hot: ['glutes', 'hams'],
-    a: { hip: [57, 97], t: 214, head: -14, hands: [['fkr', 196, 170, 0.9, 0.8]], feet: [[87, AN, -1]] },
-    b: { hip: [63, 80.5], t: 180, head: 0, hands: [['fkr', 196, 176, 0.9, 0.8]] },
-    props: function (J) { return { b: bench(8, 36, 90.4), f: [plate(add(J.hip, J.f1, 4), 10)] }; } };
-  EX['glute-bridge'] = { v: 'side', hot: ['glutes', 'hams'],
-    a: { hip: [58, 101], t: 181, head: 0, hands: [['fk', 3, 6]], feet: [[87, AN, -1]] },
-    b: { hip: [61, 85], t: 152, head: 28, hands: [['fk', 3, 6]] } };
-  EX['pull-through'] = { v: 'side', hot: ['glutes', 'hams'],
-    a: { hip: [50, 62], t: -26, head: -22, hands: [[57, 73, 1]], feet: [[59, AN, -1]] },
-    b: { hip: [57, 58], t: -88, head: 0, hands: [[59, 64, 1]] },
-    props: function (J) { return { b: stack(10).concat([pulley([14, 101]), cable([14, 101], J.hand[0])]), f: [grip(J.hand[0])] }; } };
-  EX['kb-swing'] = { v: 'side', hot: ['glutes', 'hams'],
-    a: { hip: [46, 64], t: -32, head: -24, hands: [['fk', 130, 124]], feet: [[57, AN, -1]] },
-    b: { hip: [55, 58], t: -90, head: 0, hands: [['fk', -4, -8]] },
-    props: function (J) { var d = unit(sub(J.hand[0], J.el[0])); return { f: [ring(add(J.hand[0], d, 2.5), 3, 1.8), C(add(J.hand[0], d, 8), 5.4)] }; } };
-  EX['glute-kickback'] = { v: 'side', hot: ['glutes'],
-    a: { hip: [50, 58], t: -70, hands: [[82, 44, 1]], feet: [['fk', 80, 98, 10], [50, AN, -1]] },
-    b: { hip: [50, 58], t: -66, hands: [[82, 44, 1]], feet: [['fk', 140, 128, 55], [50, AN, -1]] },
-    props: function (J) { return { b: stack(100).concat([L(100, 44, 82, 44, 3, 'e'), pulley([96, 103]), cable([96, 103], J.ankle[0])]) }; } };
-  EX['hip-abduction'] = { v: 'front', mirror: true, hot: ['glutes'],
-    a: { hip: [60, 80], hands: [[42, 82, 1]], feet: [[55, AN, 1, 0, 0.35, 1]] },
-    b: { hip: [60, 80], hands: [[42, 82, 1]], feet: [[36, 104, 1, 0, 0.8, 1]] },
-    props: function (J, t, ex) { var k = J.knee, s = ex.inner ? 1 : -1; return { b: [post(60, 90, 60, G - 1), base(46, 74), pad(46, 87.4, 74, 87.4), L(60, 30, 60, 62, 13, 'ep')], f: [C([k[0][0] + 5.6 * s, k[0][1] + 1], 3.4), C([k[1][0] - 5.6 * s, k[1][1] + 1], 3.4)] }; } };
-  EX['hip-adduction'] = { use: 'hip-abduction', inner: 1, hot: ['adductors'],
-    a: { hip: [60, 80], hands: [[42, 82, 1]], feet: [[36, 104, 1, 0, 0.8, 1]] },
-    b: { hip: [60, 80], hands: [[42, 82, 1]], feet: [[53, AN, 1, 0, 0.35, 1]] } };
-  EX['nordic'] = { v: 'side', hot: ['hams'],
-    a: { hip: [50, 80], t: -90, hands: [['fkr', 160, 50, 0.9, 0.9]], feet: [['fk', 90, 180, 180]] },
-    b: { hip: [69.7, 90.2], t: -35, hands: [['fkr', 160, 50, 0.9, 0.9]], feet: [['fk', 145, 180, 180]] },
-    props: function () { return { b: [post(28, 98, 22, G - 1), base(12, 34)], f: [C([29, 97.6], 3.6, 'epf')] }; } };
-  EX['standing-calf-raise'] = { v: 'side', hot: ['calves'],
-    a: { hip: [54, 56.3], t: -90, hands: [['fkr', 150, -10, 0.6, 0.5]], feet: [[54, 102.6, -1, -14]] },
-    b: { hip: [54.6, 48.6], t: -90, hands: [['fkr', 150, -10, 0.6, 0.5]], feet: [[55.5, 94.8, -1, 46]] },
-    props: function (J) { var y = J.sh[1] - 8; return { b: [post(96, 6, 96, G - 1), base(52, 104), L(J.sh[0], y, 96, y, 2.6, 'e'), pad(58, 106, 82, 106)], f: [L(J.sh[0] - 6, y, J.sh[0] + 6, y, 5, 'w')] }; } };
-  EX['seated-calf-raise'] = { v: 'side', hot: ['calves'],
-    a: { hip: [40, 83], t: -88, hands: [[61, 73, 1, 0.8, 0.8]], feet: [[66, 103, -1, -12]] },
-    b: { hip: [40, 83], t: -88, hands: [[61, 68, 1, 0.8, 0.8]], feet: [[66.8, 97.4, -1, 40]] },
-    props: function (J) { var k = J.knee[0]; return { b: [post(94, 60, 94, G - 1), base(28, 100), post(40, 94, 40, G - 1), pad(28, 91.6, 50, 91.6), L(k[0] + 4, k[1] - 7, 94, 72, 2.6, 'e'), pad(70, 106, 84, 106)], f: [L(k[0] - 7, k[1] - 7, k[0] + 5, k[1] - 7, 5, 'w')] }; } };
+  /* A squat from the floor up: the shin and the thigh fold, and the back leans just enough to keep the weight over the middle of the foot. */
+  function squat(t, o) {
+    var k = mix(0, o.shin || 31, t), h = mix(0, o.thigh || 95, t), A = [56, AN], kn = [A[0] + 23.5 * Math.sin(k * RAD), A[1] - 23.5 * Math.cos(k * RAD)], hip = [kn[0] - 24 * Math.sin(h * RAD), kn[1] - 24 * Math.cos(h * RAD)], a;
+    if (o.over != null) a = -Math.acos(Math.max(-0.2, Math.min(0.98, (o.over - hip[0]) / 30.5))) / RAD; else a = mix(-88, o.back, t);
+    return { hip: hip, t: a, head: mix(0, o.head == null ? -8 : o.head, t), feet: [[A[0], A[1], -1]] };
+  }
+  EX['squat'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 0.86, el: [1], at: function (t) { var p = squat(t, { over: 62.4 }); p.hands = [H.racked]; return p; },
+    props: function (J, t, ex) { var c = H.onBack(J); return { b: ex.smith ? K.tube(c[0], 4, c[0], G - 2, 3.2) + K.rail(c[0] - 14, c[0] + 14) : '', f: K.plate(c, 9.6) }; } };
+  EX['squat-smith'] = { use: 'squat', smith: 1 };
+  var FRONT = ['fkr', 80, -86, 0.85, 0.56];
+  EX['front-squat'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 0.86, el: [-1], at: function (t) { var p = squat(t, { over: 53.6, shin: 33, head: -4 }); p.hands = [FRONT]; return p; },
+    props: function (J) { return { f: K.plate(add(add(J.sh, J.f2, 6.4), J.d2, 1.4), 8.8) }; } };
+  /* one dumbbell upright against the chest */
+  EX['goblet-squat'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 0.86, el: [-1], at: function (t) { var p = squat(t, { over: 55, shin: 33, head: -4 }); p.hands = [['fkr', 146, 40, 0.78, 0.74]]; return p; },
+    props: function (J) { return { f: K.dbSide(add(add(J.hand[0], J.d2, -3.6), J.f2, 0.8), deg(J.d2)), hold: true }; } };
+  var HACK = ['fkr', 128, 20, 0.8, 0.6];
+  EX['hack-squat'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 0.86, el: [-1],
+    a: { hip: [58, 55], t: 238, hands: [HACK], feet: [[93, 86.6, -1, -32]] }, b: { hip: [71, 75.8], t: 238, hands: [HACK] },
+    props: function (J) { return { b: K.tube(77, G - 2, 14, 8, 3.1) + K.rail(54, 108) + K.tube(97, 90, 103, G - 2, 3.2) + K.tube(87.6, 94.8, 105, 84, 4.8) + K.backPad(J, -1, 8), n: shoulderPad(J, 0), f: shoulderPad(J, 1), hold: true }; } };
+  /* the pad over the shoulder, and the handle in front of it */
+  function shoulderPad(J, near) { var s = J.sh, u = J.d2, f = J.f2, a = add(add(s, u, 5.6), f, -7), b = add(add(s, u, 5.6), f, 5.4), h = J.hand[0], c = add(h, u, 4.6), d = add(h, u, -4.6); return near ? K.bar(d[0], d[1], c[0], c[1], 2.6, 1) + K.tube(b[0], b[1], c[0], c[1], 2, 1) + K.pad(a[0], a[1], b[0], b[1], 4.4, 1) : ''; }
+  /* the sled runs on its rails; the hips stay on the seat */
+  function sled(p, r, s) { var q = [p[0] + r, p[1] + r]; return K.tube(q[0] - 3.4, q[1] + 3.4, q[0] + 6.4, q[1] - 6.4, 4.2) + K.plate(add(p, [0.707, -0.707], 6.2), 6) + K.bar(q[0], q[1], p[0] - s, p[1] - s, 3.8); }
+  function pressFrame(J) { return K.tube(58, 97.4, 107, 48.4, 2.9) + K.rail(34, 108) + K.tube(103, 53, 103, G - 2, 2.9) + K.backPad(J, -1, 8) + K.pad(51, 103.4, 61, 101.8); }
+  EX['leg-press'] = { v: 'side', hot: ['quads', 'glutes'], el: [-1],
+    a: { hip: [48, 92], t: 205, hands: [[46.4, 95.2, 1, 0.94, 0.94]], feet: [[61.3, 61.7, -1, -135]] }, b: { hip: [48, 92], t: 205, hands: [[46.4, 95.2, 1, 0.94, 0.94]], feet: [[71.6, 51.4, -1, -135]] },
+    props: function (J) { return { b: pressFrame(J), n: sled(add(J.ankle[0], [0.707, -0.707], 3.6), 14.8, 8.5) }; } };
+  EX['leg-press-single'] = { use: 'leg-press', a: { hip: [48, 92], t: 205, hands: [[46.4, 95.2, 1, 0.94, 0.94]], feet: [[61.3, 61.7, -1, -135], [72, AN, -1]] }, b: { hip: [48, 92], t: 205, hands: [[46.4, 95.2, 1, 0.94, 0.94]], feet: [[71.6, 51.4, -1, -135], [72, AN, -1]] } };
+  /* only the ankles move: the balls of the feet push the sled */
+  EX['leg-press-calf-raise'] = { v: 'side', hot: ['calves'], el: [-1], toe: -135,
+    a: { hip: [48, 92], t: 205, hands: [[46.4, 95.2, 1, 0.94, 0.94]], feet: [[81.2, 58.8, -1, -154]] }, b: { hip: [48, 92], t: 205, hands: [[46.4, 95.2, 1, 0.94, 0.94]], feet: [[81.2, 58.8, -1, -104]] },
+    props: function (J) { var x = dir(J.fd[0]), b = add(add(J.ankle[0], x, 6.9), [-x[1], x[0]], 3.3), k = ((b[0] - 78) * 0.707 - (b[1] - 53) * 0.707), p = add([78, 53], [0.707, -0.707], k + 0.6); return { b: pressFrame(J), n: sled(p, 9.4, 7) }; } };
+  EX['leg-extension'] = { v: 'side', hot: ['quads'], el: [-1],
+    a: { hip: [44, 77.6], t: 256, hands: [[43.4, 79.2, 1]], feet: [['fk', -2, 96, 10]] }, b: { hip: [44, 77.6], t: 256, hands: [[43.4, 79.2, 1]], feet: [['fk', -2, 3, -76]] },
+    props: function (J) { var k = J.knee[0]; return { b: K.post(50, 90) + K.rail(34, 74) + K.tube(38, 60, 38, 88, 3) + K.pad(36, 86.2, 63, 86.2) + K.backPad(J, 0, 2) + K.tube(k[0], k[1] + 1.5, J.ankle[0][0], J.ankle[0][1], 1.8, 1) + K.pulley([k[0], k[1] + 1.5]), f: roller(J, 0, 1), hold: false }; } };
+  EX['seated-leg-curl'] = { v: 'side', hot: ['hams'], el: [-1],
+    a: { hip: [42, 73], t: -86, hands: [[59, 62.4, 1]], feet: [['fk', 1, 6, -74]] }, b: { hip: [42, 73], t: -86, hands: [[59, 62.4, 1]], feet: [['fk', 1, 112, 34]] },
+    props: function (J) { return { b: K.post(44, 84) + K.rail(30, 72) + K.pad(32, 81.6, 58, 81.6) + K.backPad(J, 0, 2) + K.tube(J.knee[0][0], J.knee[0][1] + 1.5, J.ankle[0][0], J.ankle[0][1], 1.8, 1), f: roller(J, 0, -1) + K.pad(53, 65.6, 64, 65.8, 5), hold: true }; } };
+  EX['lying-leg-curl'] = { v: 'side', face: -1, hot: ['hams'], el: [1],
+    a: { hip: [60, 80], t: 182, hands: [[34, 95, -1, 0.8, 0.8]], feet: [['fk', 3, 2, 96]] }, b: { hip: [60, 80], t: 182, hands: [[34, 95, -1, 0.8, 0.8]], feet: [['fk', 3, -112, -22]] },
+    props: function (J) { return { b: K.bench(18, 86, 89.6) + K.tube(34, 90, 34, 97, 2.4) + K.tube(J.knee[0][0], J.knee[0][1] + 1.5, J.ankle[0][0], J.ankle[0][1], 1.8, 1), f: roller(J, 0, -1), hold: false }; } };
+  /* the back knee goes down to just above the floor, the front shin stays upright */
+  EX['lunge'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 0.86, el: [-1],
+    a: { hip: [52.4, 62.6], t: -88, hands: [['fk', 91, 88]], feet: [[70, AN, -1], [29, 100.8, -1, 66]] }, b: { hip: [49.4, 80.2], t: -87, hands: [['fk', 91, 88]], feet: [[70, AN, -1], [29, 100.8, -1, 74]] },
+    props: function (J) { return db(J.hand[0]); } };
+  /* one foot leaves the floor in an arc and lands: k 0 to 1, up says how high */
+  function step(from, to, k, up) { var s = smooth(0, 1, k); return [mix(from[0], to[0], s), mix(from[1], to[1], s) - up * Math.sin(Math.PI * s)]; }
+  EX['reverse-lunge'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 0.9, el: [-1],
+    at: function (t) {
+      var k = Math.min(1, t / 0.62), f = step([60, AN], [27, 100.8], k, 5), d = smooth(0.12, 1, t);
+      return { hip: [mix(61, 48.4, smooth(0, 0.9, t)), mix(58.5, 80, d)], t: mix(-90, -85, d), hands: [['fk', 91, 88]], feet: [[63, AN, -1], [f[0], f[1], -1, mix(0, 73, smooth(0.1, 0.8, k))]] };
+    }, props: function (J) { return db(J.hand[0]); } };
+  EX['bulgarian-split-squat'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 0.86, el: [-1],
+    a: { hip: [53, 61.4], t: -87, hands: [['fk', 91, 88]], feet: [[68, AN, -1], [25, 86.6, -1, 150]] }, b: { hip: [48.6, 80.6], t: -78, hands: [['fk', 91, 88]] },
+    props: function (J) { var d = db(J.hand[0]); d.b = K.bench(6, 36, 93.4); return d; } };
+  EX['step-up'] = { v: 'side', z: 0.86, hot: ['quads', 'glutes'], el: [-1],
+    at: function (t) {
+      return { hip: [D.rd([[0, 48.4], [0.35, 57], [1, 69.4]], t), D.rd([[0, 58.4], [0.35, 55.4], [1, 43.3]], t)], t: D.rd([[0, -84], [0.4, -74], [1, -90]], t), hands: [['fk', 91, 88]],
+        feet: [[70, 90.6, -1], [D.rd([[0, 45], [0.3, 45.6], [0.62, 50], [0.86, 61], [1, 65.4]], t), D.rd([[0, AN], [0.3, 100.5], [0.62, 86.4], [0.86, 86.6], [1, 90.6]], t), -1, D.rd([[0, 0], [0.3, 40], [0.7, 24], [1, 0]], t)]] };
+    }, props: function (J) { var d = db(J.hand[0]); d.b = K.box(58, 94, 42, 15.2); return d; } };
+  /* the shoulders stay on the bench, the feet on the floor; at the top the shins stand upright and the body is level */
+  EX['hip-thrust'] = { v: 'side', hot: ['glutes', 'hams'], still: 1, el: [-1],
+    at: function (t) { var a = mix(33, 0, t), S = [32, 81.6], h = add(S, dir(a), 30.5), d1 = dir(a + 180), b = add(h, [-d1[1], d1[0]], 7.2); return { hip: h, t: 180 + a, head: 12 - a, hands: [[b[0] - 1, b[1], 1, 0.96, 0.96]], feet: [[86.6, AN, -1]] }; },
+    props: function (J) { return { b: K.bench(8, 36, 90.4), f: K.plate(add(J.hip, J.f1, 7.2), 10) }; } };
+  EX['hip-thrust-machine'] = { use: 'hip-thrust', props: function (J) { var c = add(J.hip, J.f1, 8.8), a = add(c, J.d1, 7), b = add(c, J.d1, -8); return { b: K.bench(8, 36, 90.4) + K.tube(104, 100, b[0], b[1], 2.9, -1) + K.rail(18, 110) + K.pulley([104, 100]), f: K.pad(a[0], a[1], b[0], b[1], 5.8, 1), hold: false }; } };
+  EX['glute-bridge'] = { v: 'side', hot: ['glutes', 'hams'], still: 1, flat: [0], el: [-1],
+    at: function (t) { var a = mix(0, 22.5, t), S = [29, 103]; return { hip: add(S, dir(-a), 30.5), t: 180 - a, head: a - 1, hands: [['fk', 3, 2]], feet: [[80, AN, -1]] }; } };
+  /* the rope goes between the legs: the arms are behind the near leg until the hips come through */
+  EX['pull-through'] = { v: 'side', hot: ['glutes', 'hams'], under: 1, el: [-1],
+    at: function (t) { var p = H.hinge(1 - t, 17, 64), s = add(p.hip, dir(p.t), 30.5), h = [mix(46.6, 62.8, smooth(0.1, 0.95, t)), mix(76, 60.6, t)], v = sub(h, s), l = Math.hypot(v[0], v[1]); if (l > 33.2) h = add(s, v, 33.2 / l); p.hands = [[h[0], h[1], 1]]; return p; },
+    props: function (J) { var h = J.hand[0]; return { b: K.stack(10) + K.pulley([16, 101]), n: K.cable([16, 101], h) + K.grip(h) }; } };
+  /* the hips snap forward first, the arms and the bell float up after them */
+  EX['kb-swing'] = { v: 'side', hot: ['glutes', 'hams'], under: 1, el: [-1], ms: [720, 60, 900, 60],
+    at: function (t) { var p = H.hinge(1 - smooth(0, 0.78, t), 17, 63); p.hands = [['fk', mix(131, -4, t), mix(127, -7, t)]]; return p; },
+    props: function (J) { return { n: K.bell(J.hand[0], lower(J) - 90) }; } };
+  EX['glute-kickback'] = { v: 'side', hot: ['glutes'], el: [-1], flat: null,
+    a: { hip: [50, 58.8], t: -72, hands: [[82, 44, 1]], feet: [['fk', 86, 96, 8], [51, AN, -1]] }, b: { hip: [50, 58.8], t: -66, hands: [[82, 44, 1]], feet: [['fk', 137, 140, 56], [51, AN, -1]] },
+    props: function (J) { return { b: K.stack(102) + K.tube(100, 44, 80, 44, 3) + K.pulley([96, 102]) + K.cable([96, 102], J.ankle[0]) }; } };
+  /* sitting, seen from the front: the knees open and close against the pads */
+  function knees(w) { var s = Math.sin(w * RAD), c = Math.cos(w * RAD); return { hip: [60, 80], hands: [[46.4, 81.6, 1]], feet: [['z', 24 * s + 0.4, 24.4, 23.4 * c, s, -1, c]] }; }
+  function kneePads(J, side) { return J.knee.map(function (k, i) { var s = (i ? 1 : -1) * side, x = k[0] + s * 6.6; return K.tube(60 + (i ? 7 : -7), 99, x, k[1] + 6, 2.6, i ? 1 : -1) + K.pad(x, k[1] - 5, x, k[1] + 5.6, 5, 1); }); }
+  EX['hip-abduction'] = { v: 'front', mirror: true, seat: 1, armsLow: 1, hot: ['glutes'], at: function (t) { return knees(mix(4, 43, t)); },
+    props: function (J) { return { b: SEAT.stool(89).concat([SEAT.rest(30, 74, 16)]), f: kneePads(J, 1), hold: false }; } };
+  EX['hip-adduction'] = { v: 'front', mirror: true, seat: 1, armsLow: 1, still: 0.15, hot: ['adductors'], at: function (t) { return knees(mix(43, 9, t)); },
+    props: function (J) { return { b: SEAT.stool(89).concat([SEAT.rest(30, 74, 16)]), f: kneePads(J, -1), hold: false }; } };
+  /* the knees stay on the floor and the body leans forward in one line from knee to shoulder */
+  EX['nordic'] = { v: 'side', hot: ['hams'], ecc: 1, el: [-1],
+    at: function (t) { var a = mix(0, 58, t), k = [50, 104.8]; return { hip: add(k, dir(a - 90), 24), t: a - 90, hands: [['fkr', 158, 40, 0.92, 0.92]], feet: [['p', k[0], k[1], 26.6, 105, 180]] }; },
+    props: function () { return { b: K.tube(28, 98, 22, G - 2, 3) + K.rail(12, 34), f: K.ball([29.4, 97.4], 3.8), hold: false }; } };
+  /* on the balls of the feet: the heel drops under the edge, then rises as high as it goes; the knees stay straight */
+  function calves(t, B, lo, hi) { var a = mix(lo, hi, t), x = dir(a), an = sub(sub(B, [x[0] * 6.9, x[1] * 6.9]), [-x[1] * 3, x[0] * 3]); return { an: an, a: a }; }
+  EX['standing-calf-raise'] = { v: 'side', hot: ['calves'], still: 1, el: [-1], toe: 0,
+    at: function (t) { var c = calves(t, [62, 101.4], -15, 44); return { hip: [c.an[0] + 0.4, c.an[1] - 47.5], t: -90, nk: 2.6, hands: [['fkr', 142, -2, 0.62, 0.62]], feet: [[c.an[0], c.an[1], -1, c.a]] }; },
+    props: function (J) { var y = J.sh[1] - 5.9; return { b: K.mast(98, 6) + K.rail(48, 104) + K.tube(J.sh[0], y, 98, y, 2.8) + K.box(57.6, 101.8, 24, 7), t: K.pad(J.sh[0] - 5.2, y, J.sh[0] + 4.6, y, 4.8) }; } };
+  EX['calf-raise-smith'] = { use: 'standing-calf-raise', el: [1], at: function (t) { var c = calves(t, [62, 101.4], -15, 44); return { hip: [c.an[0] + 1.4, c.an[1] - 47.5], t: -87, hands: [H.racked], feet: [[c.an[0], c.an[1], -1, c.a]] }; },
+    props: function (J) { var c = H.onBack(J); return { b: K.tube(49.4, 0, 49.4, G - 2, 3.2) + K.rail(36, 84) + K.box(57.6, 101.8, 24, 7), f: K.plate(c, 9.6) }; } };
+  EX['calf-raise-single'] = { v: 'side', z: 0.92, hot: ['calves'], still: 1, el: [-1, -1], toe: 0,
+    at: function (t) { var c = calves(t, [62, 95.4], -15, 44); return { hip: [c.an[0] + 0.4, c.an[1] - 47.5], t: -90, hands: [['fk', 91, 88], [82.6, c.an[1] - 60, 1]], feet: [[c.an[0], c.an[1], -1, c.a], ['fk', 84, 158, 110]] }; },
+    props: function (J) { return { b: K.box(57.6, 95.8, 26, 13.4) + K.tube(86, 26, 86, G - 2, 3.2), f: K.dbEnd(J.hand[0]) }; } };
+  EX['seated-calf-raise'] = { v: 'side', hot: ['calves'], still: 1, el: [-1], toe: 0,
+    at: function (t) { var c = calves(t, [72.6, 101.6], -13, 33), r = U.reach([40, 83], c.an, 24, 23.5, -1).j; return { hip: [40, 83], t: -88, hands: [[r[0] - 1.6, r[1] - 9.8, 1]], feet: [[c.an[0], c.an[1], -1, c.a]] }; },
+    props: function (J) { var k = J.knee[0]; return { b: K.post(94, 60) + K.rail(28, 100) + K.post(40, 94) + K.pad(28, 91.6, 50, 91.6) + K.tube(k[0] + 3, k[1] - 7, 94, 72, 2.7) + K.box(68.6, 102, 18, 7), f: K.pad(k[0] - 7, k[1] - 7, k[0] + 4, k[1] - 7, 5.6), hold: true }; } };
 
   /* ================= CORE ================= */
-  EX['plank'] = { v: 'side', hot: ['abs'],
-    a: { hip: [48, 89], t: -3, head: -10, hands: [['fk', 90, 2]], feet: [[2.5, 101, 1, 95]] },
-    b: { hip: [48, 88.2], t: -4, head: -10, hands: [['fk', 90, 2]] } };
-  EX['side-plank'] = { v: 'side', face: -1, hot: ['abs'],
-    a: { hip: [63, 89.5], t: 183, head: 0, hands: [['fk', 90, 0], ['fk', -90, -92]], feet: [[110, 102.6, -1, 60]] },
-    b: { hip: [63, 88.4], t: 185, head: 0, hands: [['fk', 90, 0], ['fk', -90, -92]] } };
-  EX['crunch'] = { v: 'side', hot: ['abs'],
-    a: { hip: [60, 101], t: 180, curl: 0, hands: [['fkr', 35, -120, 0.8, 0.5]], feet: [[92, AN, -1]] },
-    b: { hip: [60, 101], t: 190, curl: 36, hands: [['fkr', 35, -120, 0.8, 0.5]] } };
-  EX['sit-up'] = { v: 'side', hot: ['abs'],
-    a: { hip: [60, 101], t: 180, curl: 0, hands: [['fkr', 35, -120, 0.8, 0.5]], feet: [[92, AN, -1]] },
-    b: { hip: [60, 101], t: 242, curl: 14, hands: [['fkr', 35, -120, 0.8, 0.5]] } };
-  EX['lying-leg-raise'] = { v: 'side', hot: ['abs'],
-    a: { hip: [50, 101.5], t: 180, hands: [['fk', 4, 6]], feet: [['fk', 5, 2, -82]] },
-    b: { hip: [50, 101.5], t: 180, hands: [['fk', 4, 6]], feet: [['fk', -84, -88, -172]] } };
-  EX['hanging-leg-raise'] = { v: 'side', z: 0.86, ground: false, hot: ['abs'],
-    a: { hip: [60, 73], t: -90, curl: 0, hands: [[60, 9, 1]], feet: [['fk', 90, 92, 8]] },
-    b: { hip: [61, 72], t: -99, curl: 10, hands: [[60, 9, 1]], feet: [['fk', -8, -4, -88]] },
-    props: function () { return { b: [post(60, 6, 60, -8)], f: [C([60, 6.4], 3)] }; } };
-  EX['cable-crunch'] = { v: 'side', hot: ['abs'],
-    a: { hip: [50, 80.5], t: -75, curl: 0, hands: [['fkr', 45, -75, 0.7, 0.6]], feet: [['fk', 80, 180, 180]] },
-    b: { hip: [50, 80.5], t: -50, curl: 66, hands: [['fkr', 45, -75, 0.7, 0.6]] },
-    props: function (J) { return { b: stack(110).concat([pulley([105, 8]), cable([105, 8], J.hand[0])]), f: [grip(J.hand[0])] }; } };
-  EX['ab-wheel-rollout'] = { v: 'side', hot: ['abs'],
-    a: { hip: [28.7, 84], t: -28, head: -20, hands: [[58, 99, 1]], feet: [['fk', 62, 178, 180]] },
-    b: { hip: [55.4, 86.8], t: -2, head: -20, hands: [[111, 99, 1]], feet: [['fk', 130, 178, 180]] },
-    props: function (J) { var h = J.hand[0]; return { f: [ring([h[0], 101], 6.6, 2.6), C([h[0], 101], 2)] }; } };
-  EX['russian-twist'] = { v: 'front', hot: ['abs'],
-    a: { hip: [60, 84], t: -97, hands: [[40, 64, -1], [44, 68, 1]], feet: [[52, 104, 1, 0, 0.5, 0.8], [68, 104, -1, 0, 0.5, 0.8]] },
-    b: { hip: [60, 84], t: -83, hands: [[76, 68, -1], [80, 64, 1]] },
-    props: function (J) { return { f: [C(mid(J.hand[0], J.hand[1]), 6)] }; } };
-  EX['woodchop'] = { v: 'front', hot: ['abs'],
-    a: { hip: [60, 58.3], t: -93, hands: [[38, 20, -1], [42, 17, -1]], feet: [[51, AN, 1], [69, AN, -1]] },
-    b: { hip: [60, 58.3], t: -87, hands: [[70, 54, 1], [74, 58, 1]] },
-    props: function (J) { var m = mid(J.hand[0], J.hand[1]); return { b: [L(8, 4, 8, G - 1, 4.5, 'e'), base(2, 16), pulley([11, 9]), cable([11, 9], m)], f: [grip(m)] }; } };
+  /* one straight line from the heels to the head, the elbows under the shoulders */
+  EX['plank'] = { v: 'side', hot: ['abs'], el: [-1], a: { hip: [48.5, 93.7], t: -9.4, head: -4, hands: [['fk', 90, 1]], feet: [[1.8, 101.5, -1, 78]] } };
+  /* on the edge of the lower foot and one forearm, facing us, the body one line */
+  EX['side-plank'] = { v: 'front', hot: ['abs'], plus: ['obliques'], down: [[0.959, 0.284], [0.959, 0.284]],
+    a: { hip: [61.2, 87.2], t: 196.5, pel: -73.5, hands: [['p', 29.2, 106, 36.4, 107], ['fk', -93, -91]], feet: [['fk', 16.5, 16.5], ['fk', 16.5, 16.5]] } };
+  /* the arms crossed on the chest, so the neck stays free; the low back stays on the floor and the ribs come to the hips */
+  var EARS = ['fkr', 152, 10, 0.86, 0.74];
+  EX['crunch'] = { v: 'side', hot: ['abs'], still: 0.9, el: [-1],
+    a: { hip: [61, 103], t: 180, curl: 0, bend: [9, 28], hands: [EARS], feet: [[92, AN, -1]] }, b: { hip: [61, 103], t: 182, curl: 40, bend: [9, 28], head: 6, hands: [EARS] } };
+  EX['bicycle-crunch'] = { v: 'side', hot: ['abs'], plus: ['obliques'], period: 2600, still: 0.25, el: [-1],
+    fn: function (t) { var s = Math.sin(t * 2 * Math.PI), k = 0.5 + 0.5 * s, e = 82 + 9 * s; return { hip: [60, 101.4], t: 188, curl: 38, bend: [9, 28], head: 4, hands: [['fkr', e, -64 + 7 * s, 0.76, 0.86]], feet: [['fk', mix(-14, -112, k), mix(-4, 26, k), mix(-84, -60, k)], ['fk', mix(-112, -14, k), mix(26, -4, k), mix(-60, -84, k)]] }; } };
+  function rollUp(t, up) { return { t: up * smooth(0.2, 1, t), curl: 42 * smooth(0, 0.62, t) - 20 * smooth(0.55, 1, t), head: 8 * smooth(0, 0.4, t) }; }
+  EX['sit-up'] = { v: 'side', hot: ['abs'], el: [-1], at: function (t) { var r = rollUp(t, 56); return { hip: [60, 103], t: 180 + r.t, curl: r.curl, head: r.head, hands: [EARS], feet: [[91, AN, -1]] }; } };
+  EX['sit-up-decline'] = { v: 'side', hot: ['abs'], el: [-1],
+    at: function (t) { var r = rollUp(t, 65); return { hip: [66, 76], t: 161 + r.t, curl: r.curl, head: r.head, hands: [EARS], feet: [['fk', -20, 74, 30]] }; },
+    props: function (J) { var k = J.knee[0], a = J.ankle[0], d = dir(161), n = dir(71), p = add(add(J.hip, n, 9.4), d, -4), q = add(add(J.hip, n, 9.4), d, 46); return { b: K.post(34, 100) + K.post(78, 84) + K.rail(34, 102) + K.tube(98, 78, 98, G - 2, 3) + K.pad(p[0], p[1], q[0], q[1]) + K.ball([k[0] - 1, k[1] + 7.6], 3.6), f: K.ball([a[0] + 5.8, a[1] - 3], 3.6), hold: false }; } };
+  EX['lying-leg-raise'] = { v: 'side', hot: ['abs'], still: 0.6, flat: [0], el: [-1],
+    a: { hip: [50, 103], t: 180, hands: [['fk', 3, 2]], feet: [['fk', 2, 1, -84]] }, b: { hip: [50, 103], t: 180, hands: [['fk', 3, 2]], feet: [['fk', -86, -88, -172]] } };
+  /* the knees stay bent and come over the chest until the hips leave the floor */
+  EX['reverse-crunch'] = { v: 'side', hot: ['abs'], still: 1, flat: [0], el: [-1],
+    at: function (t) { var k = smooth(0.35, 1, t), p = { t: 180 - 34 * k, curl: 34 * k, bend: [0, 20] }; p.hip = ILLO.hipFrom([27, 103], p); p.head = 0; p.hands = [['fk', 3, 2]]; p.feet = [['fk', mix(-64, -142, t), mix(22, -30, t), mix(-60, -112, t)]]; return p; } };
+  /* hanging: the arms and the head stay, the straight legs come up to level */
+  var BRACKET = function () { return K.tube(37, -6, 37, 119, 3.3) + K.tube(37, 7.4, 60, 7.4, 2.9) + K.tube(37, 20, 46, 7.4, 2.3); };
+  EX['hanging-leg-raise'] = { v: 'side', z: 0.86, ground: false, hot: ['abs'], el: [-1],
+    a: { hip: [60.6, 73.4], t: -89, curl: 0, head: 14, hands: [[60, 9, 1]], feet: [['fk', 90, 93, 20]] }, b: { hip: [62, 72], t: -101, curl: 14, head: 12, hands: [[60, 9, 1]], feet: [['fk', -6, -3, -86]] },
+    props: function () { return { b: BRACKET(), f: K.grip([60, 8.2]) }; } };
+  EX['toes-to-bar'] = { v: 'side', z: 0.86, ground: false, hot: ['abs'], el: [-1], still: 0.8,
+    at: function (t) { var p = { t: mix(-89, -160, t), curl: mix(0, 40, t), hands: [[60, 9, 1]] }, a = mix(-2, 19.5, t) * RAD; p.head = mix(14, 14, t); p.hip = ILLO.hipFrom([60 - 33.2 * Math.sin(a), 9 + 33.2 * Math.cos(a)], p); p.feet = [['fk', mix(90, -103, t), mix(93, -100, t), mix(20, -136, t)]]; return p; },
+    props: function () { return { b: BRACKET(), f: K.grip([60, 8.2]) }; } };
+  /* on the forearm pads, back against the backrest, the knees come up past the hips */
+  EX['knee-raise'] = { v: 'side', ground: true, z: 0.92, hot: ['abs'], el: [-1], still: 0.9,
+    a: { hip: [50, 52], t: -90, curl: 0, hands: [['fk', 86, 4]], feet: [['fk', 90, 94, 24]] }, b: { hip: [51, 50.8], t: -100, curl: 12, hands: [['fk', 88, 4]], feet: [['fk', -12, 88, 34]] },
+    props: function (J) { var e = J.el[0]; return { b: K.tube(36, 6, 36, G - 2, 4) + K.rail(24, 78) + K.pad(40.6, 18, 40.6, 48, 6.4), n: K.tube(36, e[1] + 6.4, e[0] - 3, e[1] + 6.4, 2.8) + K.pad(e[0] - 3, e[1] + 6, e[0] + 12, e[1] + 6, 5), f: K.bar(e[0] + 15.6, e[1] - 5, e[0] + 15.6, e[1] + 6, 2.8, 1), hold: true }; } };
+  /* kneeling under the pulley: the hips stay, the back rounds and takes the elbows to the thighs */
+  EX['cable-crunch'] = { v: 'side', hot: ['abs'], still: 0.8, el: [-1],
+    a: { hip: [54, 81], t: -78, curl: 6, bend: [3, 28], head: 6, hands: [['fkr', 48, -72, 0.72, 0.62]], feet: [['p', 57.4, 104.8, 34, 105, 180]] }, b: { hip: [53, 81], t: -58, curl: 82, bend: [3, 28], head: 10, hands: [['fkr', 48, -72, 0.72, 0.62]], feet: [['p', 57.4, 104.8, 34, 105, 180]] },
+    props: function (J) { return { b: K.stack(110) + K.pulley([97, 8]) + K.tube(97, 5, 106, 5, 3), f: K.cable([97, 8], J.hand[0]) + K.grip(J.hand[0]) }; } };
+  EX['machine-crunch'] = { v: 'side', hot: ['abs'], still: 0.8, el: [-1],
+    a: { hip: [44, 84], t: -94, curl: 2, bend: [3, 27], hands: [['fkr', 72, -40, 0.72, 0.72]], feet: [[70, 100.6, -1, 4]] }, b: { hip: [44, 84], t: -80, curl: 50, bend: [3, 27], head: 6, hands: [['fkr', 72, -40, 0.72, 0.72]] },
+    props: function (J) { var h = J.hand[0], a = J.ankle[0]; return { b: K.tube(24, 14, 24, G - 2, 4) + K.rail(14, 84) + K.tube(24, 60, 32, 60, 2.8) + K.pad(34.6, 52, 35.6, 80, 6.2) + K.post(46, 94) + K.pad(34, 92.8, 58, 92.8) + K.tube(76, 88, 76, G - 2, 2.8) + K.tube(24, 20, h[0] - 1, h[1] - 3, 2.8, 1) + K.pulley([24, 20]), f: K.grip(h, 2.2) + K.ball([a[0] + 5.6, a[1] - 5.4], 3.6) }; } };
+  /* the knees stay put and the arms stay straight: the wheel rolls out as the hips and the shoulders open */
+  EX['ab-wheel-rollout'] = { v: 'side', hot: ['abs'], ecc: 1, still: 0.75, el: [-1],
+    at: function (t) { var k = [34, 104.8], h = add(k, dir(mix(-98, -38, t)), 24), a = mix(-23, -3, t), s = add(h, dir(a), 30.5), y = 101 - s[1]; return { hip: h, t: a, curl: 0, head: mix(4, -10, t), hands: [[s[0] + Math.sqrt(33.1 * 33.1 - y * y), 101, 1]], feet: [['p', k[0], k[1], 10.6, 105, 180]] }; },
+    props: function (J) { var h = J.hand[0]; return { n: K.plate([h[0], 101.4], 7), f: K.grip(h, 1.6) }; } };
+  /* two hands on one thing in front of a figure seen from the front: at x, y in the picture and z in front of the body, each arm from its own shoulder */
+  function both(p, x, y, z, gap, pole) {
+    var a = p.t * RAD, q = (p.tw || 0) * RAD, s = [p.hip[0] + 30.5 * Math.cos(a) * (p.fs || 1), p.hip[1] + 30.5 * Math.sin(a) * (p.fs || 1)];
+    p.hands = [-1, 1].map(function (k) { var ox = s[0] - Math.sin(a) * k * U.SW * Math.cos(q), oy = s[1] + Math.cos(a) * k * U.SW * Math.cos(q) + 1 - k * U.SW * Math.sin(q) * U.DEPTH, d = z + k * U.SW * Math.sin(q); return ['z', k * (x + k * gap - ox), y - oy - U.DEPTH * d, d, pole[0], pole[1], pole[2]]; });
+    return p;
+  }
+  /* sitting on the floor and leaning back: the trunk turns and takes the weight from hip to hip */
+  EX['russian-twist'] = { v: 'front', seat: 1, ms: [1150, 180, 1150, 180], hot: ['abs'], plus: ['obliques'], still: 0.92,
+    at: function (t) {
+      var w = mix(-1, 1, t);
+      return both({ hip: [60, 100.6], t: -90, fs: 0.92, tw: 36 * w, tp: 0, feet: [['p', 47.6, 86, 51.4, 109.2], ['p', 72.4, 86, 68.6, 109.2]] }, 60 + 24.4 * Math.sin(w * 1.15), 82.6 + 7.4 * w * w, 22 - 17 * w * w, 2.6, [1, 0.8, -0.2]);
+    }, props: function (J) { var a = J.hand[0], b = J.hand[1]; return { f: K.plate([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 7.2), hold: false }; } };
+  /* from high on one side to the hip on the other: the arms stay long, the trunk turns with them */
+  EX['woodchop'] = { v: 'front', hot: ['abs'], plus: ['obliques'], still: 0.8,
+    at: function (t) {
+      var u = 2 * t - 1;
+      return both({ hip: [mix(59, 61, t), 58.8], t: mix(-93, -87, t), tw: mix(-38, 38, t), tp: mix(-12, 12, t), feet: [[49, AN, 1], [71, AN, -1]] }, 58.6 + 18.2 * u, 35.4 + 22.4 * u, 27 - 14 * u * u, 1.6, [1, 0.5, -0.2]);
+    }, props: function (J) { var a = J.hand[0], b = J.hand[1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return { b: K.mast(8, 4) + K.pulley([11, 9]), f: K.cable([11, 9], m) + K.grip(m) }; } };
 
-  /* ================= GENERIC (custom exercises): a standing figure with the muscle group tinted ================= */
+  /* ================= YOUR OWN EXERCISES: a standing figure with its muscle group marked ================= */
   function gen(v, hot) { return { v: v, mirror: true, hot: hot, a: { hip: [60, 58.3], hands: [['fk', 100, 95]], feet: [[52.5, AN, 1]] } }; }
-  EX['m-chest'] = gen('front', ['chest']); EX['m-back'] = gen('back', ['back', 'traps']); EX['m-shoulders'] = gen('front', ['delts']);
+  EX['m-chest'] = gen('front', ['chest']); EX['m-back'] = gen('back', ['back']); EX['m-shoulders'] = gen('front', ['delts']);
   EX['m-biceps'] = gen('front', ['biceps']); EX['m-triceps'] = gen('back', ['triceps']); EX['m-forearms'] = gen('front', ['forearms']);
   EX['m-quads'] = gen('front', ['quads']); EX['m-hamstrings'] = gen('back', ['hams']); EX['m-glutes'] = gen('back', ['glutes']);
   EX['m-calves'] = gen('back', ['calves']); EX['m-core'] = gen('front', ['abs']); EX['m-cardio'] = { use: 'run' };
-
-  /* ================= CARDIO AND CARRIES (cyclic) ================= */
-  var TAU = Math.PI * 2;
-  function gait(t, amp, flex, lift) {
-    var a = t * TAU, th1 = 90 - amp * Math.sin(a), th2 = 90 + amp * Math.sin(a);
-    return [['fk', th1, th1 + 6 + flex * Math.max(0, Math.cos(a))], ['fk', th2, th2 + 6 + flex * Math.max(0, -Math.cos(a))]];
-  }
-  EX['run'] = { v: 'side', hot: ['quads', 'calves'], period: 900,
-    fn: function (t) { var a = t * TAU, g = gait(t, 34, 62); return { hip: [50, 55.5 + 1.6 * Math.cos(2 * a)], t: -80, hands: [['fk', 90 + 34 * Math.sin(a), 90 + 34 * Math.sin(a) - 88], ['fk', 90 - 34 * Math.sin(a), 90 - 34 * Math.sin(a) - 88]], feet: g }; },
-    props: function () { return { b: [L(14, G - 1, 98, G - 1, 4.5, 'e'), post(92, G - 3, 100, 54), L(100, 54, 88, 50, 3.4, 'w')] }; } };
-  EX['walk'] = { v: 'side', hot: ['glutes', 'calves'], period: 1500, rot: -7,
-    fn: function (t) { var a = t * TAU, g = gait(t, 22, 26); return { hip: [50, 57 + 0.8 * Math.cos(2 * a)], t: -76, hands: [['fk', 90 + 20 * Math.sin(a), 90 + 20 * Math.sin(a) - 30], ['fk', 90 - 20 * Math.sin(a), 90 - 20 * Math.sin(a) - 30]], feet: g }; },
-    props: function () { return { b: [L(14, G - 1, 98, G - 1, 4.5, 'e'), post(92, G - 3, 100, 54), L(100, 54, 88, 50, 3.4, 'w')] }; } };
-  EX['farmer-walk'] = { v: 'side', hot: ['forearms', 'traps'], period: 1500,
-    fn: function (t) { var a = t * TAU, g = gait(t, 20, 24); return { hip: [56, 57.4 + 0.7 * Math.cos(2 * a)], t: -90, hands: [['fk', 90, 88]], feet: g }; },
-    props: function (J) { return { f: [dbSide(add(J.hand[0], [0, 1], 2.5), 0)] }; } };
-  EX['stairs'] = { v: 'side', hot: ['quads', 'glutes'], period: 1500,
-    fn: function (t) { var a = t * TAU, k1 = 0.5 + 0.5 * Math.sin(a), k2 = 1 - k1; return { hip: [50, 50 + 1.2 * Math.cos(2 * a)], t: -80, hands: [[76, 44, 1]], feet: [['fk', 90 - 52 * k1, 90 + 28 * k1 + 4], ['fk', 90 - 52 * k2, 90 + 28 * k2 + 4]] }; },
-    props: function () { return { b: ['<path class="epf" d="M40 108.5V98H56V86H72V74H88V62H102V108.5Z"/>', post(84, 62, 88, 40), L(88, 40, 72, 44, 3.4, 'w')] }; } };
-  EX['elliptical'] = { v: 'side', hot: ['quads', 'glutes'], period: 1500,
-    fn: function (t) { var a = t * TAU, c = [54, 97]; return { hip: [50, 52 + 0.8 * Math.cos(2 * a)], t: -84, hands: [[78 + 7 * Math.sin(a), 40, 1], [78 - 7 * Math.sin(a), 40, 1]], feet: [[c[0] + 15 * Math.cos(a), c[1] + 5 * Math.sin(a), -1, 0], [c[0] - 15 * Math.cos(a), c[1] - 5 * Math.sin(a), -1, 0]] }; },
-    props: function (J) { return { b: [base(22, 104), ring([92, 94], 11, 2.6, 'e'), L(J.hand[1][0], J.hand[1][1], 84, 92, 2.4, 'e'), L(J.ankle[1][0] - 6, J.ankle[1][1] + 4.6, J.ankle[1][0] + 12, J.ankle[1][1] + 4.6, 3, 'w')], f: [L(J.hand[0][0], J.hand[0][1], 84, 92, 2.4, 'e'), L(J.ankle[0][0] - 6, J.ankle[0][1] + 4.6, J.ankle[0][0] + 12, J.ankle[0][1] + 4.6, 3, 'w')] }; } };
-  EX['bike'] = { v: 'side', hot: ['quads'], period: 1300,
-    fn: function (t) { var a = t * TAU, c = [63, 92], r = 8.5; return { hip: [44, 61], t: -58, head: -22, hands: [[85, 46, 1]], feet: [[c[0] + r * Math.cos(a), c[1] + r * Math.sin(a) - 3, -1, 12], [c[0] - r * Math.cos(a), c[1] - r * Math.sin(a) - 3, -1, 12]] }; },
-    props: function (J) { var c = [63, 92]; return { b: [base(32, 106), post(47, 70, 53, 92), post(53, 92, 63, 92), post(63, 92, 85, 64), post(85, 64, 84, 47), post(47, 92, 40, G - 1), post(90, 96, 96, G - 1), ring([90, 95], 12, 2.8, 'e'), L(38, 69.6, 51, 69.6, 5, 'w'), L(80, 46, 90, 47.5, 3.6, 'w'), L(J.ankle[1][0] + 2, J.ankle[1][1] + 3, c[0], c[1], 2.4, 'w')], f: [L(J.ankle[0][0] + 2, J.ankle[0][1] + 3, c[0], c[1], 2.4, 'w'), C(c, 2.6)] }; } };
-  EX['rower'] = { v: 'side', hot: ['back', 'quads'],
-    a: { hip: [56, 88], t: -68, hands: [[94, 71, 1]], feet: [[84, 97, -1, -50]] },
-    b: { hip: [37, 88], t: -108, hands: [[52, 75, 1]], feet: [[84, 97, -1, -50]] },
-    props: function (J) { var h = J.hand[0]; return { b: [L(20, 97.6, 100, 97.6, 3, 'e'), post(26, 98, 26, G - 1), post(98, 98, 98, G - 1), ring([105, 82], 10, 2.8, 'e'), cable(h, [100, 78]), L(89, 90, 84, 103, 4.5, 'e'), L(J.hip[0] - 7, J.hip[1] + 8, J.hip[0] + 7, J.hip[1] + 8, 4, 'w')], f: [grip(h)] }; } };
-  EX['jump-rope'] = { v: 'front', mirror: true, z: 0.9, hot: ['calves'], period: 700,
-    fn: function (t) { var a = t * TAU, hop = 4.5 * Math.pow(Math.max(0, Math.cos(a)), 2); return { hip: [60, 58.3 - hop], t: -90, hands: [['fk', 122, 150]], feet: [[54, AN - hop, 1]] , rope: 58 + 118 * Math.cos(a) }; },
-    props: function (J, t) { var y = 58 + 118 * Math.cos(t * TAU), a = J.hand[0], b = J.hand[1]; var p = '<path class="c" stroke-width="1.6" d="M' + n1(a[0]) + ' ' + n1(a[1]) + 'Q' + n1(a[0] - 26) + ' ' + n1(y) + ' 60 ' + n1(y) + 'Q' + n1(b[0] + 26) + ' ' + n1(y) + ' ' + n1(b[0]) + ' ' + n1(b[1]) + '"/>'; return y < 58 ? { b: [p] } : { f: [p] }; } };
-  EX['mountain-climber'] = { v: 'side', hot: ['abs'], period: 900,
-    fn: function (t) { var a = t * TAU, k1 = 0.5 + 0.5 * Math.sin(a), k2 = 1 - k1; return { hip: [51.5, 82], t: -19, head: -8, hands: [[79, 105.2, 1]], feet: [['fk', 160 - 92 * k1, 160 - 6 * k1, 95], ['fk', 160 - 92 * k2, 160 - 6 * k2, 95]] }; } };
 })();
 
-/* Outdoor endurance: run, ride, swim. Same mannequin, but under a sky with a sun, on a road that moves or in
-   water, so they read as a different kind of workout at a glance. The app tints these in its outdoor colour. */
+/* Poses, 3 of 4: everything that goes round: running, walking, machines, and the figures for outdoors.
+   A foot on the ground stays where it was put: the ground (or the belt) carries it back at one speed, and only then does it lift and swing. */
 (function () {
   'use strict';
-  var EX = ILLO.EX, U = ILLO._, n1 = U.n1, G = U.G, TAU = Math.PI * 2, RAD = Math.PI / 180;
-  function L(a, b, w, cls) { return '<line x1="' + n1(a[0]) + '" y1="' + n1(a[1]) + '" x2="' + n1(b[0]) + '" y2="' + n1(b[1]) + '" stroke-width="' + w + '" class="' + cls + '"/>'; }
+  var EX = ILLO.EX, U = ILLO._, K = ILLO.kit, D = ILLO.draw, n = D.n, dir = U.dir, add = U.add, smooth = U.smooth, G = U.G, RAD = U.RAD, AN = 105.8, TAU = Math.PI * 2;
+  function mix(a, b, t) { return a + (b - a) * t; }
+  function frac(x) { return x - Math.floor(x); }
+  function soft(x) { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); }
+  /* a closed curve through rows of [moment, value, value, …]: speed and change of speed both run on without a break, also from the end to the start */
+  function ring(T) {
+    var m = T.length, w = T[0].length - 1, H = T.map(function (r, i) { return frac(T[(i + 1) % m][0] - r[0]) || 1; }), Z = [], q, i, j, k, f;
+    for (q = 1; q <= w; q++) {
+      var A = T.map(function (r, i) { var e = (i + m - 1) % m, z = (i + 1) % m, o = []; for (j = 0; j < m; j++) o.push(0); o[e] += H[e]; o[i] += 2 * (H[e] + H[i]); o[z] += H[i]; o.push(6 * ((T[z][q] - r[q]) / H[i] - (r[q] - T[e][q]) / H[e])); return o; });
+      for (i = 0; i < m; i++) for (j = 0; j < m; j++) if (j !== i) { f = A[j][i] / A[i][i]; if (f) for (k = i; k <= m; k++) A[j][k] -= f * A[i][k]; }
+      Z.push(A.map(function (r, i) { return r[m] / r[i]; }));
+    }
+    return function (t) {
+      t = frac(t); var i = m - 1, z, a, b, h; while (i > 0 && T[i][0] > t) i--; if (T[i][0] > t) i = m - 1; z = (i + 1) % m; h = H[i]; b = frac(t - T[i][0]) / h; a = 1 - b;
+      return Z.map(function (M, q) { return a * T[i][q + 1] + b * T[z][q + 1] + ((a * a * a - a) * M[i] + (b * b * b - b) * M[z]) * h * h / 6; });
+    };
+  }
+  /* the ankle of a foot whose ball is at x on the ground, with the heel up by a degrees, or the toes when a is negative */
+  function plant(x, a, y) { var c = Math.cos(a * RAD), s = Math.sin(a * RAD); y = y || 108.8; return a < 0 ? [x - 9.3 + 2.4 * c + 3 * s, y + 2.4 * s - 3 * c, a] : [x - 6.9 * c + 3 * s, y - 6.9 * s - 3 * c, a]; }
+  /* One foot through a stride, from [moment, ankle, height, angle] rows. On the ground (the share s) the ball of the foot goes back at one speed from x0 to x1
+     while the heel comes up; in the air the leg folds and unfolds as it does in people: rows of [moment, thigh forward, knee bent, foot angle]. */
+  function stride(o, hip) {
+    var R = o.heel.map(function (h) { var p = plant(mix(o.x0, o.x1, h[0] / o.s), h[1]); return [h[0], p[0], p[1], p[2]]; });
+    o.air.forEach(function (r) { var h = r[1] * RAD, k = (r[1] - r[2]) * RAD; R.push([r[0], 24 * Math.sin(h) + 23.5 * Math.sin(k), hip(r[0]) + 24 * Math.cos(h) + 23.5 * Math.cos(k), r[3]]); });
+    return ring(R);
+  }
+  function feet(foot, t, x) { return [t, t + 0.5].map(function (q) { var f = foot(q); return [x + f[0], f[1], -1, f[2]]; }); }
+  function swing(t, k, amp, bend, mid) { var a = Math.sin(TAU * t) * amp; return ['fk', mid - a, mid - a - bend - k * Math.sin(TAU * t)]; }
+
+  /* ================= RUNNING AND WALKING ================= */
+  /* the hips: running, lowest in the middle of a step and highest when both feet are off the ground; walking, the other way round */
+  var bounce = ring([[0, 59.6], [0.15, 61.2], [0.31, 57.9], [0.42, 56.7], [0.5, 59.6], [0.65, 61.2], [0.81, 57.9], [0.92, 56.7]]);
+  function runY(t) { return bounce(t)[0]; }
+  function walkY(t) { return 59.3 + 0.7 * Math.cos(2 * TAU * (t - 0.06)); }
+  var RUN = { s: 0.32, x0: 17.1, x1: -13.62, heel: [[0, -5], [0.04, 0], [0.1, 0], [0.16, 2], [0.22, 12], [0.28, 34], [0.32, 50]], air: [[0.41, -11, 38, 74], [0.5, 3, 66, 82], [0.58, 18, 90, 82], [0.66, 31, 100, 72], [0.74, 39, 87, 47], [0.82, 40, 58, 17], [0.9, 34, 27, -3]] };
+  var WALK = { s: 0.62, x0: 19.5, x1: -11, heel: [[0, -17], [0.08, -3], [0.15, 0], [0.24, 0], [0.33, 2], [0.42, 9], [0.5, 21], [0.57, 37], [0.62, 48]], air: [[0.7, 12, 60, 46], [0.8, 25, 45, 10], [0.9, 24, 15, -13]] };
+  var runFoot = stride(RUN, runY), walkFoot = stride(WALK, walkY);
+  function runner(x, lean) {
+    return function (t) { return { hip: [x, runY(t)], t: lean, head: 4, hands: [swing(t + 0.75, 14, 33, 92, 97), swing(t + 0.25, 14, 33, 92, 97)], feet: feet(runFoot, t, x) }; };
+  }
+  function walker(x, lean, arms) {
+    return function (t) { return { hip: [x, walkY(t)], t: lean, hands: arms || [swing(t + 0.75, 8, 20, 22, 92), swing(t + 0.25, 8, 20, 22, 92)], feet: feet(walkFoot, t, x) }; };
+  }
+  /* the belt: its marks travel with the foot that stands on it */
+  function belt(t, o, x1, x2) { var v = (o.x0 - o.x1) / o.s, s = '', step = v / 4, x; for (x = x2 + 2 - frac(t * 4) * step; x > x1; x -= step) s += 'M' + n(Math.min(x, x2 - 2)) + ' ' + n(G + 1) + 'H' + n(Math.max(x1, Math.min(x2 - 2, x - 4))); return '<path class="il-gh il-bt" stroke-width="1" d="' + s + '"/>'; }
+  function treadmill(t, o) { return K.tube(8, G + 1.6, 100, G + 1.6, 3.4) + belt(t, o, 10, 98) + K.tube(94, G + 0.6, 101, 56, 3.2) + K.bar(101, 56, 88, 52.6, 3) + K.tube(100.4, 60, 84, 60, 2.4); }
+  EX['run'] = { v: 'side', hot: ['quads', 'calves'], period: 760, el: [-1, -1], fn: runner(50, -81), props: function (J, t) { return { b: treadmill(t, RUN) }; } };
+  EX['walk'] = { v: 'side', hot: ['glutes', 'calves'], period: 1240, rot: -7, el: [-1, -1], box: [-7, 0, 121], fn: walker(50, -77), props: function (J, t) { return { b: treadmill(t, WALK) }; } };
+  EX['farmer-walk'] = { v: 'side', hot: ['forearms', 'traps'], period: 1240, el: [-1], fn: walker(56, -89, [['fk', 91, 89]]),
+    props: function (J) { return K.pair(K.dbSide(add(J.hand[0], [0, 1], 1.5), 0)); } };
+  /* Walking lunges: step, sink until the back knee is just above the floor, rise and bring the back foot through. His hips stay in the middle of the picture. */
+  var sway = ring([[0, 0], [0.1, -2], [0.3, -9], [0.44, -13.3], [0.76, -11.3], [0.92, -0.6]]), sink = ring([[0, 66.4], [0.12, 73.6], [0.3, 80], [0.42, 80], [0.6, 69], [0.76, 59.6], [0.88, 60]]);
+  function lungeX(g) { return -20.5 + 41 * g + sway(g)[0]; }                         /* how far the hips are along one step of 41 */
+  function lungeFoot(t) {                                                          /* t runs over two steps: in front, then behind, then through the air to the front */
+    if (t < 1.44) return plant(t < 1 ? 6.9 : -34.1, -8 * (1 - soft(t / 0.14)) + 70 * soft((t - 0.72) / 0.5));
+    var q = (t - 1.44) / 0.56, s = soft(q), p = plant(-34.1, 70), e = plant(47.9, -8), u = 4 * q * (1 - q);
+    return [mix(p[0], e[0], s), mix(p[1], e[1], s) - 8 * u * u * u, mix(70, -8, s)];
+  }
+  EX['walking-lunge'] = { v: 'side', hot: ['quads', 'glutes'], period: 4400, still: 0.18, el: [-1],
+    fn: function (t) { var h = frac(t) * 2, g = frac(h), x = lungeX(g), a = lungeFoot(h < 1 ? g : g + 1), b = lungeFoot(h < 1 ? g + 1 : g); return { hip: [54, sink(g)[0]], t: -87, hands: [['fk', 91, 88]], feet: [a, b].map(function (f) { return [54 + f[0] - x, f[1], -1, f[2]]; }) }; },
+    props: function (J, t) { var g = frac(t * 2), d = K.pair(K.dbEnd(J.hand[0])), o = 54 - lungeX(g), s = '', x; for (x = o - 82; x < 140; x += 20.5) if (x > -30) s += 'M' + n(x) + ' 113.4H' + n(x + 8) + 'V114.6H' + n(x) + 'Z'; d.b = '<path class="il-gg" d="' + s + '"/>'; return d; } };
+
+  /* ================= MACHINES ================= */
+  /* the steps come down like an escalator; the standing foot rides one down, the other climbs two higher */
+  var SX = 14, SY = 11;
+  function stairFoot(t) { t = frac(t); var s = 0.6, k; if (t < s) { k = t / s; return [72 - 2 * SX * s * k, 75.6 + 2 * SY * s * k, k > 0.72 ? 26 * smooth(0.72, 1, k) : 0]; } k = (t - s) / (1 - s); var q = smooth(0, 1, k); return [mix(72 - 2 * SX * s, 72, q), mix(75.6 + 2 * SY * s, 75.6, q) - 7.5 * Math.sin(Math.PI * Math.pow(q, 0.8)), 26 * (1 - smooth(0, 0.5, k)) + 10 * Math.sin(Math.PI * q)]; }
+  EX['stairs'] = { v: 'side', hot: ['quads', 'glutes'], period: 1700, el: [-1],
+    fn: function (t) { return { hip: [52, 45.6 + 0.8 * Math.cos(2 * TAU * (t - 0.05))], t: -80, hands: [[81, 34, 1]], feet: [stairFoot(t), stairFoot(t + 0.5)].map(function (f) { return [f[0], f[1], -1, f[2]]; }) }; },
+    props: function (J, t) {
+      var o = frac(t * 2), s = '', i, x, y; for (i = 0; i < 7; i++) { x = 97 + SX - (i + o) * SX; y = 57.9 - SY + (i + o) * SY; s += (i ? 'V' : 'M112 ') + n(Math.min(108.6, Math.max(50, y))) + 'H' + n(Math.min(112, Math.max(30, x))); }
+      return { b: K.tube(108, 58, 97, 22, 3.2) + K.bar(97, 22, 86, 27, 3) + K.tube(80, 35.4, 103, 41.6, 2.8) + '<path class="il-pf" d="' + s + 'V108.6H112Z"/>' + K.rail(30, 112) + K.tube(111, 54, 111, G - 2, 3.2) };
+    } };
+  /* two long arms: the pedals ride on them between the wheel in front and the ramp behind, the handles swing against the feet */
+  function crank(t) { var a = t * TAU, c = [92 + 11.5 * Math.cos(a), 86 + 11.5 * Math.sin(a)], r = [18 + 13 * Math.cos(a) * 0.95, 101], k = 0.46; return { c: c, r: r, p: [mix(r[0], c[0], k), mix(r[1], c[1], k)] }; }
+  EX['elliptical'] = { v: 'side', hot: ['quads', 'glutes'], period: 1500, el: [-1, -1],
+    fn: function (t) { var a = crank(t).p, b = crank(t + 0.5).p, s = Math.cos(t * TAU); return { hip: [50, 49.4 + 0.7 * Math.cos(2 * t * TAU)], t: -86, hands: [[72.6 - 7.4 * s, 39, 1], [72.6 + 7.4 * s, 39, 1]], feet: [a, b].map(function (p, i) { var q = plant(p[0] + 6.9, 17 + 14 * Math.sin((t + i * 0.5) * TAU + 4.2), p[1] - 2.4); return [q[0], q[1], -1, q[2]]; }) }; },
+    props: function (J, t) {
+      var a = crank(t), b = crank(t + 0.5); function arm(q) { return K.tube(q.r[0], q.r[1], q.c[0], q.c[1], 2.6, 1) + K.bar(q.p[0] - 8, q.p[1] - 0.8, q.p[0] + 10, q.p[1] - 1.6, 2.4, 1); } function handle(h) { return K.tube(h[0], h[1], 82, 74, 2.6, 1); }
+      return { b: K.rail(12, 106) + K.tube(8, 103.2, 40, 103.2, 2.4) + K.tube(82, 78, 88, G - 2, 3.2) + K.tube(82, 76, 90, 30, 3) + K.wheel([92, 86], 15, t * TAU) + arm(b) + handle(J.hand[1]), n: arm(a), f: handle(J.hand[0]), hold: true };
+    } };
+  /* the foot on a pedal: flat on the way down, the heel up on the way back */
+  function cycle(hx, hy, c, r, t, lift) { var a = t * TAU; return [0, Math.PI].map(function (o) { var p = [c[0] + r * Math.cos(a + o), c[1] + r * Math.sin(a + o)], f = 21 + 14 * Math.sin(a + o + 4.3), q = plant(p[0], f, p[1] - (lift || 1.4)); return [q[0], q[1], -1, q[2]]; }); }
+  function pedal(c, r, t, i) { var a = t * TAU + i * Math.PI, p = [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; return K.bar(c[0], c[1], p[0], p[1], 2.2, 1) + K.bar(p[0] - 3.4, p[1], p[0] + 3.4, p[1], 1.9, 1); }
+  var BC = [62, 91];
+  EX['bike'] = { v: 'side', hot: ['quads'], period: 1150, el: [-1],
+    fn: function (t) { return { hip: [45, 57.4], t: -57, head: -18, hands: [[84.6, 46.6, 1]], feet: cycle(45, 57.4, BC, 8.6, t) }; },
+    props: function (J, t) { return { b: K.rail(32, 108) + K.tube(46, 68, 52, 91, 3.2) + K.tube(52, 91, 90, 91, 3.2) + K.tube(68, 91, 86, 62, 3.2) + K.tube(86, 62, 84.6, 48, 3.2) + K.tube(47, 90, 41, G - 2, 3.2) + K.wheel([92, 91], 13, t * TAU * 2) + K.pad(38, 66, 51, 66, 4.6) + K.bar(80, 47.4, 91, 48.6, 3) + pedal(BC, 8.6, t, 1), f: pedal(BC, 8.6, t, 0) + K.ball(BC, 3), hold: false }; } };
+  /* the same bike with arms: a handle comes back while the foot on its side pushes down */
+  EX['air-bike'] = { v: 'side', hot: ['quads', 'back'], period: 1000, el: [-1, -1],
+    fn: function (t) { var s = -Math.sin(t * TAU); return { hip: [45, 57.4], t: -72, head: -4, hands: [[74 + 7.5 * s, 42, 1], [74 - 7.5 * s, 42, 1]], feet: cycle(45, 57.4, BC, 8.6, t) }; },
+    props: function (J, t) { function handle(h) { return K.tube(h[0], h[1], 80, 88, 2.8, 1); } return { b: K.rail(32, 110) + K.tube(46, 68, 52, 91, 3.2) + K.tube(52, 91, 92, 91, 3.2) + K.tube(47, 90, 41, G - 2, 3.2) + K.wheel([92, 87], 17, t * TAU * 2) + K.pad(38, 66, 51, 66, 4.6) + handle(J.hand[1]) + pedal(BC, 8.6, t, 1), f: handle(J.hand[0]) + pedal(BC, 8.6, t, 0) + K.ball(BC, 3), hold: true }; } };
+  /* legs, then back, then arms; and the other way round on the way forward */
+  EX['rower'] = { v: 'side', hot: ['back', 'quads'], still: 0.86, el: [-1],
+    at: function (t) {
+      var l = smooth(0, 0.66, t), b = smooth(0.22, 0.9, t), a = soft((t - 0.42) / 0.58), hip = [mix(59, 38.5, l), 87.6], back = mix(-67, -108, b), s = add(hip, dir(back), 30.5), h = [mix(s[0] + 31.2, s[0] + 13.4, a), 0]; h[1] = mix(mix(72.5, 71.6, l), 74.4, a);
+      return { hip: hip, t: back, head: mix(-10, 6, b), sx: mix(1.6, -1, a), hands: [[h[0], h[1], 1]], feet: [[84, 95.6, -1, -48]] };
+    }, props: function (J) { var h = J.hand[0]; return { b: K.tube(16, 97.8, 96, 97.8, 3.2) + K.tube(22, 98, 22, G - 2, 3) + K.rail(14, 30) + K.wheel([107, 88], 14, 0) + K.tube(96, 97.8, 107, G - 2, 3.2) + K.rail(98, 118) + K.cable(h, [104, 77]) + K.tube(91, 87, 86, 101.4, 4.6) + K.bar(J.hip[0] - 7, J.hip[1] + 7.6, J.hip[0] + 7, J.hip[1] + 7.6, 3.6), f: K.grip(h, 2) }; } };
+  /* the rope passes under the feet at the top of the hop: behind him on its way up, in front of him on its way down */
+  var NONE = '<path class="il-gc il-nf" stroke-width="1.5" d="M0 0"/>';
+  EX['jump-rope'] = { v: 'front', mirror: true, z: 0.9, hot: ['calves'], period: 620, box: [-3, -4.2, 125],
+    fn: function (t) { var c = Math.max(0, Math.cos(t * TAU) + 0.35) / 1.35, hop = 4.6 * c * c * c * (c * (c * 6 - 15) + 10), k = 0.5 - 0.5 * Math.cos(t * TAU); k = k * k * 1.5; return { hip: [60, 58.9 - hop + k], hands: [['fk', 118 + 3 * Math.sin(t * TAU), 146 + 6 * Math.sin(t * TAU)]], feet: [['z', 1.4, AN - 58.9 - k, 0, 0.06, 0, 1]] }; },
+    props: function (J, t) {
+      var a = J.hand[0], b = J.hand[1], c = Math.cos(t * TAU), y = a[1] + (109.6 - a[1]) * c, w = 9 + 7 * Math.abs(c), p = '<path class="il-gc il-nf" stroke-width="1.5" d="M' + n(a[0]) + ' ' + n(a[1]) + 'C' + n(a[0] - w) + ' ' + n(mix(a[1], y, 0.75)) + ' ' + n(a[0] - w * 0.3) + ' ' + n(y) + ' 60 ' + n(y) + 'C' + n(b[0] + w * 0.3) + ' ' + n(y) + ' ' + n(b[0] + w) + ' ' + n(mix(b[1], y, 0.75)) + ' ' + n(b[0]) + ' ' + n(b[1]) + '"/>';
+      return frac(t) < 0.5 ? { b: p, f: NONE, hold: true } : { b: NONE, f: p, hold: true };
+    } };
+  /* hands and shoulders still, one knee to the chest while the other leg goes back */
+  var climbFoot = ring([[0, 9.8, 101.5, 78], [0.08, 10.6, 101.2, 80], [0.24, 28, 94.4, 88], [0.4, 46.6, 96.6, 66], [0.47, 47.8, 97.2, 63], [0.55, 45.6, 96.4, 66], [0.72, 26.5, 94.6, 88], [0.88, 10.8, 101, 80]]);
+  function climb(t) { var f = climbFoot(t); return [f[0], f[1], -1, f[2]]; }
+  EX['mountain-climber'] = { v: 'side', hot: ['abs'], period: 1100, still: 0.42, flat: [0], el: [-1],
+    fn: function (t) { var y = 78.6 + 0.6 * Math.cos(2 * TAU * t), x = 81.6 - Math.sqrt(30.5 * 30.5 - (y - 75.4) * (y - 75.4)); return { hip: [x, y], t: Math.atan2(75.4 - y, 81.6 - x) / RAD, head: -14, hands: [[81.6, 106.5, 1]], feet: [climb(t), climb(t + 0.5)] }; } };
+
+  /* ================= OUTDOORS: under a sky with a sun, on a road that moves or in water ================= */
+  function L(a, b, w, c) { return '<path class="' + c + '" stroke-width="' + w + '" d="M' + n(a[0]) + ' ' + n(a[1]) + 'L' + n(b[0]) + ' ' + n(b[1]) + '"/>'; }
   /* The sky follows the clock: the app sets data-tod (morning, day, evening, night) on the page and the stylesheet
      moves and recolours the sun, or swaps it for the moon and stars. Everything is drawn; CSS picks what shows. */
   var STARS = [[-12, 14, 0.9], [4, 34, 0.7], [16, 9, 1.1], [31, 24, 0.7], [44, 12, 0.9], [63, 7, 0.7], [76, 18, 1], [88, 42, 0.7], [112, 11, 0.9], [118, 38, 0.8], [130, 22, 1.1], [136, 46, 0.7], [22, 46, 0.8], [124, 6, 0.7]];
   var NIGHT = '<g class="stars">' + STARS.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '"/>'; }).join('') + '</g><path class="moon" d="M100 16.3A8 8 0 1 0 104.7 26.5A6.4 6.4 0 0 1 100 16.3Z"/>';
   function sky(low) { return NIGHT + '<g style="--sd:' + (low - 74) + 'px"><circle class="sun-h" cx="97" cy="24" r="15"/><circle class="sun" cx="97" cy="24" r="9"/></g>' + '<path class="hill" d="M-24 ' + (low - 3) + 'C-14 ' + (low + 5) + ' -7 ' + (low + 9) + ' 0 ' + (low + 4) + 'C18 ' + (low - 12) + ' 34 ' + (low - 10) + ' 52 ' + (low - 2) + 'C68 ' + (low - 16) + ' 92 ' + (low - 20) + ' 120 ' + (low - 4) + 'C130 ' + (low + 2) + ' 137 ' + (low + 5) + ' 144 ' + (low + 5) + 'V120H-24Z"/>'; }
-  /* the road: a ground line and lane dashes that slide back as the figure moves forward */
-  function road(t, k) {
-    var s = '<line class="rd" x1="-24" y1="' + (G + 0.5) + '" x2="144" y2="' + (G + 0.5) + '"/>', off = (t * 24 * k) % 24;
-    for (var x = -off - 24; x < 144; x += 24) s += '<line class="dash" x1="' + n1(x) + '" y1="' + (G + 6) + '" x2="' + n1(x + 10) + '" y2="' + (G + 6) + '"/>';
-    return s;
-  }
-  function gait(t, amp, flex) {
-    var a = t * TAU, th1 = 90 - amp * Math.sin(a), th2 = 90 + amp * Math.sin(a);
-    return [['fk', th1, th1 + 6 + flex * Math.max(0, Math.cos(a))], ['fk', th2, th2 + 6 + flex * Math.max(0, -Math.cos(a))]];
-  }
-  EX['out-run'] = { v: 'side', hot: ['quads', 'calves'], period: 900, ground: false,
-    fn: function (t) { var a = t * TAU; return { hip: [56, 55.5 + 1.6 * Math.cos(2 * a)], t: -78, hands: [['fk', 90 + 34 * Math.sin(a), 90 + 34 * Math.sin(a) - 88], ['fk', 90 - 34 * Math.sin(a), 90 - 34 * Math.sin(a) - 88]], feet: gait(t, 34, 62) }; },
-    props: function (J, t) { return { b: [sky(96), road(t, 1)] }; } };
-
-  var BB = [58, 93], RW = [30, 93], FW = [92, 93], HT = [80, 66], ST = [48, 71], WR = 15;
-  function wheel(c, t) {
-    var s = '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + WR + '" stroke-width="2.4" class="w"/>';
-    for (var i = 0; i < 4; i++) { var d = t * TAU + i * Math.PI / 4, dx = Math.cos(d) * (WR - 1.4), dy = Math.sin(d) * (WR - 1.4); s += L([c[0] - dx, c[1] - dy], [c[0] + dx, c[1] + dy], 0.7, 'c'); }
-    return s + '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="1.8" class="wf"/>';
-  }
-  EX['out-ride'] = { v: 'side', hot: ['quads', 'glutes'], period: 1100, ground: false,
-    fn: function (t) { var a = t * TAU, r = 8; return { hip: [46, 60.5], t: -34, head: -32, hands: [[85.5, 62.5, 1]], feet: [[BB[0] + r * Math.cos(a), BB[1] + r * Math.sin(a) - 3, -1, 12], [BB[0] - r * Math.cos(a), BB[1] - r * Math.sin(a) - 3, -1, 12]] }; },
+  /* the road: a ground line and lane dashes that slide back at the speed of the foot on the ground (v: how far in one round, a whole number of dashes) */
+  function road(t, v) { var s = L([-24, G + 0.5], [144, G + 0.5], 1, 'rd'), i, x, d = 24, o = frac(t * v / d) * d; for (i = 0; i < 9; i++) { x = -36 + i * d - o; s += L([x, G + 6], [x + 10, G + 6], 2, 'dash'); } return s; }
+  EX['out-run'] = { v: 'side', hot: ['quads', 'calves'], period: 760, ground: false, box: [0, 0, 120], el: [-1, -1], fn: runner(56, -79), props: function (J, t) { return { b: sky(96) + road(t, 96) }; } };
+  var BB = [57, 92], RW = [29, 92.4], FW = [93, 92.4], HT = [81, 65], ST = [47.6, 68.6], WR = 16, CR = 8;
+  function wheel(c, t) { var s = '<circle class="il-gw il-nf" stroke-width="2.3" cx="' + c[0] + '" cy="' + c[1] + '" r="' + WR + '"/>', i; for (i = 0; i < 4; i++) { var d = t * TAU + i * Math.PI / 4, x = Math.cos(d) * (WR - 1.4), y = Math.sin(d) * (WR - 1.4); s += L([c[0] - x, c[1] - y], [c[0] + x, c[1] + y], 0.6, 'il-gc'); } return s + '<circle class="il-wf" cx="' + c[0] + '" cy="' + c[1] + '" r="1.8"/>'; }
+  EX['out-ride'] = { v: 'side', hot: ['quads', 'glutes'], period: 900, ground: false, box: [0, 0, 120], el: [-1],
+    fn: function (t) { return { hip: [45.6, 56.6], t: -36, head: -30, hands: [[88.6, 60.6, 1]], feet: cycle(45.6, 56.6, BB, CR, t, 1.2) }; },
     props: function (J, t) {
-      var frame = L(ST, BB, 2.6, 'w') + L(ST, HT, 2.6, 'w') + L(HT, BB, 2.6, 'w') + L(BB, RW, 2.2, 'w') + L(ST, RW, 2, 'w') + L(HT, FW, 2.4, 'w') + L(HT, [83, 60.5], 2.4, 'w') +
-        '<path class="w" stroke-width="2.4" d="M81.5 60.5H86C89.5 60.5 90 66 86.5 67"/>' + L([41, 68.8], [52, 68.8], 4, 'w');
-      return { b: [sky(96), road(t, 2), wheel(RW, t), wheel(FW, t), frame, L([J.ankle[1][0] + 2, J.ankle[1][1] + 3], BB, 2.2, 'w')],
-        f: [L([J.ankle[0][0] + 2, J.ankle[0][1] + 3], BB, 2.2, 'w'), '<circle cx="' + BB[0] + '" cy="' + BB[1] + '" r="3.4" class="wf"/>'] };
+      var f = K.bar(ST[0], ST[1], BB[0], BB[1], 2.6) + K.bar(ST[0], ST[1], HT[0], HT[1], 2.6) + K.bar(HT[0], HT[1], BB[0], BB[1], 2.6) + K.bar(BB[0], BB[1], RW[0], RW[1], 2.1) + K.bar(ST[0], ST[1], RW[0], RW[1], 2) + K.bar(HT[0], HT[1], FW[0], FW[1], 2.4) + K.bar(HT[0], HT[1], 83.4, 60, 2.4) + '<path class="il-gw il-nf" stroke-width="2.3" d="M82 59.8H88C92 59.8 92.6 65.6 88.6 66.6"/>' + K.bar(39.6, 65.8, 51.6, 65.8, 3.6);
+      return { b: sky(96) + road(t, 192) + wheel(RW, t * 2) + wheel(FW, t * 2) + pedal(BB, CR, t, 1), n: f, f: pedal(BB, CR, t, 0) + '<circle class="il-wf" cx="' + BB[0] + '" cy="' + BB[1] + '" r="3.2"/>', hold: false };
     } };
-
   /* front crawl: the arms turn over one after the other, the legs flutter, and the water line crosses the body */
-  function water(t, y) {
-    var d = 'M-24 ' + y, x;
-    for (x = -24; x <= 144; x += 6) d += 'L' + x + ' ' + n1(y + 1.4 * Math.sin(x / 120 * TAU * 3 - t * TAU));
-    return '<path class="wa" d="' + d + 'V120H-24Z"/><path class="wl" d="' + d.replace('M-24 ' + y + 'L', 'M') + '"/>';
-  }
-  function crawl(d) { var s = Math.sin(d * RAD); return ['fk', d, d + (s > 0 ? 22 * s : 38 * s)]; }
-  EX['out-swim'] = { v: 'side', hot: ['back', 'delts'], period: 1500, ground: false, still: 0.06,
-    fn: function (t) { var a = t * TAU, k = 9 * Math.sin(3 * a); return { hip: [52, 75 + 0.7 * Math.sin(2 * a)], t: -5, head: 4, hands: [crawl(360 * t), crawl(360 * t + 180)], feet: [['fk', 177 + k, 183 + k, 180, 0.9, 0.9], ['fk', 177 - k, 183 - k, 180, 0.9, 0.9]] }; },
-    props: function (J, t) { return { b: [sky(74)], f: [water(t, 71.5)] }; } };
+  function water(t, y) { var d = 'M-24 ' + y, x; for (x = -24; x <= 144; x += 6) d += 'L' + x + ' ' + n(y + 1.4 * Math.sin(x / 120 * TAU * 3 - t * TAU)); return '<path class="wa" d="' + d + 'V120H-24Z"/><path class="wl" d="' + d.replace('M-24 ' + y + 'L', 'M') + '"/>'; }
+  /* how far the elbow is bent: long in front, bent under the body, nearly straight at the hip, high and bent on the way over the water */
+  var crook = ring([[0, 5], [0.12, 12], [0.28, 38], [0.42, 24], [0.52, 12], [0.64, 44], [0.76, 58], [0.88, 28]]);
+  function crawl(d) { return ['fk', d, d + crook(d / 360)[0]]; }
+  EX['out-swim'] = { v: 'side', hot: ['back', 'delts'], period: 1900, ground: false, still: 0.06, box: [0, 0, 120], el: [1, 1],
+    fn: function (t) { var a = t * TAU, k = 9 * Math.sin(3 * a), q = 9 * Math.sin(3 * a - 0.9); return { hip: [52, 75 + 0.6 * Math.sin(2 * a)], t: -5, head: 4, hands: [crawl(360 * t), crawl(360 * t + 180)], feet: [['fk', 177 + k, 187 + 1.5 * q, 167 + 1.5 * q, 0.94, 0.94], ['fk', 177 - k, 187 - 1.5 * q, 167 - 1.5 * q, 0.94, 0.94]] }; },
+    props: function (J, t) { return { b: sky(74), t: water(t, 71.5) }; } };
 })();
 
-/* Figures for the warm-up moves and stretches (the Mobility list). Same engine and conventions as the other pose files:
-   a 120 x 120 box, ground at y = 109. A warm-up move swings between a and b; a stretch is one held pose. */
+/* Poses, 4 of 4: the warm-up moves and the stretches (the Mobility list). A warm-up move goes there and back; a stretch is one held pose. */
 (function () {
   'use strict';
-  var EX = ILLO.EX, U = ILLO._, n1 = U.n1, G = U.G, AN = 105.8;
-  function L(x1, y1, x2, y2, w, cls) { return '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke-width="' + w + '" class="' + (cls || 'e') + '"/>'; }
-  function pad(x1, y1, x2, y2) { return L(x1, y1, x2, y2, 5.5, 'ep'); }
-  function post(x1, y1, x2, y2) { return L(x1, y1, x2, y2, 3, 'e'); }
-  function base(x1, x2) { return L(x1, G - 1, x2, G - 1, 3, 'e'); }
-  function bench(x1, x2, y) { return [post(x1 + 9, y + 2, x1 + 9, G - 1), post(x2 - 9, y + 2, x2 - 9, G - 1), pad(x1, y, x2, y)]; }
-  function wall(x) { return L(x, 4, x, G - 1, 3.5, 'e'); }
-  var ALL4 = ['fk', 90, 180, 180];
+  var EX = ILLO.EX, U = ILLO._, K = ILLO.kit, D = ILLO.draw, H = ILLO.hold, dir = U.dir, add = U.add, smooth = U.smooth, G = U.G, RAD = U.RAD, AN = 105.8, KN = 104.8;
+  function mix(a, b, t) { return a + (b - a) * t; }
+  function wall(x) { return K.tube(x, 4, x, G - 1.4, 3.7); }
+  function stand(x, y) { return K.post(x, y) + K.rail(x - 8, x + 8); }
+  /* on all fours: thighs upright, straight arms under the shoulders, hands flat */
+  function shins(kx) { return ['p', kx, KN, kx - 23.4, 105, 180]; }
+  var HAND = 106.5, ARM = 31.1;
+  /* the trunk between two places that do not move: a knee or an ankle, l from the hips, and the shoulders at S */
+  function between(A, l, S, p) { var v = ILLO.hipFrom([0, 0], { t: 0, curl: p.curl || 0, bend: p.bend }), r = U.reach(A, S, l, Math.hypot(v[0], v[1]), -1); p.hip = r.j; p.t = (Math.atan2(S[1] - r.j[1], S[0] - r.j[0]) - Math.atan2(-v[1], -v[0])) / RAD; return p; }
+  function allFours(kx, lean) { var hip = add([kx, KN], dir(-90 + (lean || 0)), 24); return hip; }
 
   /* ================= WARM-UP MOVES ================= */
-  EX['mob-arm-circles'] = { v: 'front', mirror: true, z: 0.86, hot: ['delts'],
-    a: { hip: [60, 58.3], hands: [['fk', 100, 96]], feet: [[52.5, AN, 1]] },
-    b: { hip: [60, 58.3], hands: [['fk', 256, 262]] } };
-  EX['mob-band-pull-apart'] = { v: 'back', mirror: true, hot: ['back', 'delts'],
-    a: { hip: [60, 58.3], hands: [[56, 38, 1, 0.5, 0.5]], feet: [[52.5, AN, 1]] },
-    b: { hip: [60, 58.3], hands: [[18, 29, 1, 1, 1]] },
-    props: function (J) { return { b: [L(J.hand[0][0], J.hand[0][1], J.hand[1][0], J.hand[1][1], 1.8, 'w')] }; } };
-  EX['mob-wall-slide'] = { v: 'front', mirror: true, z: 0.86, hot: ['delts'],
-    a: { hip: [60, 58.3], hands: [['fk', 170, 268]], feet: [[52.5, AN, 1]] },
-    b: { hip: [60, 58.3], hands: [['fk', 238, 262]] } };
-  EX['mob-scap-push-up'] = { v: 'side', hot: ['chest', 'delts'],
-    a: { hip: [51.5, 82.6], t: -22, head: -8, hands: [[79, 105.2, 1, 0.94, 1]], feet: [[7, 100.5, 1, 95]] },
-    b: { hip: [51.5, 83.7], t: -21.2, head: -10, hands: [[79, 105.2, 1, 0.94, 1]] } };
+  /* seen from the side: full circles, one arm half a turn after the other */
+  EX['mob-arm-circles'] = { v: 'side', hot: ['delts'], period: 2600, still: 0.66, z: 0.86, el: [-1, -1],
+    fn: function (t) { var a = 90 - 360 * t; return { hip: [58, 58.3], t: -90, hands: [['fk', a, a - 6], ['fk', a + 180, a + 174]], feet: [[58.6, AN, -1]] }; } };
+  EX['mob-band-pull-apart'] = { v: 'back', mirror: true, under: 1, hot: ['rearDelts', 'back'],
+    at: function (t) { var q = mix(88, 2, t), R = 32.8, c = Math.cos(q * RAD), s = Math.sin(q * RAD); return { hip: [60, 58.3], hands: [['z', R * c, 1.4, R * s, s, 0.3, -c]], feet: [[52.5, AN, 1]] }; },
+    props: function (J) { var a = J.hand[0], b = J.hand[1]; return { b: K.bar(a[0], a[1], b[0], b[1], 1.8) }; } };
+  EX['mob-wall-slide'] = { v: 'front', mirror: true, z: 0.86, hot: ['delts'], ground: true,
+    a: { hip: [60, 58.3], hands: [['fk', 172, 268]], feet: [[52.5, AN, 1]] }, b: { hip: [60, 58.3], sy: -2.4, hands: [['fk', 246, 264]] },
+    props: function () { return { b: '<rect class="il-gt" x="14" y="-9" width="92" height="118.2" rx="2.5"/>' }; } };
+  /* the arms stay straight: only the chest sinks between the shoulders and is pushed up again */
+  EX['mob-scap-push-up'] = { v: 'side', hot: ['chest', 'delts'], ecc: 1, still: 0, flat: [0], el: [-1],
+    at: function (t) { var A = [7.5, 101.5], s = mix(1.9, -2.7, t), b = H.board(A, mix(74.4, 78.6, t)), S = add(b.sh, [Math.sin(b.a * RAD), Math.cos(b.a * RAD)], s); return { hip: b.hip, t: -b.a, head: -8, sx: s, hands: [[S[0] - 1 - (S[0] - 81.4), HAND, 1]], feet: [[A[0], A[1], -1, 78]] }; } };
+  /* the arms stay straight here too: the shoulders come down from the ears and lift the body */
   EX['mob-scap-pull-up'] = { v: 'back', mirror: true, ground: false, hot: ['back'],
-    a: { hip: [60, 76], hands: [[45, 12.5, -1]], feet: [[56, 109.2, 1, 0, 1, 0.42]] },
-    b: { hip: [60, 72.4], hands: [[45, 12.5, -1]], feet: [[56, 105.6, 1, 0, 1, 0.42]] },
-    props: function () { return { b: [post(30, 11, 30, 2), post(90, 11, 90, 2)], f: [L(24, 11, 96, 11, 3.6, 'w')] }; } };
-  EX['mob-thread-needle'] = { v: 'side', hot: ['back'],
-    a: { hip: [40, 78], t: -8, head: -12, hands: [[76, 41, 1], [71, 105.5, 1]], feet: [ALL4] },
-    b: { hip: [40, 78], t: -4, head: 10, hands: [[52, 100, -1], [71, 105.5, 1]] } };
-  EX['mob-cat-cow'] = { v: 'side', hot: ['abs', 'lowback'],
-    a: { hip: [40, 78], t: -30, curl: 50, head: 35, hands: [[70, 105.5, 1]], feet: [ALL4] },
-    b: { hip: [40, 78], t: 12, curl: -30, head: -40, hands: [[70, 105.5, 1]] } };
-  EX['mob-leg-swing-fb'] = { v: 'side', hot: ['hams', 'glutes'],
-    a: { hip: [54, 58], t: -90, hands: [[80, 46, 1]], feet: [['fk', 118, 124], [54, AN, -1]] },
-    b: { hip: [54, 58], t: -92, hands: [[80, 46, 1]], feet: [['fk', 28, 32], [54, AN, -1]] },
-    props: function () { return { b: [post(84, 38, 84, G - 1), base(76, 92)] }; } };
-  EX['mob-leg-swing-side'] = { v: 'front', hot: ['adductors', 'glutes'],
-    a: { hip: [60, 58.3], hands: [['fk', 115, 105], ['fk', 65, 75]], feet: [[72, 99, 1], [67.5, AN, -1]] },
-    b: { hip: [60, 58.3], hands: [['fk', 125, 110], ['fk', 60, 72]], feet: [[24, 86, 1], [67.5, AN, -1]] } };
-  EX['mob-paused-squat'] = { v: 'side', hot: ['quads', 'glutes'],
-    a: { hip: [54, 58], t: -88, hands: [['fk', 60, 40]], feet: [[57, AN, -1]] },
-    b: { hip: [42, 88], t: -62, hands: [['fk', 8, -4]] } };
-  EX['mob-lunge-rotation'] = { v: 'side', hot: ['glutes', 'quads'],
-    a: { hip: [48, 86], t: -20, head: -10, hands: [[78, 105.5, 1], [72, 105.5, 1]], feet: [[72, AN, -1], [6, 102, -1, 80]] },
-    b: { hip: [48, 86], t: -24, head: -30, hands: [[84, 42, 1], [72, 105.5, 1]] } };
-  EX['mob-hip-hinge'] = { v: 'side', hot: ['hams', 'glutes'],
-    a: { hip: [54, 58], t: -88, head: 0, hands: [[57, 55, -1, 0.85, 0.75]], feet: [[55, AN, -1]] },
-    b: { hip: [45, 61], t: -18, head: -26, hands: [[49, 59, -1, 0.85, 0.75]] } };
-  EX['mob-reverse-lunge'] = { use: 'lunge', props: null };
-  EX['mob-ankle-rock'] = { v: 'side', hot: ['calves'],
-    a: { hip: [56, 59], t: -88, hands: [[85, 40, 1]], feet: [[70, AN, -1], [38, AN, -1]] },
-    b: { hip: [65, 67], t: -84, hands: [[85, 44, 1]], feet: [[70, AN, -1], [38, AN, -1, 20]] },
-    props: function () { return { b: [wall(89)] }; } };
-  EX['mob-hip-9090'] = { v: 'front', hot: ['glutes'],
-    a: { hip: [60, 95], hands: [['fk', 118, 100], ['fk', 62, 80]], feet: [['fk', 168, 250, null, 0.95, 0.3], ['fk', 80, 172, null, 0.35, 0.95]] },
-    b: { hip: [60, 95], hands: [['fk', 118, 100], ['fk', 62, 80]], feet: [['fk', 100, 8, null, 0.35, 0.95], ['fk', 12, -70, null, 0.95, 0.3]] } };
-  EX['mob-dead-bug'] = { v: 'side', z: 0.88, hot: ['abs'],
-    a: { hip: [70, 101], t: 180, hands: [['fk', -90, -92], ['fk', -84, -88]], feet: [['fk', -90, 0], ['fk', -84, 4]] },
-    b: { hip: [70, 101], t: 180, hands: [['fk', -172, -176], ['fk', -84, -88]], feet: [['fk', -90, 0], ['fk', -14, -8]] } };
-  EX['mob-wrist-rocks'] = { v: 'side', hot: ['forearms'],
-    a: { hip: [38, 78], t: -8, head: -8, hands: [[70, 105.5, 1]], feet: [ALL4] },
-    b: { hip: [47, 79.2], t: -3, head: -8, hands: [[70, 105.5, 1]], feet: [['fk', 110, 180, 180]] } };
-  EX['mob-inchworm'] = { v: 'side', hot: ['hams', 'abs'],
-    a: { hip: [32, 62], t: 52, head: 8, hands: [[74, 105.5, 1]], feet: [[12, AN, -1]] },
-    b: { hip: [52, 80.5], t: -18, head: -8, hands: [[81.5, 105.5, 1]], feet: [[9, 101, 1, 95]] } };
+    at: function (t) { var sy = mix(-4.4, 2, t), y = 44.9 - 1 - sy + 30.5; return { hip: [60, y], sy: sy, hands: [[42.5, 12.4, -1]], feet: [[56, y + 33.2, 1, 0, 1, 0.42]] }; },
+    props: function () { return { b: K.tube(30, 10, 30, 0, 3) + K.tube(90, 10, 90, 0, 3), f: K.bar(24, 11, 96, 11, 3.1) }; } };
+  /* the near arm swings from the ceiling, past us, and through under the other one */
+  EX['mob-thread-needle'] = { v: 'side', ms: [2100, 450, 2100, 450], hot: ['back'], still: 0, flat: [null, 0], el: [-1, -1],
+    at: function (t) {
+      var hip = allFours(40), a = mix(-11, 2, smooth(0.45, 1, t)), s = add(hip, dir(a), 30.5), p = [[0, [1.5, -33]], [0.28, [-8, -20]], [0.5, [-10.5, 4]], [0.76, [-5, 21]], [1, [-9, 25.4]]], x = D.rd(p.map(function (q) { return [q[0], q[1][0]]; }), t), y = D.rd(p.map(function (q) { return [q[0], q[1][1]]; }), t), L = Math.hypot(x, y), k = Math.min(1, L / 33.2);
+      return { hip: hip, t: a, head: mix(-10, 20, smooth(0.3, 1, t)), hands: [[s[0] + x, s[1] + y, 1, k, k], [71.4, HAND, 1]], feet: [shins(40)] };
+    } };
+  EX['mob-cat-cow'] = { v: 'side', ms: [1900, 350, 1900, 350], hot: ['abs', 'lowback'], flat: [0], el: [-1],
+    at: function (t) { var p = between([40, KN], 24, [70.4, HAND - 31], { curl: mix(62, -36, t), bend: [0, 30], head: mix(38, -26, t) }); p.hands = [[70, HAND, 1]]; p.feet = [shins(40)]; return p; } };
+  EX['mob-leg-swing-fb'] = { v: 'side', ms: [1050, 30, 1050, 30], hot: ['hams', 'glutes'], el: [-1],
+    at: function (t) { var a = mix(124, 20, t), k = 9 * Math.sin(Math.PI * t); return { hip: [54, 58.3], t: mix(-86, -94, t), hands: [[81, 44, 1]], feet: [['fk', a - k * 0.4, a + 3 + k, a - 78 + 14 * Math.sin(Math.PI * t)], [54, AN, -1]] }; },
+    props: function () { return { b: stand(84, 38) }; } };
+  EX['mob-leg-swing-side'] = { v: 'front', fore: 0, ms: [1050, 30, 1050, 30], hot: ['adductors', 'glutes'], only: [0],
+    at: function (t) { var a = mix(71, 138, t), l = mix(1, -4, t); return { hip: [60 + l * 0.3, 58.3], t: -90 + l, hands: [['fk', 106, 98], ['fk', 28, 10]], feet: [['fk', a, a + 1], [66.4, AN, -1]] }; },
+    props: function (J) { return { b: stand(J.hand[1][0] > 0 ? 101 : 101, 40) }; } };
+  EX['mob-paused-squat'] = { v: 'side', hot: ['quads', 'glutes'], ecc: 1, still: 1, el: [-1],
+    at: function (t) { var k = 33 * t, h = 99 * t, A = [56, AN], kn = [A[0] + 23.5 * Math.sin(k * RAD), A[1] - 23.5 * Math.cos(k * RAD)]; return { hip: [kn[0] - 24 * Math.sin(h * RAD), kn[1] - 24 * Math.cos(h * RAD)], t: mix(-89, -58, smooth(0, 0.8, t)), head: mix(0, -10, t), hands: [['fk', mix(82, 4, t), mix(74, 0, t)]], feet: [[A[0], A[1], -1]] }; } };
+  /* both hands down inside the front foot, then the near arm opens to the ceiling and the trunk turns with it */
+  EX['mob-lunge-rotation'] = { v: 'side', ms: [1900, 450, 1900, 450], hot: ['glutes', 'quads'], still: 1, flat: [null, 0], el: [-1, -1],
+    at: function (t) {
+      var s = [77, 75.2], p = [[0, [-4, 31]], [0.3, [-13, 19]], [0.55, [-12, -5]], [0.8, [-3, -25]], [1, [2, -33]]], x = D.rd(p.map(function (q) { return [q[0], q[1][0]]; }), t), y = D.rd(p.map(function (q) { return [q[0], q[1][1]]; }), t), k = Math.min(1, Math.hypot(x, y) / 33.2), a = -27;
+      return { hip: add(s, dir(a), -30.5), t: a, head: mix(-6, -24, t), hands: [[s[0] + x, s[1] + y, 1, k, k], [81.4, HAND, 1]], feet: [[71, AN, -1], [4.4, 101.4, -1, 74]] };
+    } };
+  EX['mob-hip-hinge'] = { v: 'side', hot: ['hams', 'glutes'], ecc: 1, still: 1, el: [-1],
+    at: function (t) { var p = H.hinge(t, 19.5, 70), f = dir(p.t + 90); var h = add(add(p.hip, dir(p.t), 6.4), f, 3.2); p.hands = [[h[0], h[1], 1, 0.84, 0.76]]; return p; } };
+  EX['mob-reverse-lunge'] = { use: 'reverse-lunge', props: null };
+  EX['mob-ankle-rock'] = { v: 'side', hot: ['calves'], still: 1, el: [-1], flat: [-90],
+    a: { hip: [55, 59.9], t: -88, hands: [[86.4, 40, 1]], feet: [[70, AN, -1], [36, 104.6, -1, 10]] }, b: { hip: [65.6, 66.4], t: -86, hands: [[86.4, 40, 1]], feet: [[70, AN, -1], [38, 102.6, -1, 38]] },
+    props: function () { return { b: wall(90.6) }; } };
+  /* the heels stay wide on the floor while the knees go up and fall to the other side */
+  EX['mob-hip-9090'] = { v: 'front', ms: [1700, 350, 1700, 350], hot: ['glutes'], flat: [0, 0], still: 0,
+    at: function (t) {
+      function k(T) { return [D.rd(T.map(function (q) { return [q[0], q[1]]; }), t), D.rd(T.map(function (q) { return [q[0], q[2]]; }), t)]; }
+      var l = k([[0, 34, 100.4], [0.25, 35.5, 87], [0.5, 41, 80.4], [0.75, 50, 88], [1, 57, 101]]), r = k([[0, 63, 101], [0.25, 70, 88], [0.5, 79, 80.4], [0.75, 84.5, 87], [1, 86, 100.4]]);
+      return { hip: [60, 96.4], pel: 0, t: mix(-93, -87, t), hands: [['p', 38.5, 84, 35.6, 102], ['p', 81.5, 84, 84.4, 102]], feet: [['p', l[0], l[1], 37 - 2 * Math.cos(Math.PI * t), 106], ['p', r[0], r[1], 83 - 2 * Math.cos(Math.PI * t), 106]] };
+    } };
+  /* the opposite arm and leg go down together, just above the floor, the low back stays on it */
+  EX['mob-dead-bug'] = { v: 'side', z: 0.88, hot: ['abs'], period: 4600, still: 0.25, el: [-1, -1],
+    fn: function (t) { var a = Math.max(0, Math.sin(t * 2 * Math.PI)), b = Math.max(0, -Math.sin(t * 2 * Math.PI)), k = smooth(0, 1, a), q = smooth(0, 1, b); return { hip: [70, 103], t: 180, hands: [['fk', mix(-92, -170, k), mix(-92, -174, k)], ['fk', mix(-86, -170, q), mix(-88, -174, q)]], feet: [['fk', mix(-90, -10, q), mix(0, -5, q), mix(-88, -84, q)], ['fk', mix(-86, -10, k), mix(3, -5, k), mix(-86, -84, k)]] }; } };
+  EX['mob-wrist-rocks'] = { v: 'side', hot: ['forearms'], flat: [0], el: [-1], still: 1,
+    at: function (t) { var l = mix(-9, 17, t), hip = allFours(42, l), s = [73 + mix(-6, 9, t), 0]; s[1] = HAND - Math.sqrt(ARM * ARM - (s[0] - 73) * (s[0] - 73)); var v = [s[0] - hip[0], s[1] - hip[1]], d = Math.hypot(v[0], v[1]); return { hip: add(s, v, -30.5 / d), t: Math.atan2(v[1], v[0]) / RAD, head: -8, hands: [[73, HAND, 1]], feet: [shins(42)] }; } };
+  /* hands walk out from the feet to a plank, one after the other; legs and arms stay straight */
+  EX['mob-inchworm'] = { v: 'side', ms: [4600, 500, 4600, 500], hot: ['hams', 'abs'], flat: [0, 0], still: 0.35, el: [-1, -1],
+    at: function (t) {
+      /* seven steps, the near hand first; every step passes the other hand, the last one brings them level */
+      var N = 7, u = t * N, h, m, i = Math.min(N - 1, Math.floor(u)), f = smooth(0.06, 0.94, u - i), X = [46, 89.4], st = (X[1] - X[0]) / (N - 1);
+      function hx(j) { var mov = i % 2 === j, q = i - (mov ? 2 : 1), a = X[0] + st * (q < 0 ? 0 : Math.min(N - 1, q + 1)); return mov ? [mix(a, X[0] + st * Math.min(N - 1, i + 1), f), HAND - 3.4 * Math.sin(Math.PI * f)] : [a, HAND]; }
+      var heel = 78 * smooth(0.35, 1, t), ball = [15.4, 108.8], c = Math.cos(heel * RAD), s = Math.sin(heel * RAD), A = [ball[0] - 6.9 * c + 3 * s, ball[1] - 6.9 * s - 3 * c];
+      h = [hx(0), hx(1)]; m = (h[1][0] - h[0][0]) / 2;                         /* the shoulders over the middle of the hands, as high as straight arms let them */
+      return between(A, 47.4, [(h[0][0] + h[1][0]) / 2 - 1.5 * (1 - t), HAND - Math.sqrt(31 * 31 - m * m)], { head: mix(10, -6, t), hands: [h[0].concat([1]), h[1].concat([1])], feet: [[A[0], A[1], -1, heel]] });
+    } };
 
   /* ================= STRETCHES ================= */
-  EX['mob-doorway-chest'] = { v: 'front', hot: ['chest', 'delts'],
-    a: { hip: [60, 58.3], hands: [['fk', 184, 268], ['fk', 80, 84]], feet: [[52.5, AN, 1], [67.5, AN, -1]] },
-    props: function (J) { return { b: [wall(J.hand[0][0] - 4)] }; } };
-  EX['mob-bench-lat'] = { v: 'side', hot: ['back', 'triceps'],
-    a: { hip: [40, 79], t: 0, head: 35, hands: [['fk', -12, -118]], feet: [['fk', 95, 180, 180]] },
-    props: function () { return { b: bench(84, 112, 78.5) }; } };
-  EX['mob-cross-body'] = { v: 'front', hot: ['delts'],
-    a: { hip: [60, 58.3], hands: [['fk', 6, 4], [64, 35, -1]], feet: [[52.5, AN, 1], [67.5, AN, -1]] } };
-  EX['mob-neck-side'] = { v: 'front', hot: ['traps'],
-    a: { hip: [60, 58.3], head: 36, hands: [['fk', 114, 106], ['fk', 80, 85]], feet: [[52.5, AN, 1], [67.5, AN, -1]] } };
-  EX['mob-biceps-wall'] = { v: 'front', hot: ['biceps', 'delts'],
-    a: { hip: [60, 58.3], hands: [['fk', 182, 180], ['fk', 80, 84]], feet: [[52.5, AN, 1], [67.5, AN, -1]] },
-    props: function (J) { return { b: [wall(J.hand[0][0] - 3.5)] }; } };
-  EX['mob-overhead-triceps'] = { v: 'front', hot: ['triceps'],
-    a: { hip: [60, 58.3], hands: [['fk', 276, 82], [55, 11, 1]], feet: [[52.5, AN, 1], [67.5, AN, -1]] } };
-  EX['mob-wrist-stretch'] = { v: 'side', hot: ['forearms'],
-    a: { hip: [44, 58], t: -90, hands: [['fk', 3, 0], [75, 31, 1]], feet: [[45, AN, -1]] } };
-  EX['mob-standing-quad'] = { v: 'side', hot: ['quads'],
-    a: { hip: [52, 58], t: -90, hands: [[39, 60, -1], [79, 46, 1]], feet: [['fk', 100, 246, 160], [52, AN, -1]] },
-    props: function () { return { b: [post(83, 38, 83, G - 1), base(75, 91)] }; } };
-  EX['mob-hamstring-bench'] = { v: 'side', hot: ['hams'],
-    a: { hip: [42, 58], t: -42, head: -8, hands: [[79, 66, 1]], feet: [[84, 80.5, -1, -75], [42, AN, -1]] },
-    props: function () { return { b: bench(72, 104, 86.5) }; } };
-  EX['mob-figure-four'] = { v: 'side', hot: ['glutes'],
-    a: { hip: [44, 80], t: -58, head: -6, hands: [[67, 74, 1]], feet: [['fk', -10, 62, 10, 0.9, 0.5], [68, AN, -1]] },
-    props: function () { return { b: [post(40, 94, 40, G - 1), base(30, 50), pad(28, 91.6, 52, 91.6)] }; } };
-  EX['mob-butterfly'] = { v: 'front', mirror: true, hot: ['adductors'],
-    a: { hip: [60, 91], hands: [[36, 91, 1]], feet: [[57.5, 104, 1]] } };
-  EX['mob-step-calf'] = { v: 'side', hot: ['calves'],
-    a: { hip: [52, 56], t: -90, hands: [[77, 46, 1]], feet: [[52, 103, -1, -24]] },
-    props: function () { return { b: [post(82, 36, 82, G - 1), L(58, 104, 90, 104, 8, 'ep')] }; } };
-  EX['mob-cobra'] = { v: 'side', hot: ['abs'],
-    a: { hip: [58, 102.5], t: -22, curl: -38, head: -8, hands: [[84, 105.5, 1]], feet: [[11, 104.5, 1, 180]] } };
-  EX['mob-childs-pose'] = { v: 'side', hot: ['back', 'lowback'],
-    a: { hip: [33, 91], t: 12, curl: 8, head: 0, hands: [[98, 105.5, -1]], feet: [[29, 104.5, -1, 180]] } };
-  EX['mob-back-clasp'] = { v: 'side', hot: ['chest', 'delts'],
-    a: { hip: [56, 58], t: -84, head: -6, hands: [['fk', 130, 136], ['fk', 126, 131]], feet: [[57, AN, -1]] } };
-  EX['mob-down-dog'] = { v: 'side', hot: ['hams', 'calves', 'back'],
-    a: { hip: [38, 63.5], t: 41, head: 6, hands: [[86.3, 105.5, 1]], feet: [[16, AN, -1]] } };
-  EX['mob-forward-fold'] = { v: 'side', hot: ['hams', 'lowback'],
-    a: { hip: [34, 101.5], t: -35, curl: 15, head: 12, hands: [[83, 95, 1]], feet: [['fk', 0, 0, -82]] } };
-  EX['mob-deep-squat'] = { v: 'side', hot: ['glutes', 'calves'],
-    a: { hip: [43, 90], t: -72, head: -4, hands: [[63, 77, 1, 0.9, 0.9]], feet: [[58, AN, -1]] } };
-  EX['mob-low-lunge'] = { v: 'side', hot: ['quads', 'abs'],
-    a: { hip: [50, 84], t: -96, head: 0, hands: [['fk', -84, -88], [72, 78, 1]], feet: [['fk', 125, 180, 180], [78, AN, -1]] } };
-  EX['mob-lying-twist'] = { v: 'front', rot: 90, ground: false, hot: ['glutes', 'lowback'],
-    a: { hip: [12, 108], head: -25, hands: [['fk', 182, 180], [2, 118, 1]], feet: [[8, 155.5, 1], [-14, 128, 1]] } };
+  EX['mob-doorway-chest'] = { v: 'front', hot: ['chest', 'frontDelts'], only: [0],
+    a: { hip: [62, 58.3], tw: 16, hands: [['fk', 182, 268], ['fk', 80, 84]], feet: [[54.5, AN, 1], [69.5, AN, -1]] }, props: function (J) { return { b: wall(J.hand[0][0] - 4.4) }; } };
+  EX['mob-bench-lat'] = { v: 'side', hot: ['back', 'triceps'], el: [-1],
+    a: { hip: [41, 80.8], t: 1, head: 30, hands: [['fk', -9, -118]], feet: [shins(41)] }, props: function () { return { b: K.bench(84, 112, 79.4) }; } };
+  EX['mob-cross-body'] = { v: 'front', hook: 1, hot: ['rearDelts', 'sideDelts'], only: [0],
+    a: { hip: [60, 58.3], hands: [['fk', 6, 3], [66, 33.6, -1]], feet: [[52.5, AN, 1], [67.5, AN, -1]] } };
+  EX['mob-neck-side'] = { v: 'front', hot: ['traps'], only: [0],
+    a: { hip: [60, 58.3], head: 26, sy: 1.4, hands: [['fk', 106, 100], ['fk', 82, 86]], feet: [[52.5, AN, 1], [67.5, AN, -1]] } };
+  EX['mob-biceps-wall'] = { v: 'front', hot: ['biceps', 'frontDelts'], only: [0],
+    a: { hip: [62, 58.3], tw: 14, hands: [['fk', 181, 180], ['fk', 80, 84]], feet: [[54.5, AN, 1], [69.5, AN, -1]] }, props: function (J) { return { b: wall(J.hand[0][0] - 3.6) }; } };
+  EX['mob-overhead-triceps'] = { v: 'back', hot: ['triceps'], only: [0], z: 0.94,
+    a: { hip: [60, 58.3], sy: -1, hands: [['fk', 264, 64], ['fk', 250, 178, 0.92, 0.9]], feet: [[52.5, AN, 1], [67.5, AN, -1]] } };
+  EX['mob-wrist-stretch'] = { v: 'side', hot: ['forearms'], el: [-1, -1],
+    a: { hip: [46, 58.3], t: -90, hands: [['fk', 5, 1], [77.8, 24.2, 1]], wr: [-74, 0], feet: [[47, AN, -1]] } };
+  EX['mob-standing-quad'] = { v: 'side', hot: ['quads'], el: [-1, -1],
+    a: { hip: [52, 58.3], t: -90, hands: [[39.4, 60, -1], [80, 46, 1]], feet: [['fk', 98, 246, 160], [52, AN, -1]] }, props: function () { return { b: stand(83, 38) }; } };
+  EX['mob-hamstring-bench'] = { v: 'side', hot: ['hams'], el: [-1],
+    a: { hip: [42, 58.3], t: -46, head: -8, hands: [[73.4, 66, 1]], feet: [[84, 80.6, -1, -74], [42, AN, -1]] }, props: function () { return { b: K.bench(72, 104, 86.6) }; } };
+  /* one ankle on the other knee: the near thigh points at us, the shin lies across */
+  EX['mob-figure-four'] = { v: 'side', hot: ['glutes'], el: [-1],
+    a: { hip: [42, 82], t: -50, head: -10, hands: [[68.6, 76.4, 1]], feet: [['p', 54, 85.6, 68, 77.6, 20], [67, AN, -1]] }, props: function () { return { b: K.bench(22, 58, 91.6) }; } };
+  EX['mob-butterfly'] = { v: 'front', mirror: true, inner: 1, hot: ['adductors'],
+    a: { hip: [60, 94], fs: 0.94, hands: [['p', 40.6, 82, 53.4, 99.4]], feet: [['p', 35.6, 100, 56.4, 105]] } };
+  EX['mob-step-calf'] = { v: 'side', hot: ['calves'], el: [-1], toe: 0,
+    a: { hip: [54.6, 56.6], t: -90, hands: [[78, 44, 1]], feet: [[55.2, 104, -1, -24]] }, props: function () { return { b: K.tube(82, 36, 82, G - 2, 3.2) + K.box(57.6, 101.8, 32, 7) }; } };
+  EX['mob-cobra'] = { v: 'side', hot: ['abs'], flat: [0], el: [-1],
+    a: { hip: [58, 103.4], t: -8, curl: -62, bend: [2, 24], head: -6, hands: [[81.6, HAND, 1]], feet: [['p', 34, 104.6, 10.6, 105.4, 176]] } };
+  EX['mob-childs-pose'] = { v: 'side', hot: ['back', 'lowback'], flat: [0], el: [-1],
+    a: { hip: [31, 90.6], t: 6, curl: 16, bend: [0, 26], head: 3, hands: [[91, HAND, 1]], feet: [['p', 51.6, 102.6, 28.4, 105.4, 180]] } };
+  EX['mob-back-clasp'] = { v: 'side', hot: ['chest', 'frontDelts'], el: [-1, -1],
+    a: { hip: [57, 58.3], t: -86, head: -8, sx: -1.6, hands: [['fk', 136, 133], ['fk', 132, 129]], feet: [[57, AN, -1]] } };
+  EX['mob-down-dog'] = { v: 'side', hot: ['hams', 'calves', 'back'], flat: [0], el: [-1],
+    a: { hip: [38.6, 64], t: 42, head: 8, hands: [[84.4, HAND, 1]], feet: [[16, AN, -1]] } };
+  EX['mob-forward-fold'] = { v: 'side', hot: ['hams', 'lowback'], el: [-1],
+    a: { hip: [34, 103], t: -48, curl: 34, bend: [0, 28], head: 10, hands: [[84, 95, 1]], feet: [['fk', 1, 0, -82]] } };
+  /* the elbows press the knees apart, the heels stay down */
+  EX['mob-deep-squat'] = { v: 'front', mirror: true, inner: 1, hot: ['adductors'],
+    a: { hip: [60, 88], fs: 0.94, hands: [['p', 47.6, 78, 57.4, 71.6]], feet: [['p', 38.6, 82.4, 43.6, 106]] } };
+  EX['mob-low-lunge'] = { v: 'side', hot: ['quads', 'abs'], el: [-1, -1],
+    a: { hip: [50, 84.4], t: -92, head: 8, hands: [['fk', -88, -92], [71.4, 77, 1]], feet: [['p', 37.4, KN, 14, 105, 180], [77, AN, -1]] } };
+  /* on the back, seen from above: the shoulders stay flat, the hips roll over, one knee crosses to the floor on the other side and a hand keeps it there;
+     the arm on its own side lies out wide, the eyes after it */
+  EX['mob-lying-twist'] = { v: 'front', ground: false, hot: ['glutes', 'lowback'], only: [0], over: 0, down: [[-1, 0]], el: [-1, 1],
+    a: { hip: [57, 60], t: 0, pel: 90, tw: 0, tp: 62, head: -10, hands: [['fk', -94, -91], [62.6, 81.4, -1]], feet: [['p', 59.4, 81.9, 36.2, 84.8, 138], ['fk', 180, 180]] } };
 })();
+
+/* Made by tools/figure_frames.js: left, top and size of the frame round each figure in motion, then of the closer one for small pictures. */
+ILLO.BOX = {
+  "bench-press":[16.6,19.37,99.04,22.35,24.75,90.59], "bench-press-db":[16.6,19.37,99.04,22.35,24.75,90.59], "bench-press-smith":[14.07,14.8,104.09,22.35,24.75,90.59], "bench-press-close":[16.6,19.37,99.04,22.35,24.75,90.59], "bench-press-decline":[22.48,23.54,94.43,23.48,24.62,90.73],
+  "incline-db-press":[28.19,26.24,91.45,31.88,29.89,85.06], "incline-press":[26.34,22.89,95.15,31.88,29.89,85.06], "machine-chest-press":[-13.45,0.72,119.65,12.58,32.2,82.58], "machine-incline-press":[-5.67,21.15,97.08,3.75,24.11,91.28], "push-up":[-1.82,10.04,109.35,-0.82,9.24,107.27],
+  "dip":[-2.31,2.39,117.8,-3.68,15.84,100.17], "bench-dip":[-5.4,21.18,97.04,15.06,35.02,79.55], "pec-deck":[8.93,16.28,102.46,15.84,26.86,88.33], "cable-fly":[-2,-3.22,124,3.22,3.39,113.56], "cable-fly-high":[-2,-3.22,124,3.22,3.39,113.56],
+  "low-to-high-cable-fly":[-2,-3.22,124,3.22,3.39,113.56], "db-fly":[5.7,1,108.61,12.71,14.54,94.57], "pullover":[1.24,1.85,118.4,19.26,18.16,97.68], "lat-pulldown":[-2,-3.22,124,18.74,32.26,82.51], "lat-pulldown-neutral":[-2,-3.22,124,18.74,32.26,82.51],
+  "pull-up":[-3,-7.48,126,13.61,1.57,92.77], "pull-up-assisted":[-3,-3.78,126,13.61,1.57,92.77], "chin-up":[-3,-7.12,126,13.61,1.77,92.77], "dead-hang":[-2.3,-5,124.61,2.91,4.94,114.17], "straight-arm-pulldown":[14.62,-3.2,123.98,0.43,6.59,110.12],
+  "bent-row":[6.42,30.89,86.3,6.68,29.2,85.8], "t-bar-row":[-6.73,28.93,88.48,5.11,27.19,87.97], "db-row":[10.34,15.73,103.06,11.34,34,80.65], "chest-supported-row":[4.61,20.05,98.29,2.12,29.18,85.83], "seated-cable-row":[5.86,-3.2,123.98,19.01,35.31,79.23],
+  "seated-machine-row":[17.1,25.38,92.4,13.78,32.1,82.69], "deadlift":[-3.42,5.6,114.26,4.48,16.25,99.73], "rack-pull":[1.37,5.6,114.26,2.04,11,105.37], "sumo-deadlift":[6.22,11.66,107.56,13.9,23.25,92.21], "romanian-deadlift":[-1.42,5.49,114.37,8.55,23.38,92.07],
+  "romanian-deadlift-db":[-1.42,5.49,114.37,8.55,23.38,92.07], "romanian-deadlift-single":[-14.74,5.49,114.37,-4.63,19.68,96.04], "good-morning":[-5.84,5.49,114.37,3.78,22.46,93.06], "back-extension":[9.1,15.31,103.53,17.35,22.68,92.82], "shrug":[2.89,5.63,114.22,3.22,3.39,113.56],
+  "shrug-bar":[2.89,5.63,114.22,3.22,3.39,113.56], "face-pull":[-1.4,-2.14,122.81,1.92,0.97,116.16], "ohp":[-0.84,-1.13,121.69,7.76,11.83,104.48], "ohp-db":[8.25,15.07,103.79,13.45,22.41,93.11], "ohp-machine":[10.15,18.78,99.69,15.68,26.57,88.63],
+  "arnold-press":[8.25,15.07,103.79,16.73,28.51,86.55], "lateral-raise":[2.89,5.63,114.22,3.22,3.39,113.56], "lateral-raise-machine":[15.58,28.6,88.84,15.84,26.86,88.33], "cable-lateral-raise":[-1.19,5.63,114.22,11.73,3.39,113.56], "front-raise":[10.08,5.43,114.44,9.68,3.2,113.77],
+  "upright-row":[3.05,5.63,114.22,3.22,3.39,113.56], "reverse-pec-deck":[3.27,6.33,113.45,13.83,23.12,92.34], "reverse-fly":[6.06,11.37,107.88,11.4,18.6,97.2], "cable-rear-fly":[-2,-3.22,124,3.22,3.39,113.56], "curl":[2.88,5.43,114.44,1.81,3.2,113.77],
+  "curl-db":[2.07,5.43,114.44,1.76,3.2,113.77], "hammer-curl":[3.16,5.43,114.44,3.21,3.2,113.77], "curl-cable":[22.27,-3.2,123.98,6.13,3.2,113.77], "curl-cable-behind":[-18.57,-3.2,123.98,11.48,3.29,113.66], "incline-db-curl":[26.2,31.17,86,33.25,37.68,76.69],
+  "preacher-curl":[9,31.17,86,11.37,34.81,79.78], "concentration-curl":[2.5,31.17,86,17.29,42.56,71.44], "spider-curl":[4.61,23.67,94.29,5.61,28.61,86.44], "triceps-pushdown":[23.72,-3.2,123.98,9.4,3.61,113.33], "triceps-cross-body":[-16.5,-2.14,122.81,2.18,3.39,113.56],
+  "overhead-triceps":[-18.15,-0.97,121.52,-1.26,-1.46,118.78], "overhead-db-ext":[-9.23,-2.14,122.8,-5.17,-1.33,118.63], "skullcrusher":[16.82,15.95,102.82,26.35,24.75,90.59], "kickback":[24.9,30.72,86.5,19.61,38.01,76.34], "wrist-curl":[2.12,31.17,86,12.86,39.68,74.53],
+  "squat":[-0.86,6.38,113.39,17.51,37.66,76.71], "squat-smith":[-5.57,-2.14,122.81,17.51,37.66,76.71], "front-squat":[-1.56,5.48,114.39,12.16,30.79,84.09], "goblet-squat":[0.55,5.44,114.43,14.55,31.57,83.26], "hack-squat":[2.64,2.09,118.13,27.12,24.93,90.4],
+  "leg-press":[-0.77,4.32,115.67,0.23,31.71,83.11], "leg-press-single":[-0.77,4.32,115.67,0.23,28.36,86.71], "leg-press-calf-raise":[-0.77,4.32,115.67,0.23,22.85,92.63], "leg-extension":[16.15,26.71,90.92,17.51,24.93,90.4], "seated-leg-curl":[14.51,21.09,97.13,9.35,19.19,96.57],
+  "lying-leg-curl":[7.36,7.89,111.72,8.36,20.78,94.86], "lunge":[-2,10,109.39,7.23,24.26,91.12], "reverse-lunge":[-7.66,5.64,114.21,4.75,25.98,89.27], "bulgarian-split-squat":[-14.1,8.77,110.75,1.47,25.15,90.16], "step-up":[12.3,6.27,113.51,11.69,9.82,106.64],
+  "hip-thrust":[0.6,15.21,103.64,11.06,24.85,90.48], "hip-thrust-machine":[0.6,3.75,116.3,11.06,24.85,90.48], "glute-bridge":[6.86,26.84,90.78,7.86,28.02,87.08], "pull-through":[-19.74,-3.2,123.98,0.64,6.34,110.38], "kb-swing":[7.96,5.49,114.37,14.59,3.29,113.66],
+  "glute-kickback":[-2.09,-3.2,123.98,-3.18,7.12,109.55], "hip-abduction":[12.01,22.63,95.44,15.84,26.86,88.33], "hip-adduction":[12.28,22.63,95.44,15.84,26.86,88.33], "nordic":[5.1,7.3,112.38,11.66,22.17,93.37], "standing-calf-raise":[14,-3.22,124,-3.85,-11.9,130],
+  "calf-raise-smith":[-2,-3.22,124,-3.5,-9.03,126.92], "calf-raise-single":[-3.78,-3.18,123.96,-1.51,-5.61,123.24], "seated-calf-raise":[20.6,30.9,86.3,12.43,29.92,85.03], "plank":[-7.52,6.87,112.85,-6.52,8.05,108.55], "side-plank":[10.28,11.78,107.42,11.28,10.96,105.42],
+  "crunch":[8.35,17.33,101.29,14.28,22.83,92.66], "bicycle-crunch":[14.59,16.78,101.9,15.59,16.09,99.9], "sit-up":[7.35,17.33,101.29,33.49,41.62,72.45], "sit-up-decline":[13.99,21.89,96.25,28.32,32.02,82.78], "lying-leg-raise":[-2.65,8.01,111.59,-1.65,25.28,90.02],
+  "reverse-crunch":[4.85,18.6,99.89,5.61,47.62,66], "hanging-leg-raise":[12.15,5.1,123.9,37.98,16.01,85.26], "toes-to-bar":[15.72,5.1,123.28,35.24,15.3,66], "knee-raise":[-2.4,6.57,113.19,6.65,4.44,112.43], "cable-crunch":[8.59,-3.2,123.98,19.06,35.47,79.06],
+  "machine-crunch":[-6.56,8.44,111.11,22.2,40.4,73.77], "ab-wheel-rollout":[-1.7,-3.22,124,-4.34,-1.07,118.35], "russian-twist":[17,31.17,86,31.84,47.62,66], "woodchop":[-18.5,-2.14,122.81,6.64,3.93,112.98], "m-chest":[3.05,5.63,114.22,3.22,3.39,113.56],
+  "m-back":[3.05,5.63,114.22,3.22,3.39,113.56], "m-shoulders":[3.05,5.63,114.22,3.22,3.39,113.56], "m-biceps":[3.05,5.63,114.22,3.22,3.39,113.56], "m-triceps":[3.05,5.63,114.22,3.22,3.39,113.56], "m-forearms":[3.05,5.63,114.22,3.22,3.39,113.56],
+  "m-quads":[3.05,5.63,114.22,3.22,3.39,113.56], "m-hamstrings":[3.05,5.63,114.22,3.22,3.39,113.56], "m-glutes":[3.05,5.63,114.22,3.22,3.39,113.56], "m-calves":[3.05,5.63,114.22,3.22,3.39,113.56], "m-core":[3.05,5.63,114.22,3.22,3.39,113.56],
+  "m-cardio":[-3.38,4.24,115.75,0.63,7.22,109.44], "run":[-3.38,4.24,115.75,0.63,7.22,109.44], "walk":[-7,0,121,-7,0,121], "farmer-walk":[1.42,5.95,113.87,-0.31,4.83,112.01], "walking-lunge":[2.07,7.2,112.49,13.48,27.46,87.67],
+  "stairs":[9,-3.22,124,1.36,-9.34,127.24], "elliptical":[-5.47,-3.22,124,-0.69,-6.28,123.95], "bike":[15.34,10.06,109.32,8.67,7.92,108.69], "air-bike":[14.3,6.38,113.39,4.1,4.16,112.73], "rower":[7.1,0.94,119.4,16.83,33.95,80.7],
+  "jump-rope":[-3,-4.2,125,-3,-4.2,125], "mountain-climber":[0.48,15.59,103.22,1.47,14.94,101.14], "out-run":[0,0,120,0,0,120], "out-ride":[0,0,120,0,0,120], "out-swim":[0,0,120,0,0,120],
+  "mob-arm-circles":[-0.94,1.57,118.71,8.02,15.52,100.52], "mob-band-pull-apart":[2.89,5.63,114.22,3.22,3.39,113.56], "mob-wall-slide":[0.65,1.59,118.69,3.37,3.66,113.27], "mob-scap-push-up":[-1.82,13.51,105.51,-0.82,14.28,101.85], "mob-scap-pull-up":[-2.8,-5,125.61,4.72,4.94,110.56],
+  "mob-thread-needle":[0.66,25.88,91.84,1.66,25.98,89.27], "mob-cat-cow":[0.66,25.72,92.02,1.66,25.62,89.66], "mob-leg-swing-fb":[6.9,5.43,114.44,13.34,3.2,113.77], "mob-leg-swing-side":[4.89,5.62,114.23,7.96,3.4,113.55], "mob-paused-squat":[10.92,5.44,114.43,32.88,43.21,70.74],
+  "mob-lunge-rotation":[-4.96,15.65,103.15,-3.96,16.6,99.36], "mob-hip-hinge":[-1.54,5.49,114.37,16.63,36.41,78.06], "mob-reverse-lunge":[-7.66,5.64,114.21,4.75,25.98,89.27], "mob-ankle-rock":[0.42,-2.14,122.81,9.34,12.05,104.24], "mob-hip-9090":[18.79,31.17,86,25.99,42.41,71.6],
+  "mob-dead-bug":[4.11,4.62,115.34,5.67,4.12,112.78], "mob-wrist-rocks":[2.66,17.13,101.51,3.66,16.46,99.51], "mob-inchworm":[-0.6,7.43,112.23,0.4,36.02,78.47], "mob-doorway-chest":[-6.92,-2.14,122.81,-1.92,2.26,114.78], "mob-bench-lat":[1.66,2.45,117.74,2.66,22.31,93.21],
+  "mob-cross-body":[9.12,5.63,114.22,8.97,3.39,113.56], "mob-neck-side":[1.55,6.63,113.11,1.69,4.42,112.45], "mob-biceps-wall":[-14.24,-2.14,122.81,-9.31,3.39,113.56], "mob-overhead-triceps":[3.27,7.63,112.01,4.1,5.96,110.8], "mob-wrist-stretch":[3.24,5.43,114.44,3.49,3.19,113.78],
+  "mob-standing-quad":[3.19,5.43,114.44,-1.14,3.19,113.78], "mob-hamstring-bench":[19.59,16.59,102.11,11.83,14.59,101.51], "mob-figure-four":[5.77,31.17,86,18.31,38.09,76.24], "mob-butterfly":[17,31.17,86,25.37,44.59,69.26], "mob-step-calf":[10.86,3.63,116.43,6.89,1.35,115.76],
+  "mob-cobra":[-5.46,15.29,103.55,-4.46,16.7,99.25], "mob-childs-pose":[12.46,23,95.03,13.46,24.62,90.73], "mob-back-clasp":[-7.41,5.46,114.41,-7.61,3.22,113.74], "mob-down-dog":[6.9,23.94,93.99,7.9,25.59,89.69], "mob-forward-fold":[15.39,31.17,86,22.95,45.22,68.58],
+  "mob-deep-squat":[17,31.17,86,21.88,38.1,76.23], "mob-low-lunge":[-8.28,11.65,107.57,-7.69,10.07,106.37], "mob-lying-twist":[-0.11,-2.71,109.99,1.39,-1.23,106.99]
+};
 
 /* Exercise library. Each row: id, name, equipment, muscle group, muscles worked (1 = main, .5 = assisting),
    figure, kind (sets the default sets, reps and rest), one coaching cue, optional overrides. */
@@ -859,55 +1470,55 @@ var LIBRARY = (function () {
     /* ---------------- Chest ---------------- */
     ['barbell-bench-press', 'Barbell bench press', 'Barbell', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'bench-press', 'C', 'Pin your shoulder blades back and down. Lower the bar to your lower chest, then press up and slightly back.'],
     ['incline-barbell-bench-press', 'Incline barbell bench press', 'Barbell', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'incline-press', 'C', 'Bench at about 30°. Touch the bar high on your chest with elbows roughly 60° from your sides.'],
-    ['decline-bench-press', 'Decline bench press', 'Barbell', 'Chest', 'chest:1,triceps:.5', 'bench-press', 'C', 'Hook your legs in, lower the bar to your lower chest and press straight up.'],
+    ['decline-bench-press', 'Decline bench press', 'Barbell', 'Chest', 'chest:1,triceps:.5', 'bench-press-decline', 'C', 'Hook your legs in, lower the bar to your lower chest and press straight up.'],
     ['dumbbell-bench-press', 'Dumbbell bench press', 'Dumbbell', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'bench-press-db', 'C', 'Lower until the dumbbells are level with your chest, then press up and slightly together.'],
-    ['incline-machine-press', 'Incline machine press', 'Machine', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'machine-chest-press', 'C', 'Set the seat so the handles start level with your upper chest; press without letting your shoulders roll forward.'],
-    ['smith-machine-bench-press', 'Smith machine bench press', 'Smith machine', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'bench-press', 'C', 'Slide the bench so the bar meets your lower chest; pause briefly at the bottom of each rep.'],
+    ['incline-machine-press', 'Incline machine press', 'Machine', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'machine-incline-press', 'C', 'Set the seat so the handles start level with your upper chest; press without letting your shoulders roll forward.'],
+    ['smith-machine-bench-press', 'Smith machine bench press', 'Smith machine', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'bench-press-smith', 'C', 'Slide the bench so the bar meets your lower chest; pause briefly at the bottom of each rep.'],
     ['push-up', 'Push-up', 'Bodyweight', 'Chest', 'chest:1,triceps:.5,frontDelts:.5', 'push-up', 'B', 'Body in one straight line, chest to the floor, elbows about 45° from your sides.', { lo: 8, hi: 20, restSec: 90 }],
     ['dip', 'Dip', 'Bodyweight', 'Chest', 'chest:1,triceps:1,frontDelts:.5', 'dip', 'B', 'Lean slightly forward and lower until your shoulders are just below your elbows, then press up.'],
     ['cable-fly', 'Cable fly', 'Cable', 'Chest', 'chest:1', 'cable-fly', 'I', 'Step forward into a split stance. Sweep the handles together with a slight bend in your elbows.'],
-    ['high-to-low-cable-fly', 'High-to-low cable fly', 'Cable', 'Chest', 'chest:1', 'cable-fly', 'I', 'Pulleys above head height. Sweep down and in until your hands meet in front of your hips.'],
+    ['high-to-low-cable-fly', 'High-to-low cable fly', 'Cable', 'Chest', 'chest:1', 'cable-fly-high', 'I', 'Pulleys above head height. Sweep down and in until your hands meet in front of your hips.'],
     ['dumbbell-fly', 'Dumbbell fly', 'Dumbbell', 'Chest', 'chest:1', 'db-fly', 'I', 'Keep a soft bend in the elbows and open wide until you feel a deep chest stretch.'],
     /* ---------------- Back ---------------- */
     ['chin-up', 'Chin-up', 'Bodyweight', 'Back', 'back:1,biceps:1', 'chin-up', 'B', 'Underhand, shoulder-width grip. Start from a dead hang and pull until your chin clears the bar.'],
-    ['assisted-pull-up', 'Assisted pull-up', 'Machine', 'Back', 'back:1,biceps:.5', 'pull-up', 'B', 'Use just enough assistance to reach the rep range with a full hang at the bottom.', { lo: 6, hi: 12 }],
-    ['neutral-grip-lat-pulldown', 'Neutral-grip lat pulldown', 'Cable', 'Back', 'back:1,biceps:.5', 'lat-pulldown', 'M', 'Palms facing each other. Drive your elbows down to your sides and keep your chest tall.'],
+    ['assisted-pull-up', 'Assisted pull-up', 'Machine', 'Back', 'back:1,biceps:.5', 'pull-up-assisted', 'B', 'Use just enough assistance to reach the rep range with a full hang at the bottom.', { lo: 6, hi: 12 }],
+    ['neutral-grip-lat-pulldown', 'Neutral-grip lat pulldown', 'Cable', 'Back', 'back:1,biceps:.5', 'lat-pulldown-neutral', 'M', 'Palms facing each other. Drive your elbows down to your sides and keep your chest tall.'],
     ['straight-arm-pulldown', 'Straight-arm pulldown', 'Cable', 'Back', 'back:1', 'straight-arm-pulldown', 'I', 'Arms almost straight. Sweep the bar from eye level to your thighs with your lats, not your triceps.'],
     ['barbell-row', 'Barbell row', 'Barbell', 'Back', 'back:1,biceps:.5,rearDelts:.5,lowerBack:.5', 'bent-row', 'C', 'Hinge until your torso is close to horizontal and pull the bar to your lower ribs without standing up.'],
     ['dumbbell-row', 'One-arm dumbbell row', 'Dumbbell', 'Back', 'back:1,biceps:.5,rearDelts:.5', 'db-row', 'M', 'One hand and knee on the bench. Pull the dumbbell toward your hip and let the shoulder blade move freely.'],
-    ['t-bar-row', 'T-bar row', 'Barbell', 'Back', 'back:1,biceps:.5,rearDelts:.5', 'bent-row', 'C', 'Keep your chest up, pull the handles to your stomach and lower under control.'],
-    ['machine-row', 'Seated machine row', 'Machine', 'Back', 'back:1,biceps:.5,rearDelts:.5', 'seated-cable-row', 'M', 'Chest against the pad. Reach forward fully, then pull your elbows back past your torso.'],
+    ['t-bar-row', 'T-bar row', 'Barbell', 'Back', 'back:1,biceps:.5,rearDelts:.5', 't-bar-row', 'C', 'Keep your chest up, pull the handles to your stomach and lower under control.'],
+    ['machine-row', 'Seated machine row', 'Machine', 'Back', 'back:1,biceps:.5,rearDelts:.5', 'seated-machine-row', 'M', 'Chest against the pad. Reach forward fully, then pull your elbows back past your torso.'],
     ['dumbbell-pullover', 'Dumbbell pullover', 'Dumbbell', 'Back', 'back:1,chest:.5', 'pullover', 'I', 'Lower the dumbbell behind your head with slightly bent arms, then pull it back over your chest.'],
     ['deadlift', 'Deadlift', 'Barbell', 'Back', 'hams:1,glutes:1,lowerBack:1,back:.5,traps:.5', 'deadlift', 'C', 'Bar over mid-foot, back flat. Push the floor away and stand tall, keeping the bar against your legs.', { lo: 3, hi: 6, restSec: 180, rir: '2' }],
-    ['rack-pull', 'Rack pull', 'Barbell', 'Back', 'lowerBack:1,glutes:.5,back:.5,traps:1', 'deadlift', 'C', 'Bar set just below the knees. Brace, drive your hips through and finish tall without leaning back.', { lo: 4, hi: 8, restSec: 180 }],
+    ['rack-pull', 'Rack pull', 'Barbell', 'Back', 'lowerBack:1,glutes:.5,back:.5,traps:1', 'rack-pull', 'C', 'Bar set just below the knees. Brace, drive your hips through and finish tall without leaning back.', { lo: 4, hi: 8, restSec: 180 }],
     ['dumbbell-shrug', 'Dumbbell shrug', 'Dumbbell', 'Back', 'traps:1', 'shrug', 'I', 'Lift your shoulders straight up toward your ears, pause for a second, lower slowly. No rolling.'],
-    ['barbell-shrug', 'Barbell shrug', 'Barbell', 'Back', 'traps:1', 'shrug', 'I', 'Arms straight, shrug straight up, hold the top for a second.'],
+    ['barbell-shrug', 'Barbell shrug', 'Barbell', 'Back', 'traps:1', 'shrug-bar', 'I', 'Arms straight, shrug straight up, hold the top for a second.'],
     /* ---------------- Shoulders ---------------- */
     ['overhead-press', 'Overhead press', 'Barbell', 'Shoulders', 'frontDelts:1,sideDelts:.5,triceps:.5', 'ohp', 'C', 'Squeeze your glutes, press the bar in a straight line and finish with your head through.'],
     ['seated-dumbbell-shoulder-press', 'Seated dumbbell shoulder press', 'Dumbbell', 'Shoulders', 'frontDelts:1,sideDelts:.5,triceps:.5', 'ohp-db', 'C', 'Back supported. Lower the dumbbells to ear level and press up without clanging them together.'],
-    ['machine-shoulder-press', 'Machine shoulder press', 'Machine', 'Shoulders', 'frontDelts:1,sideDelts:.5,triceps:.5', 'ohp-db', 'C', 'Set the seat so the handles start at shoulder height; press to just short of lockout.'],
-    ['arnold-press', 'Arnold press', 'Dumbbell', 'Shoulders', 'frontDelts:1,sideDelts:.5,triceps:.5', 'ohp-db', 'M', 'Start with palms facing you and rotate them forward as you press overhead.'],
-    ['machine-lateral-raise', 'Machine lateral raise', 'Machine', 'Shoulders', 'sideDelts:1', 'lateral-raise', 'H', 'Lead with your elbows and stop at shoulder height; lower slowly.'],
+    ['machine-shoulder-press', 'Machine shoulder press', 'Machine', 'Shoulders', 'frontDelts:1,sideDelts:.5,triceps:.5', 'ohp-machine', 'C', 'Set the seat so the handles start at shoulder height; press to just short of lockout.'],
+    ['arnold-press', 'Arnold press', 'Dumbbell', 'Shoulders', 'frontDelts:1,sideDelts:.5,triceps:.5', 'arnold-press', 'M', 'Start with palms facing you and rotate them forward as you press overhead.'],
+    ['machine-lateral-raise', 'Machine lateral raise', 'Machine', 'Shoulders', 'sideDelts:1', 'lateral-raise-machine', 'H', 'Lead with your elbows and stop at shoulder height; lower slowly.'],
     ['dumbbell-front-raise', 'Dumbbell front raise', 'Dumbbell', 'Shoulders', 'frontDelts:1', 'front-raise', 'I', 'Raise to eye level with a soft elbow and no swing from the hips.'],
     ['dumbbell-reverse-fly', 'Bent-over dumbbell reverse fly', 'Dumbbell', 'Shoulders', 'rearDelts:1,back:.5', 'reverse-fly', 'H', 'Hinge forward, sweep the dumbbells out wide and lead with your pinkies.'],
-    ['cable-rear-delt-fly', 'Cable rear-delt fly', 'Cable', 'Shoulders', 'rearDelts:1', 'reverse-fly', 'H', 'Cables crossed at shoulder height. Pull your hands apart and back without squeezing the shoulder blades hard.'],
+    ['cable-rear-delt-fly', 'Cable rear-delt fly', 'Cable', 'Shoulders', 'rearDelts:1', 'cable-rear-fly', 'H', 'Cables crossed at shoulder height. Pull your hands apart and back without squeezing the shoulder blades hard.'],
     ['upright-row', 'Upright row', 'EZ bar', 'Shoulders', 'sideDelts:1,traps:.5', 'upright-row', 'I', 'Hands shoulder-width, pull your elbows up and out to shoulder height.'],
     /* ---------------- Biceps ---------------- */
     ['barbell-curl', 'Barbell curl', 'Barbell', 'Biceps', 'biceps:1,forearms:.5', 'curl', 'I', 'Elbows stay by your sides. Curl without leaning back and lower for a full two seconds.', { lo: 8, hi: 12 }],
     ['ez-bar-curl', 'EZ-bar curl', 'EZ bar', 'Biceps', 'biceps:1,forearms:.5', 'curl', 'I', 'Grip the angled part of the bar, keep your elbows still and straighten fully at the bottom.', { lo: 8, hi: 12 }],
     ['dumbbell-curl', 'Dumbbell curl', 'Dumbbell', 'Biceps', 'biceps:1', 'curl-db', 'I', 'Turn your palms up as you curl; straighten the arm fully between reps.', { lo: 8, hi: 12 }],
     ['cable-curl', 'Cable curl', 'Cable', 'Biceps', 'biceps:1', 'curl-cable', 'I', 'Stand a step back from the stack so the cable keeps tension at the bottom.'],
-    ['cable-curl-facing-away', 'Cable curl facing away', 'Cable', 'Biceps', 'biceps:1', 'incline-db-curl', 'I', 'Face away from a low pulley with your arm behind your body; curl without the elbow drifting forward.'],
+    ['cable-curl-facing-away', 'Cable curl facing away', 'Cable', 'Biceps', 'biceps:1', 'curl-cable-behind', 'I', 'Face away from a low pulley with your arm behind your body; curl without the elbow drifting forward.'],
     ['machine-preacher-curl', 'Machine preacher curl', 'Machine', 'Biceps', 'biceps:1', 'preacher-curl', 'I', 'Armpits snug on the pad. Lower until your arms are almost straight.'],
-    ['concentration-curl', 'Concentration curl', 'Dumbbell', 'Biceps', 'biceps:1', 'preacher-curl', 'I', 'Brace your elbow against your inner thigh and curl without moving the upper arm.'],
-    ['spider-curl', 'Spider curl', 'Dumbbell', 'Biceps', 'biceps:1', 'preacher-curl', 'I', 'Chest on an incline bench, arms hanging straight down; curl and squeeze at the top.'],
+    ['concentration-curl', 'Concentration curl', 'Dumbbell', 'Biceps', 'biceps:1', 'concentration-curl', 'I', 'Brace your elbow against your inner thigh and curl without moving the upper arm.'],
+    ['spider-curl', 'Spider curl', 'Dumbbell', 'Biceps', 'biceps:1', 'spider-curl', 'I', 'Chest on an incline bench, arms hanging straight down; curl and squeeze at the top.'],
     /* ---------------- Triceps ---------------- */
-    ['close-grip-bench-press', 'Close-grip bench press', 'Barbell', 'Triceps', 'triceps:1,chest:.5,frontDelts:.5', 'bench-press', 'C', 'Hands just inside shoulder width. Keep your elbows tucked and touch the bar low on your chest.'],
+    ['close-grip-bench-press', 'Close-grip bench press', 'Barbell', 'Triceps', 'triceps:1,chest:.5,frontDelts:.5', 'bench-press-close', 'C', 'Hands just inside shoulder width. Keep your elbows tucked and touch the bar low on your chest.'],
     ['skullcrusher', 'Skullcrusher', 'EZ bar', 'Triceps', 'triceps:1', 'skullcrusher', 'I', 'Upper arms tilted slightly back. Lower the bar behind your head and extend without flaring the elbows.'],
     ['dumbbell-overhead-triceps-extension', 'Dumbbell overhead triceps extension', 'Dumbbell', 'Triceps', 'triceps:1', 'overhead-db-ext', 'I', 'Hold one dumbbell with both hands. Keep your elbows pointing up and lower it deep behind your head.'],
     ['triceps-kickback', 'Triceps kickback', 'Dumbbell', 'Triceps', 'triceps:1', 'kickback', 'H', 'Upper arm parallel to the floor and still. Straighten the elbow fully and pause.'],
-    ['cross-body-cable-extension', 'Cross-body cable extension', 'Cable', 'Triceps', 'triceps:1', 'triceps-pushdown', 'I', 'Grab the opposite high cable and extend down and across your body, one arm at a time.'],
-    ['bench-dip', 'Bench dip', 'Bodyweight', 'Triceps', 'triceps:1,chest:.5', 'dip', 'B', 'Hands on a bench behind you. Lower until your upper arms are parallel to the floor.', { lo: 8, hi: 15, restSec: 90 }],
+    ['cross-body-cable-extension', 'Cross-body cable extension', 'Cable', 'Triceps', 'triceps:1', 'triceps-cross-body', 'I', 'Grab the opposite high cable and extend down and across your body, one arm at a time.'],
+    ['bench-dip', 'Bench dip', 'Bodyweight', 'Triceps', 'triceps:1,chest:.5', 'bench-dip', 'B', 'Hands on a bench behind you. Lower until your upper arms are parallel to the floor.', { lo: 8, hi: 15, restSec: 90 }],
     ['close-grip-push-up', 'Close-grip push-up', 'Bodyweight', 'Triceps', 'triceps:1,chest:.5', 'push-up', 'B', 'Hands under your chest, elbows brushing your ribs on the way down.', { lo: 8, hi: 20, restSec: 90 }],
     /* ---------------- Forearms ---------------- */
     ['reverse-curl', 'Reverse curl', 'EZ bar', 'Forearms', 'forearms:1,biceps:.5', 'curl', 'I', 'Overhand grip. Curl with your wrists straight and lower slowly.'],
@@ -919,24 +1530,24 @@ var LIBRARY = (function () {
     ['back-squat', 'Back squat', 'Barbell', 'Quads', 'quads:1,glutes:.5,lowerBack:.5', 'squat', 'C', 'Bar on your upper back. Break at hips and knees together and squat at least to parallel.', { restSec: 180 }],
     ['front-squat', 'Front squat', 'Barbell', 'Quads', 'quads:1,glutes:.5', 'front-squat', 'C', 'Bar on the front of your shoulders, elbows high. Stay upright and let your knees travel forward.', { restSec: 180 }],
     ['goblet-squat', 'Goblet squat', 'Dumbbell', 'Quads', 'quads:1,glutes:.5', 'goblet-squat', 'M', 'Hold a dumbbell at your chest and sit down between your heels.'],
-    ['smith-machine-squat', 'Smith machine squat', 'Smith machine', 'Quads', 'quads:1,glutes:.5', 'squat', 'C', 'Feet slightly in front of the bar so you can stay upright and squat deep.'],
+    ['smith-machine-squat', 'Smith machine squat', 'Smith machine', 'Quads', 'quads:1,glutes:.5', 'squat-smith', 'C', 'Feet slightly in front of the bar so you can stay upright and squat deep.'],
     ['pendulum-squat', 'Pendulum squat', 'Machine', 'Quads', 'quads:1,glutes:.5', 'hack-squat', 'C', 'Feet low on the plate. Sink as deep as you can control and drive up without bouncing.'],
-    ['single-leg-leg-press', 'Single-leg leg press', 'Machine', 'Quads', 'quads:1,glutes:.5', 'leg-press', 'M', 'One foot in the middle of the plate. Keep your hips square and your knee tracking over your toes.'],
-    ['walking-lunge', 'Walking lunge', 'Dumbbell', 'Quads', 'quads:1,glutes:1', 'lunge', 'M', 'Long steps. Lower the back knee to just above the floor and push through the front foot.'],
-    ['reverse-lunge', 'Reverse lunge', 'Dumbbell', 'Quads', 'quads:1,glutes:1', 'lunge', 'M', 'Step back, drop the back knee toward the floor and drive up through the front heel.'],
+    ['single-leg-leg-press', 'Single-leg leg press', 'Machine', 'Quads', 'quads:1,glutes:.5', 'leg-press-single', 'M', 'One foot in the middle of the plate. Keep your hips square and your knee tracking over your toes.'],
+    ['walking-lunge', 'Walking lunge', 'Dumbbell', 'Quads', 'quads:1,glutes:1', 'walking-lunge', 'M', 'Long steps. Lower the back knee to just above the floor and push through the front foot.'],
+    ['reverse-lunge', 'Reverse lunge', 'Dumbbell', 'Quads', 'quads:1,glutes:1', 'reverse-lunge', 'M', 'Step back, drop the back knee toward the floor and drive up through the front heel.'],
     ['split-squat', 'Split squat', 'Dumbbell', 'Quads', 'quads:1,glutes:.5', 'lunge', 'M', 'Feet stay planted in a long stride. Move straight down and up.'],
     ['step-up', 'Step-up', 'Dumbbell', 'Quads', 'quads:1,glutes:1', 'step-up', 'M', 'Whole foot on the box. Stand up through that leg without pushing off the floor.'],
     /* ---------------- Hamstrings ---------------- */
-    ['dumbbell-romanian-deadlift', 'Dumbbell Romanian deadlift', 'Dumbbell', 'Hamstrings', 'hams:1,glutes:1', 'romanian-deadlift', 'M', 'Slide the dumbbells down your thighs as your hips go back; stop when your hamstrings are fully stretched.'],
-    ['single-leg-romanian-deadlift', 'Single-leg Romanian deadlift', 'Dumbbell', 'Hamstrings', 'hams:1,glutes:1', 'romanian-deadlift', 'M', 'Hinge on one leg with hips square, the free leg reaching straight back.'],
+    ['dumbbell-romanian-deadlift', 'Dumbbell Romanian deadlift', 'Dumbbell', 'Hamstrings', 'hams:1,glutes:1', 'romanian-deadlift-db', 'M', 'Slide the dumbbells down your thighs as your hips go back; stop when your hamstrings are fully stretched.'],
+    ['single-leg-romanian-deadlift', 'Single-leg Romanian deadlift', 'Dumbbell', 'Hamstrings', 'hams:1,glutes:1', 'romanian-deadlift-single', 'M', 'Hinge on one leg with hips square, the free leg reaching straight back.'],
     ['good-morning', 'Good morning', 'Barbell', 'Hamstrings', 'hams:1,glutes:.5,lowerBack:1', 'good-morning', 'M', 'Bar on your upper back, knees soft. Push your hips back until your torso is near horizontal.'],
     ['lying-leg-curl', 'Lying leg curl', 'Machine', 'Hamstrings', 'hams:1', 'lying-leg-curl', 'I', 'Hips pressed into the pad. Curl your heels to your glutes and lower all the way.'],
     ['nordic-curl', 'Nordic curl', 'Bodyweight', 'Hamstrings', 'hams:1', 'nordic', 'B', 'Ankles anchored, body straight from knees to head. Lower as slowly as you can, then push back up.', { lo: 4, hi: 8 }],
     /* ---------------- Glutes ---------------- */
     ['hip-thrust', 'Barbell hip thrust', 'Barbell', 'Glutes', 'glutes:1,hams:.5', 'hip-thrust', 'M', 'Upper back on the bench, chin tucked. Drive your hips up until your torso is level and pause.'],
-    ['machine-hip-thrust', 'Hip thrust machine', 'Machine', 'Glutes', 'glutes:1,hams:.5', 'hip-thrust', 'M', 'Belt low across your hips. Lock out fully and hold for a second at the top.'],
+    ['machine-hip-thrust', 'Hip thrust machine', 'Machine', 'Glutes', 'glutes:1,hams:.5', 'hip-thrust-machine', 'M', 'Belt low across your hips. Lock out fully and hold for a second at the top.'],
     ['glute-bridge', 'Glute bridge', 'Bodyweight', 'Glutes', 'glutes:1,hams:.5', 'glute-bridge', 'A', 'Feet flat and close to your hips. Squeeze your glutes to lift, ribs down.'],
-    ['sumo-deadlift', 'Sumo deadlift', 'Barbell', 'Glutes', 'glutes:1,hams:1,quads:.5,lowerBack:.5,adductors:.5', 'deadlift', 'C', 'Wide stance, toes out, hands inside your knees. Push your knees out and stand up.', { lo: 3, hi: 6, restSec: 180, rir: '2' }],
+    ['sumo-deadlift', 'Sumo deadlift', 'Barbell', 'Glutes', 'glutes:1,hams:1,quads:.5,lowerBack:.5,adductors:.5', 'sumo-deadlift', 'C', 'Wide stance, toes out, hands inside your knees. Push your knees out and stand up.', { lo: 3, hi: 6, restSec: 180, rir: '2' }],
     ['cable-pull-through', 'Cable pull-through', 'Cable', 'Glutes', 'glutes:1,hams:.5', 'pull-through', 'I', 'Face away from a low pulley, rope between your legs. Hinge back, then snap your hips forward.'],
     ['cable-glute-kickback', 'Cable glute kickback', 'Cable', 'Glutes', 'glutes:1', 'glute-kickback', 'I', 'Ankle strap on. Kick straight back from the hip without arching your lower back.'],
     ['hip-abduction', 'Hip abduction machine', 'Machine', 'Glutes', 'glutes:1', 'hip-abduction', 'H', 'Lean slightly forward and push your knees apart, pausing at the widest point.'],
@@ -944,19 +1555,19 @@ var LIBRARY = (function () {
     ['kettlebell-swing', 'Kettlebell swing', 'Kettlebell', 'Glutes', 'glutes:1,hams:1', 'kb-swing', 'H', 'It is a hinge, not a squat. Hike the bell back and snap your hips to float it to chest height.'],
     /* ---------------- Calves ---------------- */
     ['seated-calf-raise', 'Seated calf raise', 'Machine', 'Calves', 'calves:1', 'seated-calf-raise', 'I', 'Let your heels sink into a full stretch and hold it for a second on every rep.'],
-    ['single-leg-calf-raise', 'Single-leg calf raise', 'Dumbbell', 'Calves', 'calves:1', 'standing-calf-raise', 'I', 'Ball of one foot on a step, a dumbbell in the same-side hand. Full stretch, full rise.'],
-    ['smith-machine-calf-raise', 'Smith machine calf raise', 'Smith machine', 'Calves', 'calves:1', 'standing-calf-raise', 'I', 'Balls of your feet on a plate or step, knees straight, pause at the bottom.'],
+    ['single-leg-calf-raise', 'Single-leg calf raise', 'Dumbbell', 'Calves', 'calves:1', 'calf-raise-single', 'I', 'Ball of one foot on a step, a dumbbell in the same-side hand. Full stretch, full rise.'],
+    ['smith-machine-calf-raise', 'Smith machine calf raise', 'Smith machine', 'Calves', 'calves:1', 'calf-raise-smith', 'I', 'Balls of your feet on a plate or step, knees straight, pause at the bottom.'],
     /* ---------------- Core ---------------- */
     ['plank', 'Plank', 'Bodyweight', 'Core', 'abs:1', 'plank', 'T', 'Elbows under shoulders, glutes tight, ribs down. Stop when your hips start to sag.'],
     ['crunch', 'Crunch', 'Bodyweight', 'Core', 'abs:1', 'crunch', 'A', 'Curl your ribs toward your pelvis and keep your lower back on the floor.'],
-    ['bicycle-crunch', 'Bicycle crunch', 'Bodyweight', 'Core', 'abs:1', 'crunch', 'A', 'Bring each elbow toward the opposite knee slowly, with your shoulders off the floor.'],
+    ['bicycle-crunch', 'Bicycle crunch', 'Bodyweight', 'Core', 'abs:1', 'bicycle-crunch', 'A', 'Bring each elbow toward the opposite knee slowly, with your shoulders off the floor.'],
     ['sit-up', 'Sit-up', 'Bodyweight', 'Core', 'abs:1', 'sit-up', 'A', 'Feet anchored. Curl up one vertebra at a time and lower under control.'],
-    ['decline-sit-up', 'Decline sit-up', 'Bodyweight', 'Core', 'abs:1', 'sit-up', 'A', 'Hold a plate at your chest once body weight gets easy.'],
-    ['machine-crunch', 'Machine crunch', 'Machine', 'Core', 'abs:1', 'cable-crunch', 'I', 'Round your spine to bring your ribs toward your pelvis; your hips stay still.'],
+    ['decline-sit-up', 'Decline sit-up', 'Bodyweight', 'Core', 'abs:1', 'sit-up-decline', 'A', 'Hold a plate at your chest once body weight gets easy.'],
+    ['machine-crunch', 'Machine crunch', 'Machine', 'Core', 'abs:1', 'machine-crunch', 'I', 'Round your spine to bring your ribs toward your pelvis; your hips stay still.'],
     ['lying-leg-raise', 'Lying leg raise', 'Bodyweight', 'Core', 'abs:1', 'lying-leg-raise', 'A', 'Lower back pressed into the floor. Lower your legs only as far as you can keep it there.'],
-    ['reverse-crunch', 'Reverse crunch', 'Bodyweight', 'Core', 'abs:1', 'lying-leg-raise', 'A', 'Curl your pelvis off the floor to bring your knees toward your chest.'],
-    ['captains-chair-knee-raise', 'Captain’s chair knee raise', 'Bodyweight', 'Core', 'abs:1', 'hanging-leg-raise', 'A', 'Forearms on the pads. Curl your pelvis up as your knees rise; no swinging.'],
-    ['toes-to-bar', 'Toes-to-bar', 'Bodyweight', 'Core', 'abs:1,forearms:.5', 'hanging-leg-raise', 'A', 'Hang from the bar and raise your straight legs until your toes touch it.', { lo: 5, hi: 12 }],
+    ['reverse-crunch', 'Reverse crunch', 'Bodyweight', 'Core', 'abs:1', 'reverse-crunch', 'A', 'Curl your pelvis off the floor to bring your knees toward your chest.'],
+    ['captains-chair-knee-raise', 'Captain’s chair knee raise', 'Bodyweight', 'Core', 'abs:1', 'knee-raise', 'A', 'Forearms on the pads. Curl your pelvis up as your knees rise; no swinging.'],
+    ['toes-to-bar', 'Toes-to-bar', 'Bodyweight', 'Core', 'abs:1,forearms:.5', 'toes-to-bar', 'A', 'Hang from the bar and raise your straight legs until your toes touch it.', { lo: 5, hi: 12 }],
     ['russian-twist', 'Russian twist', 'Plate', 'Core', 'abs:1', 'russian-twist', 'A', 'Lean back with a tall spine and turn your whole ribcage, not just your arms.'],
     ['cable-woodchop', 'Cable woodchop', 'Cable', 'Core', 'abs:1', 'woodchop', 'I', 'Arms nearly straight. Rotate from high on one side to low on the other, pivoting the back foot.'],
     ['mountain-climber', 'Mountain climbers', 'Bodyweight', 'Core', 'abs:1', 'mountain-climber', 'T', 'Hands under shoulders, hips level. Drive your knees toward your chest at a steady pace.', { lo: 20, hi: 45 }],
@@ -968,7 +1579,7 @@ var LIBRARY = (function () {
     ['elliptical', 'Elliptical', 'Cardio machine', 'Cardio', '', 'elliptical', 'K', 'Stand tall and push and pull the handles in rhythm with your legs.'],
     ['stair-climber', 'Stair climber', 'Cardio machine', 'Cardio', '', 'stairs', 'K', 'Whole foot on each step, light hands on the rails.', { lo: 10, hi: 20 }],
     ['jump-rope', 'Jump rope', 'Other', 'Cardio', 'calves:.5', 'jump-rope', 'K', 'Small hops, wrists turning the rope, elbows close to your sides.', { lo: 5, hi: 15 }],
-    ['air-bike-intervals', 'Air bike intervals', 'Cardio machine', 'Cardio', '', 'bike', 'K', 'Hard for 20 to 30 seconds, easy for 90. Repeat.', { lo: 8, hi: 15 }],
+    ['air-bike-intervals', 'Air bike intervals', 'Cardio machine', 'Cardio', '', 'air-bike', 'K', 'Hard for 20 to 30 seconds, easy for 90. Repeat.', { lo: 8, hi: 15 }],
     ['outdoor-run', 'Run', 'Outdoors', 'Endurance', '', 'out-run', 'D', 'Most runs should be easy enough to talk in full sentences. Keep the hard efforts to one or two a week.', { sport: 'run' }],
     ['trail-run', 'Trail run', 'Outdoors', 'Endurance', '', 'out-run', 'D', 'Shorter steps on climbs and rough ground. Go by effort, not by pace.', { sport: 'run' }],
     ['bike-ride', 'Bike ride', 'Outdoors', 'Endurance', '', 'out-ride', 'D', 'A steady cadence, around 80 to 95 turns a minute. Eat and drink on anything over an hour.', { sport: 'ride', lo: 30, hi: 120 }],
@@ -2402,7 +3013,21 @@ var PREP = (function () {
     swap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3.2-3.2M19 16H6l3.2 3.2"/></svg>',
     bar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11"/></svg>'
   };
-  function illoSvg(key, t, live, wide) { return '<svg viewBox="' + (wide ? '-20 0 160 120' : '0 0 120 120') + '" aria-hidden="true"' + (key.indexOf('out-') === 0 ? ' class="out"' : '') + (live ? ' data-illo="' + esc(key) + '"' : '') + '>' + ILLO.render(key, t == null ? ILLO.restT(key) : t) + '</svg>'; }
+  /* ---- exercise figures. A small picture is one still moment, drawn closer and lighter. A live one shows the whole movement (app-3-events.js moves it).
+     o.mus: the exercise's muscles: its main ones are marked strong, the helpers pale; without them the figure marks its own. o.tiny: live, but small;
+     o.wide: a 4 : 3 tile; o.lazy: a long list, drawn as far as the screen shows it first ---- */
+  var STILL = {}, figClock = {};
+  function figMarks(mus) { var a = [], b = []; Object.keys(mus || {}).forEach(function (m) { if (mus[m] > 0) (mus[m] >= 1 ? a : b).push(m); }); return a.length ? a.join(' ') + '|' + b.join(' ') : ''; }
+  function figOpt(marks, small) { var o = {}, m = marks ? marks.split('|') : null; if (small) o.small = 1; if (m) { o.hot = m[0].split(' '); o.warm = m[1] ? m[1].split(' ') : []; } return o; }
+  function figBox(key, small, wide) { var f = wide ? 0 : ILLO.frame(key, small); return f ? f[0] + ' ' + f[1] + ' ' + f[2] + ' ' + f[2] : '-20 0 160 120'; }
+  /* how long a figure has been moving: drawn again it goes on where it was, away for a while it starts from the beginning */
+  function figTime(key, now) { var c = figClock[key]; if (!c || now - c.last > 1200) c = figClock[key] = { from: now }; c.last = now; return now - c.from; }
+  function stillFig(key, marks) { var k = key + '|' + marks; return STILL[k] || (STILL[k] = ILLO.render(key, null, figOpt(marks, true))); }
+  function illoSvg(key, o) {
+    o = o || {}; var marks = figMarks(o.mus), m = marks ? ' data-mus="' + esc(marks) + '"' : '', s = '<svg viewBox="' + figBox(key, !o.live, o.wide) + '" aria-hidden="true"' + (key.indexOf('out-') === 0 ? ' class="out"' : '');
+    if (!o.live) return o.lazy ? s + ' data-still="' + esc(key) + '"' + m + '></svg>' : s + '>' + stillFig(key, marks) + '</svg>';
+    return s + ' data-illo="' + esc(key) + '"' + m + (o.tiny ? ' data-tiny="1"' : '') + '>' + ILLO.render(key, reduceMotion ? null : ILLO.phase(key, figTime(key, performance.now())), figOpt(marks, o.tiny)) + '</svg>';
+  }
   function muscleNames(e, mainOnly) {
     var out = []; LIBRARY.MUSCLES.forEach(function (m) { var v = e.muscles[m.id]; if (v && (!mainOnly || v >= 1)) out.push(m.name); });
     return out;
@@ -2549,7 +3174,7 @@ var PREP = (function () {
         var first = it.group ? (idx === 0 || d.items[idx - 1].group !== it.group) : (linked && !(idx > 0 && d.items[idx - 1].link));
         var plan = e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-');
         if (grouped && first) h += '<div class="group-tag">' + esc(it.group || 'Superset') + '</div>';
-        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo) + '</span><span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
+        h += '<div class="card exc fold pre' + (grouped ? ' in-group' : '') + '"><span class="fold-th">' + illoSvg(e.illo, { mus: e.muscles }) + '</span><span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + '</b><small>' + esc(plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '')) + '</small></span></div>';
       });
     } finally { state.draft = keep; histMemo = null; }
     return h || '<p class="empty">This session has no exercises yet.</p>';
@@ -2621,7 +3246,7 @@ var PREP = (function () {
         '<button class="btn start block" type="button" data-act="go-workout">' + IC.play + 'Back to the workout</button></section>';
     } else if (r) {
       var st = rStats(r), ld = lastDone(key), seen = {}, strip = '';
-      r.items.forEach(function (it) { var k = exi(it.ex).illo; if (seen[k] || Object.keys(seen).length >= 5) return; seen[k] = 1; strip += '<div class="illo">' + illoSvg(k, null, true) + '</div>'; });
+      r.items.forEach(function (it) { var x = exi(it.ex), k = x.illo; if (seen[k] || Object.keys(seen).length >= 5) return; seen[k] = 1; strip += '<div class="illo">' + illoSvg(k, { live: 1, tiny: 1, mus: x.muscles }) + '</div>'; });
       h += '<section class="card next"><div class="spread"><span class="label">Next up</span><span class="next-last">' + (ld ? 'last done ' + fmtDate(ld.date) : '') + '</span></div>' +
         '<div><div class="next-title">' + esc(shortName(r.name)) + '</div>' + (r.focus ? '<p class="sub">' + esc(r.focus) + '</p>' : '') + '</div>' +
         (strip ? '<div class="strip">' + strip + '</div>' : '') +
@@ -2646,7 +3271,7 @@ var PREP = (function () {
     if (!ed.items.length) h += '<p class="empty">No exercises yet. Add the first one below.</p>';
     ed.items.forEach(function (it, i) {
       var e = exi(it.ex), unit = e.log === 'cardio' ? 'Minutes' : e.log === 'time' ? 'Seconds' : 'Reps';
-      h += '<div class="ed-item' + (isLinked(ed.items, i) ? ' linked' : '') + '"><div class="ed-top"><span class="thumb">' + illoSvg(e.illo) + '</span><div><b>' + esc(e.name) + '</b><br><small class="sub">' + esc(exSub(e)) + '</small></div>' +
+      h += '<div class="ed-item' + (isLinked(ed.items, i) ? ' linked' : '') + '"><div class="ed-top"><span class="thumb">' + illoSvg(e.illo, { mus: e.muscles }) + '</span><div><b>' + esc(e.name) + '</b><br><small class="sub">' + esc(exSub(e)) + '</small></div>' +
         '<div class="mini"><button class="icon-btn" type="button" data-act="ed-up" data-i="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + IC.up + '</button>' +
         '<button class="icon-btn" type="button" data-act="ed-down" data-i="' + i + '" aria-label="Move down"' + (i < ed.items.length - 1 ? '' : ' disabled') + '>' + IC.down + '</button>' +
         '<button class="icon-btn" type="button" data-act="ed-del" data-i="' + i + '" aria-label="Remove ' + esc(e.name) + '">' + IC.x + '</button></div></div><div class="ed-grid">';
@@ -2748,13 +3373,13 @@ var PREP = (function () {
         var did = setsText(e, rowSets({ ex: it.ex, rows: it.rows.filter(function (x) { return x.d; }) })), plan = e.log === 'cardio' ? repsText(it, e) : it.sets + ' × ' + repsText(it, e).replace(/–/g, '-');
         var sub = allDone ? did : nDone ? nDone + ' of ' + it.rows.length + ' sets · ' + did : plan + (ph && !e.sport ? ' · ' + setsText(e, ph.slice(0, Math.max(1, Math.min(it.rows.length, ph.length)))) : '');
         h += '<button class="card exc fold' + (grouped ? ' in-group' : '') + (allDone ? ' done' : '') + '" type="button" id="x-' + it.u + '" data-act="ex-open" data-u="' + it.u + '" aria-expanded="false" aria-label="' + esc(e.name) + ', ' + (allDone ? 'done' : nDone ? nDone + ' of ' + it.rows.length + ' sets done' : 'to do') + '. Open">' +
-          (allDone ? '<span class="fold-ck">' + IC.check + '</span>' : '<span class="fold-th">' + illoSvg(e.illo) + '</span>') +
+          (allDone ? '<span class="fold-ck">' + IC.check + '</span>' : '<span class="fold-th">' + illoSvg(e.illo, { mus: e.muscles }) + '</span>') +
           '<span class="fold-t"><b>' + esc(e.name) + sideTag(it.ex) + (star ? '<i class="fold-star">' + IC.star + '</i>' : '') + '</b><small>' + esc(sub) + '</small></span><span class="fold-go">' + IC.right + '</span></button>';
         it.rows.forEach(function (x) { x.pop = false; }); it.recNew = null;
         return;
       }
       h += '<section class="card exc' + (d.editing ? '' : ' cur') + (grouped ? ' in-group' : '') + (allDone ? ' all-done' : '') + '" id="x-' + it.u + '"><div class="exc-head">' +
-        '<button class="thumb" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-u="' + it.u + '" aria-label="How to do ' + esc(e.name) + '">' + illoSvg(e.illo) + '</button>' +
+        '<button class="thumb" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-u="' + it.u + '" aria-label="How to do ' + esc(e.name) + '">' + illoSvg(e.illo, { mus: e.muscles }) + '</button>' +
         '<div><div class="exc-name">' + (it.n && it.n.charAt(0) !== 'x' ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + sideTag(it.ex) + '</div><div class="exc-target">' + targetHtml(it, e) + '</div></div>' +
         '<button class="icon-btn" type="button" data-act="ex-menu" data-u="' + it.u + '" aria-label="More options for ' + esc(e.name) + '">' + IC.more + '</button></div>';
       if (!d.editing && (hi.s || hi.t)) h += '<p class="why' + (hi.up ? ' up' : '') + '">' + esc(hi.s || hi.t) + (it.plus ? ' · +1 set, push weeks' : '') + '</p>';
@@ -3204,7 +3829,7 @@ var PREP = (function () {
       if (!rows.length) return;
       h += '<div class="lib-head"><span>' + g + '</span><small>' + rows.length + '</small></div>';
       rows.forEach(function (e) {
-        h += '<button class="lib-row" type="button" data-act="' + (mode ? 'pick' : 'open-ex') + '" data-ex="' + esc(e.id) + '"><span class="thumb">' + illoSvg(e.illo) + '</span><span><b>' + esc(e.name) + '</b><small>' + esc(exSub(e)) + '</small></span>' + (mode ? '<span class="plus" aria-hidden="true">' + '+' + '</span>' : (bests[e.id] ? '<span class="lib-best">' + esc(bests[e.id].t) + '</span>' : '<span class="chev" aria-hidden="true">›</span>')) + '</button>';
+        h += '<button class="lib-row" type="button" data-act="' + (mode ? 'pick' : 'open-ex') + '" data-ex="' + esc(e.id) + '"><span class="thumb">' + illoSvg(e.illo, { mus: e.muscles, lazy: 1 }) + '</span><span><b>' + esc(e.name) + '</b><small>' + esc(exSub(e)) + '</small></span>' + (mode ? '<span class="plus" aria-hidden="true">' + '+' + '</span>' : (bests[e.id] ? '<span class="lib-best">' + esc(bests[e.id].t) + '</span>' : '<span class="chev" aria-hidden="true">›</span>')) + '</button>';
       });
     });
     return h;
@@ -3223,7 +3848,7 @@ var PREP = (function () {
         h += '<section class="card"><div><h2>' + esc(r.name) + '</h2>' + (r.focus ? '<p class="sub">' + esc(r.focus) + '</p>' : '') + '</div><div class="guide">';
         r.items.forEach(function (it) {
           var e = exi(it.ex);
-          h += '<button class="g-item" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-rk="' + esc(r.id) + '"><div class="illo">' + illoSvg(e.illo, null, true) + '</div><div><div class="g-name">' + (it.n ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + '</div>' +
+          h += '<button class="g-item" type="button" data-act="open-ex" data-ex="' + esc(it.ex) + '" data-rk="' + esc(r.id) + '"><div class="illo">' + illoSvg(e.illo, { live: 1, mus: e.muscles }) + '</div><div><div class="g-name">' + (it.n ? '<span class="exc-n">' + esc(it.n) + '</span>' : '') + esc(e.name) + '</div>' +
             (it.detail ? '<div class="g-detail">' + esc(it.detail) + '</div>' : '') + '<p class="g-cue">' + esc(it.cue || e.cue) + '</p><p class="g-meta">' + esc(targetOf(it, e)) + '</p>' + (gb[it.ex] ? '<p class="g-best">Best ' + esc(gb[it.ex].t) + '</p>' : '') + '</div></button>';
         });
         h += '</div></section>';
@@ -3319,7 +3944,7 @@ var PREP = (function () {
     var base = it || { sets: e.sets, lo: e.lo, hi: e.hi, restSec: e.restSec, rir: e.rir };
     var main = muscleNames(e, true), all = muscleNames(e), assist = all.filter(function (m) { return main.indexOf(m) < 0; });
     var rec = records(finished()).filter(function (r) { return r.id === exId; })[0], hist = historyOf(exId);
-    var h = head(e.name, [e.equip, it && it.detail ? it.detail : e.detail].filter(Boolean).join(' · ')) + '<div class="illo big">' + illoSvg(e.illo, null, true) + '</div><dl>';
+    var h = head(e.name, [e.equip, it && it.detail ? it.detail : e.detail].filter(Boolean).join(' · ')) + '<div class="illo big">' + illoSvg(e.illo, { live: 1, mus: e.muscles }) + '</div><dl>';
     if ((it && it.cue) || e.cue) h += '<div><dt>How</dt><dd>' + esc((it && it.cue) || e.cue) + '</dd></div>';
     var pn = pinNote(exId); if (pn) h += '<div><dt>Pinned note</dt><dd>' + esc(pn) + '</dd></div>';
     h += '<div><dt>' + (it ? 'Target' : 'Usual target') + '</dt><dd>' + esc(targetOf(base, e)) + '</dd></div>';
@@ -3845,7 +4470,7 @@ var PREP = (function () {
       h += '<ul class="list">';
       list.forEach(function (x) {
         var c = x.c, last = historyOf(c.id).slice(-1)[0];
-        h += '<li><button class="item" type="button" data-act="swap-pick" data-u="' + u + '" data-ex="' + esc(c.id) + '"><span class="thumb sm" aria-hidden="true">' + illoSvg(c.illo) + '</span><span class="txt"><b>' + esc(c.name) + '</b><small>' + esc(c.equip) + (last ? ' · last ' + esc(setsText(c, last.sets)) : '') + '</small></span></button><span class="chev" aria-hidden="true">›</span></li>';
+        h += '<li><button class="item" type="button" data-act="swap-pick" data-u="' + u + '" data-ex="' + esc(c.id) + '"><span class="thumb sm" aria-hidden="true">' + illoSvg(c.illo, { mus: c.muscles }) + '</span><span class="txt"><b>' + esc(c.name) + '</b><small>' + esc(c.equip) + (last ? ' · last ' + esc(setsText(c, last.sets)) : '') + '</small></span></button><span class="chev" aria-hidden="true">›</span></li>';
       });
       h += '</ul>';
     } else h += '<p class="sub">Nothing close enough in the library for the same muscles.</p>';
@@ -3924,7 +4549,7 @@ var PREP = (function () {
         h += '<ul class="list">';
         tiles.forEach(function (id, i) {
           var e = exi(id), nm = esc(e.name);
-          h += '<li class="plan-row out-row"><span class="thumb sm" aria-hidden="true">' + illoSvg(e.illo) + '</span><span class="txt"><b>' + nm + '</b><small>' + esc(e.equip) + '</small></span><span class="mini">' +
+          h += '<li class="plan-row out-row"><span class="thumb sm" aria-hidden="true">' + illoSvg(e.illo, { mus: e.muscles }) + '</span><span class="txt"><b>' + nm + '</b><small>' + esc(e.equip) + '</small></span><span class="mini">' +
             '<button class="icon-btn" type="button" data-act="out-move" data-i="' + i + '" data-d="-1" aria-label="Move ' + nm + ' earlier"' + (i ? '' : ' disabled') + '>' + IC.up + '</button>' +
             '<button class="icon-btn" type="button" data-act="out-move" data-i="' + i + '" data-d="1" aria-label="Move ' + nm + ' later"' + (i < tiles.length - 1 ? '' : ' disabled') + '>' + IC.down + '</button>' +
             '<button class="icon-btn" type="button" data-act="out-swap" data-i="' + i + '" aria-label="Replace ' + nm + ' with another">' + IC.swap + '</button>' +
@@ -3942,7 +4567,7 @@ var PREP = (function () {
     tiles.forEach(function (id) {
       var e = exi(id), key = outKey(id), ld = lastDone(key), sub = '', nm = OUT_SHORT[id] || e.name;
       if (ld) { var b = e.sport ? sessSports(ld).filter(function (x) { return x.sport === e.sport; })[0] : null; sub = 'last ' + (b && b.dist ? distText(e, b.dist) : fmtDate(ld.date, true)); }
-      h += '<button class="out-tile" type="button" data-act="start" data-key="' + esc(key) + '" aria-label="Start: ' + esc(e.name) + '"><span class="illo">' + illoSvg(e.illo, null, true, true) + '</span><b' + (nm.length > 8 ? ' class="long"' : '') + '>' + esc(nm) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+      h += '<button class="out-tile" type="button" data-act="start" data-key="' + esc(key) + '" aria-label="Start: ' + esc(e.name) + '"><span class="illo">' + illoSvg(e.illo, { live: 1, wide: 1 }) + '</span><b' + (nm.length > 8 ? ' class="long"' : '') + '>' + esc(nm) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
     });
     return h + '</div></section>';
   }
@@ -3967,7 +4592,7 @@ var PREP = (function () {
     var meta = SPORTS.filter(function (sp) { return sp[0] === cur; })[0], e = { sport: cur }, log = logs[cur], u = UD(e), word = sportWord(cur);
     h += '<div class="seg" role="group" aria-label="Sport">' + SPORTS.map(function (sp) { return '<button type="button" data-act="sport" data-v="' + sp[0] + '" aria-pressed="' + (sp[0] === cur) + '">' + sp[1] + '</button>'; }).join('') + '</div>';
     if (!log.length) {
-      return h + '<section class="card out-empty"><div class="illo">' + illoSvg(meta[2], null, true) + '</div><div><h3>No ' + word + 's logged yet</h3><p class="sub">Log the distance and the time of a ' + word + ' and this page shows your weekly distance, your pace over time and your bests.</p></div>' +
+      return h + '<section class="card out-empty"><div class="illo">' + illoSvg(meta[2], { live: 1 }) + '</div><div><h3>No ' + word + 's logged yet</h3><p class="sub">Log the distance and the time of a ' + word + ' and this page shows your weekly distance, your pace over time and your bests.</p></div>' +
         (state.draft ? '' : '<button class="btn primary-sm" type="button" data-act="start" data-key="' + meta[2] + '">Log a ' + word + '</button>') + '</section>';
     }
     var ws = weekStart(today()), weeks = lastWeeks(12), by = {}, longest = log[0], fast = null, least = cur === 'swim' ? 200 : cur === 'ride' ? 5 : 1, four = 0, total = 0, mins = 0;
@@ -4715,7 +5340,7 @@ var PREP = (function () {
   }
   function prepMoveSheet(id) {
     var m = PREP.byId[id]; if (!m) return '';
-    return head(m.name, m.kind === 'stretch' ? 'Stretch' : 'Warm-up') + '<div class="illo big">' + illoSvg(m.illo, null, true) + '</div><dl><div><dt>How</dt><dd>' + esc(m.cue) + '</dd></div>' +
+    return head(m.name, m.kind === 'stretch' ? 'Stretch' : 'Warm-up') + '<div class="illo big">' + illoSvg(m.illo, { live: 1 }) + '</div><dl><div><dt>How</dt><dd>' + esc(m.cue) + '</dd></div>' +
       '<div><dt>' + (m.kind === 'stretch' ? 'Hold' : 'Do') + '</dt><dd>' + esc(m.dose) + '</dd></div><div><dt>For</dt><dd>' + esc(PREP.forText(m)) + '</dd></div></dl>' + prepSkipBtn(m);
   }
   /* one button under a move: swap it out where a workout is in sight, leave it out from the Mobility list, or bring it back */
@@ -4764,12 +5389,12 @@ var PREP = (function () {
   }
   /* the catalogue: every warm-up move and stretch, in the last tab beside History and Exercises */
   function mobilityView() {
-    var f = state.ui.mob || 'all', h = chipsHtml(f, 'mob', [], ['Warm-up', 'Stretch']);
+    var f = state.ui.mob || 'all', h = chipsHtml(f, 'mob', [], ['Warm-up', 'Stretch']) + '<div>';
     [['Warm-up', PREP.WARM], ['Stretch', PREP.STRETCH]].forEach(function (g) {
       if (f !== 'all' && f !== g[0]) return;
       h += '<div class="lib-head"><span>' + g[0] + '</span><small>' + g[1].length + '</small></div>' + g[1].map(prepRowAll).join('');
     });
-    return h;
+    return h + '</div>';
   }
 
   /* ================= sharing a workout, and the spreadsheet ================= */
@@ -5026,18 +5651,33 @@ var PREP = (function () {
   }
 
 
-  /* ================= figures: animate the ones on screen ================= */
-  var live = [], io = null, lastFrame = 0;
+  /* ================= figures: the ones on screen move ================= */
+  var live = [], io = null, turn = 0, stillT = 0;
+  /* a long list: what is on the screen or near it is drawn at once, the rest a few at a time while nothing else waits */
+  function drawStills() {
+    clearTimeout(stillT); var h = window.innerHeight, all = [].slice.call(document.querySelectorAll('svg[data-still]')), at = all.map(function (el) { return el.getBoundingClientRect(); });
+    function draw(el) { el.innerHTML = stillFig(el.dataset.still, el.dataset.mus || ''); el.removeAttribute('data-still'); }
+    var rest = all.filter(function (el, i) { return at[i].bottom < -h / 2 || at[i].top > 1.5 * h; }); all.forEach(function (el) { if (rest.indexOf(el) < 0) draw(el); });
+    (function some() { if (rest.length) stillT = setTimeout(function () { rest.splice(0, 6).forEach(draw); some(); }, 24); })();
+  }
   function observe() {
-    live = [];
+    drawStills(); live = [];
     if (io) io.disconnect();
     if (reduceMotion || !('IntersectionObserver' in window)) return;
     io = new IntersectionObserver(function (entries) { entries.forEach(function (en) { var i = live.indexOf(en.target); if (en.isIntersecting && i < 0) live.push(en.target); if (!en.isIntersecting && i >= 0) live.splice(i, 1); }); });
     document.querySelectorAll('svg[data-illo]').forEach(function (el) { io.observe(el); });
   }
+  /* Every figure in every picture the screen shows, so a movement is as smooth as scrolling. One that holds still, or has moved
+     less than a fifth of a pixel since, is left alone, which spares the battery.
+     On a slow phone they take turns: a few milliseconds a picture, no more. */
   function frame(ms) {
-    if (ms - lastFrame > 32 && live.length && !document.hidden) { lastFrame = ms; live.forEach(function (el) { var k = el.dataset.illo; el.innerHTML = ILLO.render(k, ILLO.phase(k, ms)); }); }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame); if (!live.length || document.hidden) return;
+    var from = performance.now(), n = live.length, el, k, t;
+    do {
+      el = live[turn = (turn + 1) % live.length]; k = el.dataset.illo; t = ILLO.phase(k, figTime(k, ms));
+      if (el._illo && Math.abs(t - el._t) < (el.dataset.tiny ? 0.005 : 0.001)) continue;
+      el._t = t; ILLO.paint(el, k, t, figOpt(el.dataset.mus, el.dataset.tiny));
+    } while (--n > 0 && performance.now() - from < 7);
   }
   if (!reduceMotion) requestAnimationFrame(frame);
 
@@ -5643,14 +6283,14 @@ var PREP = (function () {
     var el = ev.target, d = state.draft;
     if (el.id === 'lib-q') {
       libQ = el.value; var box = document.getElementById('lib-list');
-      if (box && state.ui.lib !== 'mine') box.innerHTML = libRows(state.ui.lib, libQ, null);
+      if (box && state.ui.lib !== 'mine') { box.innerHTML = libRows(state.ui.lib, libQ, null); drawStills(); }
       else { render(); var again = document.getElementById('lib-q'); if (again) { again.focus(); try { again.setSelectionRange(libQ.length, libQ.length); } catch (e) {} } }
       return;
     }
     if (el.id === 'help-w' && help) { help.w = num(el.value); document.getElementById('help-body').innerHTML = helpBody(); return; }
     if (el.id === 'lift-q') { lfQ = el.value; lfFind(); return; }
     if (el.id === 'hist-q') { histQ = el.value; var hb = document.getElementById('hist-body'); if (hb) hb.innerHTML = histBody(); return; }
-    if (el.id === 'pick-q' && picker) { picker.q = el.value; document.getElementById('pick-list').innerHTML = libRows(picker.group, picker.q, picker.mode); return; }
+    if (el.id === 'pick-q' && picker) { picker.q = el.value; document.getElementById('pick-list').innerHTML = libRows(picker.group, picker.q, picker.mode); drawStills(); return; }
     if (editor && el.id === 'ed-name') { editor.name = el.value; return; }
     if (editor && el.id === 'ed-focus') { editor.focus = el.value; return; }
     if (editor && el.dataset && el.dataset.ed && (el.dataset.ed === 'lo' || el.dataset.ed === 'hi')) { editor.items[+el.dataset.i][el.dataset.ed] = el.value; return; }

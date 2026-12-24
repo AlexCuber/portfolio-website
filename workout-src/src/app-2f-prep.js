@@ -49,7 +49,7 @@
   }
   function prepMoveSheet(id) {
     var m = PREP.byId[id]; if (!m) return '';
-    return head(m.name, m.kind === 'stretch' ? 'Stretch' : 'Warm-up') + '<div class="illo big">' + illoSvg(m.illo, null, true) + '</div><dl><div><dt>How</dt><dd>' + esc(m.cue) + '</dd></div>' +
+    return head(m.name, m.kind === 'stretch' ? 'Stretch' : 'Warm-up') + '<div class="illo big">' + illoSvg(m.illo, { live: 1 }) + '</div><dl><div><dt>How</dt><dd>' + esc(m.cue) + '</dd></div>' +
       '<div><dt>' + (m.kind === 'stretch' ? 'Hold' : 'Do') + '</dt><dd>' + esc(m.dose) + '</dd></div><div><dt>For</dt><dd>' + esc(PREP.forText(m)) + '</dd></div></dl>' + prepSkipBtn(m);
   }
   /* one button under a move: swap it out where a workout is in sight, leave it out from the Mobility list, or bring it back */
@@ -98,10 +98,10 @@
   }
   /* the catalogue: every warm-up move and stretch, in the last tab beside History and Exercises */
   function mobilityView() {
-    var f = state.ui.mob || 'all', h = chipsHtml(f, 'mob', [], ['Warm-up', 'Stretch']);
+    var f = state.ui.mob || 'all', h = chipsHtml(f, 'mob', [], ['Warm-up', 'Stretch']) + '<div>';
     [['Warm-up', PREP.WARM], ['Stretch', PREP.STRETCH]].forEach(function (g) {
       if (f !== 'all' && f !== g[0]) return;
       h += '<div class="lib-head"><span>' + g[0] + '</span><small>' + g[1].length + '</small></div>' + g[1].map(prepRowAll).join('');
     });
-    return h;
+    return h + '</div>';
   }

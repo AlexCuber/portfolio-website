@@ -32,7 +32,12 @@
   --ramp: #e5682a@0 #ee9034@0.25 #d9d046@0.5 #93b34d@0.67 #4fae52@0.85 #1aa858@1; --ramp-line: #ee8f52 #dcae2a #6db548 #1aa858;
   --hero: linear-gradient(135deg, rgba(10, 127, 140, 0.22) 0%, rgba(18, 160, 143, 0.16) 55%, rgba(150, 215, 30, 0.24) 100%), var(--surface); --hero-line: rgba(10, 127, 140, 0.18); --hero-tile: #f4fafa;
   --mm-body: #e3eced; --mm-off: #ccd7d9;
-  --fig: #12272b; --fig-far: #93a6a9; --equip: #b1c1c3; --pad: #c8d5d6; --weight: #566a6e; --illo-bg: #e7f0f0;
+  --illo-bg: #e7f0f0;
+  /* the exercise figures: body, muscle plates, the far arm and leg, hair, shadows; then steel, pads and iron of the gym (see tools/figure_colors.py) */
+  --il-body: #7e98a0; --il-tone: #a0b6bc; --il-far: #5d767e; --il-ear: #69838b; --il-hair: #233d46; --il-warm: #f9b496;
+  --il-cast: rgba(20, 44, 52, 0.4); --il-castw: rgba(150, 46, 8, 0.32); --il-jaw: rgba(20, 44, 52, 0.15); --il-floor: rgba(20, 60, 70, 0.065); --il-shade: rgba(18, 39, 43, 0.13);
+  --il-steel: #9db0b4; --il-steel-l: #c6d4d6; --il-steel-d: #7f959a; --il-steel-t: #cfdbdd; --il-pad: #5b7379; --il-pad-d: #3f565c; --il-pad-l: #8fa5aa;
+  --il-iron: #3d545a; --il-iron-l: #93a8ad; --il-iron-d: #22383d; --il-cable: #6d858a;
   --card-shadow: 0 1px 2px rgba(8, 32, 36, 0.05), 0 10px 28px rgba(8, 32, 36, 0.07);
   --shadow: 0 14px 40px rgba(8, 32, 36, 0.22);
   --tabbar: rgba(255, 255, 255, 0.66); --tab-on: rgba(9, 30, 34, 0.1); --tab-ink: #3e5357; --tab-lime: #93d600;
@@ -66,7 +71,11 @@
   --ramp: #e8702f@0 #f09a3f@0.25 #dcd44e@0.5 #9aba55@0.67 #55b95a@0.85 #2fbf68@1; --ramp-line: #ec9c6b #dcc65f #7ccb62 #2fbf68;
   --hero: linear-gradient(135deg, rgba(35, 183, 196, 0.26) 0%, rgba(44, 205, 180, 0.16) 55%, rgba(182, 255, 26, 0.16) 100%), var(--surface); --hero-line: rgba(90, 210, 220, 0.22); --hero-tile: #1a363b;
   --mm-body: #1b3136; --mm-off: #345157;
-  --fig: #e8f1f1; --fig-far: #68807f; --equip: #4a6063; --pad: #32484b; --weight: #a7babc; --illo-bg: #14292d;
+  --illo-bg: #14292d;
+  --il-body: #a5b8bd; --il-tone: #c8d6d9; --il-far: #647d84; --il-ear: #8299a0; --il-hair: #56717a; --il-warm: #eba98a;
+  --il-cast: rgba(14, 34, 40, 0.46); --il-castw: rgba(120, 36, 6, 0.36); --il-jaw: rgba(14, 34, 40, 0.16); --il-floor: rgba(190, 235, 240, 0.055); --il-shade: rgba(0, 0, 0, 0.28);
+  --il-steel: #4f686d; --il-steel-l: #7b9499; --il-steel-d: #354c51; --il-steel-t: #22393e; --il-pad: #33494e; --il-pad-d: #22363a; --il-pad-l: #5a7479;
+  --il-iron: #8fa5a9; --il-iron-l: #d3e0e1; --il-iron-d: #5d757a; --il-cable: #8fa5a9;
   --card-shadow: none;
   --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
   --tabbar: rgba(16, 36, 40, 0.62); --tab-on: rgba(0, 0, 0, 0.26); --tab-ink: #b0c5c7; --tab-lime: #b6ff1a;
@@ -453,22 +462,18 @@ main { flex: 1; padding: 8px 16px 28px; display: flex; flex-direction: column; g
 .lib-row .plus { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; font-size: var(--t-title); font-weight: 500; line-height: 1; }
 .empty { text-align: center; color: var(--ink-2); padding: 20px 8px; font-size: var(--t-body); }
 .illo { background: var(--illo-bg); border-radius: var(--r-m); aspect-ratio: 1; overflow: hidden; }
-.b, .b0 { fill: var(--fig); }
-.b { stroke: var(--illo-bg); stroke-width: 0.7; }
-.tr { stroke: var(--fig); stroke-width: 4; stroke-linejoin: round; }
-.f { fill: var(--fig-far); }
-.h { fill: var(--hot); }
-.d { stroke: var(--illo-bg); stroke-width: 0.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.df { fill: var(--illo-bg); }
-.e { stroke: var(--equip); fill: none; stroke-linecap: round; }
-.ep { stroke: var(--pad); fill: none; stroke-linecap: round; }
-.epf { fill: var(--pad); }
-.w { stroke: var(--weight); fill: none; stroke-linecap: round; }
-.wb { stroke: var(--weight); fill: none; stroke-linecap: butt; }
-.wf { fill: var(--weight); }
-.wh { fill: var(--illo-bg); }
-.c { stroke: var(--weight); fill: none; opacity: 0.7; }
-.g { stroke: var(--line-strong); stroke-width: 1; }
+/* the exercise figures (illo-body.js, illo-gear.js): the body, then what it trains with */
+.il-b { fill: var(--il-body); } .il-t { fill: var(--il-tone); } .il-f { fill: var(--il-far); } .il-h { fill: var(--hot); } .il-w { fill: var(--il-warm); }
+.il-c { fill: var(--il-cast); } .il-k { fill: var(--il-castw); } .il-o { stroke: var(--il-cast); stroke-width: 1.7; paint-order: stroke; } .il-r { fill: var(--il-hair); } .il-e { fill: var(--il-ear); } .il-a { fill: var(--il-jaw); }
+.il-l { fill: none; stroke: var(--il-ear); stroke-width: 0.34; stroke-linecap: round; }
+.il-f0 { fill: var(--il-floor); } .il-s { fill: var(--il-shade); } .il-g2 { opacity: 0.62; }
+.il-gs { stroke: var(--il-steel); fill: none; stroke-linecap: round; } .il-gh { stroke: var(--il-steel-l); fill: none; stroke-linecap: round; }
+.il-gf { fill: var(--il-steel); } .il-gg { fill: var(--il-steel-l); } .il-gd { fill: var(--il-steel-d); } .il-gt { fill: var(--il-steel-t); }
+.il-pf { fill: var(--il-pad); } .il-ph { fill: var(--il-pad-l); } .il-pd { fill: var(--il-pad-d); }
+.il-gw { stroke: var(--il-iron); fill: none; stroke-linecap: round; } .il-wf { fill: var(--il-iron); } .il-lo { opacity: 0.82; }
+.il-gl { stroke: var(--il-iron-l); fill: none; stroke-linecap: round; } .il-lf { fill: var(--il-iron-l); } .il-gq { stroke: var(--il-iron-d); } .il-gz { fill: var(--il-iron); opacity: 0.14; }
+.il-gc { stroke: var(--il-cable); fill: none; stroke-linecap: round; }
+.il-bt { stroke-linecap: butt; } .il-nf { fill: none; } .il-hx { stroke: var(--il-iron); stroke-width: 1.5; stroke-linejoin: round; } .il-hl { stroke-width: 0.55; stroke-linejoin: round; }
 .guide { display: flex; flex-direction: column; }
 .g-item { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; appearance: none; border-left: 0; border-right: 0; border-bottom: 0; background: none; text-align: left; width: 100%; }
 .g-item:first-child { border-top: 0; padding-top: 0; }
@@ -814,8 +819,8 @@ body.has-mini .rest { display: none; }
 .wmini-up { width: 44px; height: 44px; border-radius: 50%; background: var(--bar-btn); display: grid; place-items: center; flex: none; }
 .wmini-main { display: grid; gap: 1px; min-width: 0; flex: 1; }
 .wmini-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.wmini-top i { width: 9px; height: 9px; border-radius: 50%; background: var(--mark); flex: none; align-self: center; }
-.wmini-top i[hidden] { display: none; }
+.wmini-top > i { width: 9px; height: 9px; border-radius: 50%; background: var(--mark); flex: none; align-self: center; }
+.wmini-top > i[hidden] { display: none; }
 .wmini-top b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .wmini-top span { font-family: var(--font-display); font-weight: 800; font-size: var(--t-title); line-height: 1; font-variant-numeric: tabular-nums; flex: none; }
 .wmini small { color: var(--ink-2); font-size: var(--t-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -829,7 +834,7 @@ body.has-mini .rest { display: none; }
 .pal button[aria-pressed="true"] .pal-sw { outline-color: var(--ink); }
 @media (max-width: 350px) { .pal-sw { width: 38px; height: 38px; } .pal button { font-size: var(--t-cap); } }
 /* ---- Graphite: the next-up card is black with light text in light mode ---- */
-:root[data-palette="graphite"] .next { --lime: var(--nx-lime); --lime-ink: var(--nx-lime-ink); --ink: var(--nx-ink); --ink-2: var(--nx-ink-2); --muted: var(--nx-muted); --accent-ink: var(--nx-label); --fig: var(--nx-fig); --fig-far: var(--nx-fig-far); --equip: var(--nx-equip); --pad: var(--nx-pad); --weight: var(--nx-weight); color: var(--ink); }
+:root[data-palette="graphite"] .next { --lime: var(--nx-lime); --lime-ink: var(--nx-lime-ink); --ink: var(--nx-ink); --ink-2: var(--nx-ink-2); --muted: var(--nx-muted); --accent-ink: var(--nx-label); /*@FIGURE graphite dark*/ color: var(--ink); }
 
 /* ---- the line under an exercise's name stays on one line: it runs under the menu button, and narrow phones drop a word ---- */
 .exc-head > div { display: contents; }
@@ -878,7 +883,7 @@ svg.out { background-image: linear-gradient(var(--sky-a, var(--out-sky)), var(--
 :root[data-tod="night"] svg.out .sun, :root[data-tod="night"] svg.out .sun-h { display: none; }
 :root[data-tod="morning"] svg.out { --sky-a:#dcdcff; --sky-b:#ffd9c6; --illo-bg:#eedbe4; --sun:#ffad3d; --sun-x:-72px; --sun-y:20px; --halo:0.28; }
 :root[data-tod="evening"] svg.out { --sky-a:#e6c8ea; --sky-b:#ffa86e; --illo-bg:#f3b8a8; --sun:#ff8526; --sun-x:8px; --sun-y:30px; --sun-k:0.6; --halo:0.3; }
-:root[data-tod="night"] svg.out { --sky-a:#120e30; --sky-b:#2c2366; --illo-bg:#1f1a4b; --out:#8f78f5; --out-ink:#b9a9ff; --fig:#e8f1f1; --fig-far:#68807f; --equip:#4a6063; --pad:#32484b; --weight:#a7babc; --hill-o:0.22; }
+:root[data-tod="night"] svg.out { --sky-a:#120e30; --sky-b:#2c2366; --illo-bg:#1f1a4b; --out:#8f78f5; --out-ink:#b9a9ff; /*@FIGURE default dark*/ --hill-o:0.22; }
 @media (prefers-color-scheme: dark) {
   :root[data-tod="morning"]:not([data-theme="light"]):not([data-app-theme="light"]) svg.out { --sky-a:#221c50; --sky-b:#5c3150; --illo-bg:#3f2650; --sun:#f0a04a; --sun-x:-72px; --sun-y:20px; --halo:0.2; }
   :root[data-tod="evening"]:not([data-theme="light"]):not([data-app-theme="light"]) svg.out { --sky-a:#261a48; --sky-b:#81401f; --illo-bg:#532d34; --sun:#f58a36; --sun-x:8px; --sun-y:30px; --sun-k:0.6; --halo:0.22; }

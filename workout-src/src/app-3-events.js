@@ -1,16 +1,31 @@
 
-  /* ================= figures: animate the ones on screen ================= */
-  var live = [], io = null, lastFrame = 0;
+  /* ================= figures: the ones on screen move ================= */
+  var live = [], io = null, turn = 0, stillT = 0;
+  /* a long list: what is on the screen or near it is drawn at once, the rest a few at a time while nothing else waits */
+  function drawStills() {
+    clearTimeout(stillT); var h = window.innerHeight, all = [].slice.call(document.querySelectorAll('svg[data-still]')), at = all.map(function (el) { return el.getBoundingClientRect(); });
+    function draw(el) { el.innerHTML = stillFig(el.dataset.still, el.dataset.mus || ''); el.removeAttribute('data-still'); }
+    var rest = all.filter(function (el, i) { return at[i].bottom < -h / 2 || at[i].top > 1.5 * h; }); all.forEach(function (el) { if (rest.indexOf(el) < 0) draw(el); });
+    (function some() { if (rest.length) stillT = setTimeout(function () { rest.splice(0, 6).forEach(draw); some(); }, 24); })();
+  }
   function observe() {
-    live = [];
+    drawStills(); live = [];
     if (io) io.disconnect();
     if (reduceMotion || !('IntersectionObserver' in window)) return;
     io = new IntersectionObserver(function (entries) { entries.forEach(function (en) { var i = live.indexOf(en.target); if (en.isIntersecting && i < 0) live.push(en.target); if (!en.isIntersecting && i >= 0) live.splice(i, 1); }); });
     document.querySelectorAll('svg[data-illo]').forEach(function (el) { io.observe(el); });
   }
+  /* Every figure in every picture the screen shows, so a movement is as smooth as scrolling. One that holds still, or has moved
+     less than a fifth of a pixel since, is left alone, which spares the battery.
+     On a slow phone they take turns: a few milliseconds a picture, no more. */
   function frame(ms) {
-    if (ms - lastFrame > 32 && live.length && !document.hidden) { lastFrame = ms; live.forEach(function (el) { var k = el.dataset.illo; el.innerHTML = ILLO.render(k, ILLO.phase(k, ms)); }); }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame); if (!live.length || document.hidden) return;
+    var from = performance.now(), n = live.length, el, k, t;
+    do {
+      el = live[turn = (turn + 1) % live.length]; k = el.dataset.illo; t = ILLO.phase(k, figTime(k, ms));
+      if (el._illo && Math.abs(t - el._t) < (el.dataset.tiny ? 0.005 : 0.001)) continue;
+      el._t = t; ILLO.paint(el, k, t, figOpt(el.dataset.mus, el.dataset.tiny));
+    } while (--n > 0 && performance.now() - from < 7);
   }
   if (!reduceMotion) requestAnimationFrame(frame);
 
@@ -616,14 +631,14 @@
     var el = ev.target, d = state.draft;
     if (el.id === 'lib-q') {
       libQ = el.value; var box = document.getElementById('lib-list');
-      if (box && state.ui.lib !== 'mine') box.innerHTML = libRows(state.ui.lib, libQ, null);
+      if (box && state.ui.lib !== 'mine') { box.innerHTML = libRows(state.ui.lib, libQ, null); drawStills(); }
       else { render(); var again = document.getElementById('lib-q'); if (again) { again.focus(); try { again.setSelectionRange(libQ.length, libQ.length); } catch (e) {} } }
       return;
     }
     if (el.id === 'help-w' && help) { help.w = num(el.value); document.getElementById('help-body').innerHTML = helpBody(); return; }
     if (el.id === 'lift-q') { lfQ = el.value; lfFind(); return; }
     if (el.id === 'hist-q') { histQ = el.value; var hb = document.getElementById('hist-body'); if (hb) hb.innerHTML = histBody(); return; }
-    if (el.id === 'pick-q' && picker) { picker.q = el.value; document.getElementById('pick-list').innerHTML = libRows(picker.group, picker.q, picker.mode); return; }
+    if (el.id === 'pick-q' && picker) { picker.q = el.value; document.getElementById('pick-list').innerHTML = libRows(picker.group, picker.q, picker.mode); drawStills(); return; }
     if (editor && el.id === 'ed-name') { editor.name = el.value; return; }
     if (editor && el.id === 'ed-focus') { editor.focus = el.value; return; }
     if (editor && el.dataset && el.dataset.ed && (el.dataset.ed === 'lo' || el.dataset.ed === 'hi')) { editor.items[+el.dataset.i][el.dataset.ed] = el.value; return; }

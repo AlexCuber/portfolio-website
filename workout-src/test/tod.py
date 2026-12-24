@@ -42,10 +42,10 @@ try:
         c.close()
         # gym figures are untouched at night
         c, pg = page(23, 'light')
-        bg = pg.evaluate("(function(){var s=[].slice.call(document.querySelectorAll('svg')).filter(function(x){return x.querySelector('.b')&&!x.classList.contains('out')})[0];return s?getComputedStyle(s).getPropertyValue('--fig').trim():''})()")
-        ok(bg in ('', '#12272b'), 'gym figure keeps its light-mode body colour at night (%s)' % bg)
-        fig = pg.evaluate("getComputedStyle(document.querySelector('.out-tile svg')).getPropertyValue('--fig').trim()")
-        ok(fig == '#e8f1f1', 'outdoor figure is light on the night sky in light mode (%s)' % fig)
+        bg = pg.evaluate("(function(){var s=[].slice.call(document.querySelectorAll('svg')).filter(function(x){return x.querySelector('.il-b')&&!x.classList.contains('out')})[0];return s?getComputedStyle(s).getPropertyValue('--il-body').trim():''})()")
+        ok(bg == '#7e98a0', 'gym figure keeps its light-mode body colour at night (%s)' % bg)
+        fig = pg.evaluate("getComputedStyle(document.querySelector('.out-tile svg')).getPropertyValue('--il-body').trim()")
+        ok(fig == '#a5b8bd', 'outdoor figure is light on the night sky in light mode (%s)' % fig)
         c.close()
         for pal in ('graphite', 'violet', 'lime', 'blossom'):
             for h, name in [(8, 'morning'), (19, 'evening'), (23, 'night')]:
