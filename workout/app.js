@@ -3736,7 +3736,7 @@ var PREP = (function () {
     h += '<div class="pbweeks" role="group" aria-label="Records set in each of the last eight weeks">' + weeks.map(function (w, i) {
       var ago = weeks.length - 1 - i;
       return '<button class="pbw' + (w.a ? '' : ' none') + '" type="button" data-act="pb-week" data-v="' + w.start + '" aria-pressed="' + (pbWeek === w.start) + '" aria-label="Week of ' + fmtDate(w.start, true) + ', ' + plural(w.a, 'record') + '">' +
-        (w.a ? '<b>' + w.a + '</b>' : '') + '<i style="height:' + (w.a ? Math.max(12, Math.round(w.a / max * 100)) + '%' : '3px') + '"></i><span>' + (ago ? ago + 'w' : 'now') + '</span></button>';
+        (w.a ? '<b>' + w.a + '</b>' : '') + '<i style="height:' + (w.a ? 'calc((100% - 36px) * ' + Math.max(0.12, w.a / max).toFixed(3) + ')' : '3px') + '"></i><span>' + (ago ? ago + 'w' : 'now') + '</span></button>';
     }).join('') + '</div>';
     var pick = ev.filter(function (x) { return pbWeek ? weekStart(x.date) === pbWeek : x.date >= addDays(td, -13); }), seen = {}, fresh = [];
     for (var i = pick.length - 1; i >= 0; i--) if (!seen[pick[i].id]) { seen[pick[i].id] = 1; fresh.push(pick[i]); }
