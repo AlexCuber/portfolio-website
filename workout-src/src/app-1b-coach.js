@@ -295,7 +295,7 @@
       var src = p ? Object.assign({}, p, { n: en.n || p.n || 'x', link: false, group: '', restSec: p.restSec < 30 ? e.restSec : p.restSec }) : { ex: en.ex, n: en.n || 'x', sets: Math.max(1, en.sets.length), lo: e.lo, hi: e.hi, restSec: e.restSec };
       return itemFrom(src, blankRows(e.log === 'cardio' ? 1 : Math.max(1, p ? p.sets : en.sets.length)), '');
     });
-    touchDraft(true); render(); window.scrollTo(0, 0);
+    touchDraft(true); render(); toTop();
   }
 
   /* ================= units ================= */

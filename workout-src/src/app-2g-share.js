@@ -1,9 +1,10 @@
   /* ================= sharing a workout, and the spreadsheet ================= */
   /* (23 Dec 2026) A finished workout as a picture to send or post, and the whole log as a spreadsheet file.
      Both are made on the phone from what is saved there; nothing is sent anywhere by the app itself. */
-  /* hand files to the phone's share sheet, or save them where there is none */
-  function giveFiles(files, title, done) {
-    try { if (navigator.canShare && navigator.share && navigator.canShare({ files: files })) { navigator.share({ files: files, title: title }).then(done || function () {}, function () {}); return true; } } catch (e) {}
+  /* hand files to the phone's share sheet, or save them where there is none. Only the files go: an iPhone saves a title given
+     with them as a text file of its own (his report of 25 Dec), and sends it as a message next to a picture. */
+  function giveFiles(files, done) {
+    try { if (navigator.canShare && navigator.share && navigator.canShare({ files: files })) { navigator.share({ files: files }).then(done || function () {}, function () {}); return true; } } catch (e) {}
     try {
       files.forEach(function (f, i) {
         setTimeout(function () { var a = document.createElement('a'), url = URL.createObjectURL(f); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); }, i * 600);
@@ -112,7 +113,7 @@
   function shareWorkout(id) {
     var s = state.sessions[id]; if (!s) return;
     var cv; try { cv = shareCanvas(s); } catch (e) { toast('The picture could not be made.'); return; }
-    if (STANDALONE) { try { if (giveFiles([picFile(cv, shareName(s))], s.name || 'Workout', null)) return; } catch (e) {} }
+    if (STANDALONE) { try { if (giveFiles([picFile(cv, shareName(s))], null)) return; } catch (e) {} }
     openSheet(head('Share', s.name || 'Workout') + '<img class="share-img" src="' + cv.toDataURL('image/jpeg', 0.92) + '" alt="' + esc(s.name || 'Workout') + ', ' + fmtDate(s.date) + '"><p class="foot">Press and hold the picture to save or copy it.</p>');
   }
 
@@ -147,5 +148,5 @@
       if (sets.length > 1) files.push(new File([csvText(sets)], 'hitit-sets-' + t + '.csv', { type: 'text/csv' }));
       if (body.length > 1) files.push(new File([csvText(body)], 'hitit-body-' + t + '.csv', { type: 'text/csv' }));
     } catch (e) { toast('This browser cannot save files.'); return; }
-    if (!giveFiles(files, 'Hitit spreadsheet', function () { toast(files.length > 1 ? 'Two files: your sets and your body measurements' : 'Spreadsheet saved'); })) toast('This browser cannot save files.');
+    if (!giveFiles(files, function () { toast(files.length > 1 ? 'Two files: your sets and your body measurements' : 'Spreadsheet saved'); })) toast('This browser cannot save files.');
   }
