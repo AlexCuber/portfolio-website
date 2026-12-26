@@ -538,7 +538,7 @@
   function startDraft(key, from) {
     state.draft = makeDraft(key, from); touchDraft(true); stopRest(); summary = null; editor = null;
     state.ui.tab = 'log'; state.ui.wmin = false; applyTheme(); wake();
-    render(); window.scrollTo(0, 0);
+    render(); toTop();
   }
   function newItem(exId) { var e = exi(exId); return itemFrom({ ex: exId, n: 'x', sets: e.sets, lo: e.lo, hi: e.hi, restSec: e.restSec }, blankRows(e.log === 'cardio' ? 1 : e.sets), ''); }
   function touchDraft(now) {
@@ -615,6 +615,6 @@
       fresh: milestones(finished()).filter(function (m) { return m.got && msBefore.indexOf(m.label + m.show) < 0; }) };
     state.draft = null; stopRest();
     mark('sessions/' + d.id); touchDraft(true); applyTheme(); wake();
-    render(); window.scrollTo(0, 0);
+    render(); toTop();
     openSummary();
   }

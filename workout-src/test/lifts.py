@@ -149,7 +149,10 @@ try:
 
             # ---- how it is worked out, and Personal bests
             js('[data-act="lift-info"]'); ok(A('#sheet dt') == ['A lift', 'A muscle', 'Overall', 'Zero'] and 'weight × (1 + reps ÷ 30)' in T('#sheet dl'), 'the i button says what the line shows, with the formula'); fine(); js('#sheet [data-act="sheet-x"]')
-            js('[data-act="lift-pb"]'); ok(pg.locator('.pbweeks').count() == 1 and T('.lv-back') == 'Lifts', 'Personal bests has its own page'); ok(wide(), 'nothing sticks out sideways'); js('[data-act="lift-up"]')
+            js('[data-act="lift-pb"]'); ok(pg.locator('.pbweeks').count() == 1 and T('.lv-back') == 'Lifts', 'Personal bests has its own page');
+            # the bars tell the truth: twice the records, twice the height (until 26 Dec everything above two thirds of the highest was cut to one height)
+            hb = pg.evaluate("[].map.call(document.querySelectorAll('.pbw:not(.none)'), function (b) { return [+b.querySelector('b').textContent, b.querySelector('i').getBoundingClientRect().height]; })"); mx = max([x[0] for x in hb] or [1]); top = max([x[1] for x in hb] or [0])
+            ok(len(hb) > 2 and all(abs(x[1] - max(0.12, x[0] / mx) * top) < 1 for x in hb), 'every bar of the weeks is as high as its number says: %s' % [(x[0], round(x[1])) for x in hb]); ok(wide(), 'nothing sticks out sideways'); js('[data-act="lift-up"]')
 
             # ---- Overview gives the same advice, and says which muscle groups are on target
             js('[data-act="prog"][data-v="overview"]'); att = [t.split('\n') for t in pg.locator('.att-row').all_inner_texts()]

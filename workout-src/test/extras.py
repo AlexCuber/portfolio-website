@@ -282,7 +282,7 @@ try:
         ok('Two files' in pg.evaluate("q('#toast').textContent"), 'and says that there are two')
         c.close()
         # the share sheet of the phone, where there is one
-        c, pg = page(fresh(), init="window.__sh = []; navigator.canShare = function (d) { return !!(d && d.files && d.files.length); }; navigator.share = function (d) { window.__sh.push({ n: d.files.length, name: d.files[0].name, type: d.files[0].type, size: d.files[0].size, title: d.title }); return Promise.resolve(); };")
+        c, pg = page(fresh(), init="window.__sh = []; navigator.canShare = function (d) { return !!(d && d.files && d.files.length); }; navigator.share = function (d) { window.__sh.push({ n: d.files.length, name: d.files[0].name, type: d.files[0].type, size: d.files[0].size, keys: Object.keys(d).join() }); return Promise.resolve(); };")
         start(pg)
         for i in range(30):
             if not pg.evaluate("!!q('#view .set:not(.done) [data-act=\"tick\"]')"): break
@@ -293,6 +293,10 @@ try:
         ok(len(sh) == 1 and sh[0]['type'] == 'image/jpeg' and sh[0]['name'].endswith('.jpg') and sh[0]['size'] > 60000 and not pg.evaluate("q('#scrim').hidden"), 'on a phone the picture goes to the share sheet, and the summary stays open (%s)' % (sh[0]['name'] if sh else sh))
         js(pg, "clk('#sheet [data-act=\"sheet-x\"]')", 300); js(pg, "clk('[data-act=\"settings\"]')", 300); js(pg, "clk('#sheet [data-act=\"csv\"]')", 500); sh = pg.evaluate("window.__sh")
         ok(len(sh) == 2 and sh[1]['n'] == 2 and sh[1]['type'] == 'text/csv', 'and the spreadsheet files go there together')
+        # an iPhone saves a title that is shared with a file as a second file of its own (his report of 25 Dec): only files are handed over
+        js(pg, "clk('#sheet [data-act=\"backup-save\"]')", 500); sh = pg.evaluate("window.__sh")
+        ok(len(sh) == 3 and sh[2]['n'] == 1 and re.match(r'hitit-backup-\d{4}-\d\d-\d\d\.json$', sh[2]['name']) and 'Backup saved' in pg.evaluate("q('#toast').textContent"), 'a backup is one file (%s)' % (sh[2]['name'] if len(sh) > 2 else sh))
+        ok([x['keys'] for x in sh] == ['files'] * len(sh), 'and nothing else goes with it, nor with the picture or the spreadsheet: no title, no text (%s)' % [x['keys'] for x in sh])
         c.close()
         st0 = {'sessions': {}, 'body': {}, 'draft': None, 'draftAt': 0, 'dirty': {}, 'ui': {'tab': 'log'}, 'settings': {'setupDone': True}}
         c, pg = page(st0); js(pg, "clk('[data-act=\"settings\"]')", 300); js(pg, "clk('#sheet [data-act=\"csv\"]')", 400); ok('Nothing to export yet' in pg.evaluate("q('#toast').textContent"), 'an empty log has nothing to export, and says so')

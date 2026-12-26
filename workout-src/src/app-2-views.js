@@ -747,7 +747,7 @@
     h += '<div class="pbweeks" role="group" aria-label="Records set in each of the last eight weeks">' + weeks.map(function (w, i) {
       var ago = weeks.length - 1 - i;
       return '<button class="pbw' + (w.a ? '' : ' none') + '" type="button" data-act="pb-week" data-v="' + w.start + '" aria-pressed="' + (pbWeek === w.start) + '" aria-label="Week of ' + fmtDate(w.start, true) + ', ' + plural(w.a, 'record') + '">' +
-        (w.a ? '<b>' + w.a + '</b>' : '') + '<i style="height:' + (w.a ? Math.max(12, Math.round(w.a / max * 100)) + '%' : '3px') + '"></i><span>' + (ago ? ago + 'w' : 'now') + '</span></button>';
+        (w.a ? '<b>' + w.a + '</b>' : '') + '<i style="height:' + (w.a ? 'calc((100% - 36px) * ' + Math.max(0.12, w.a / max).toFixed(3) + ')' : '3px') + '"></i><span>' + (ago ? ago + 'w' : 'now') + '</span></button>';
     }).join('') + '</div>';
     var pick = ev.filter(function (x) { return pbWeek ? weekStart(x.date) === pbWeek : x.date >= addDays(td, -13); }), seen = {}, fresh = [];
     for (var i = pick.length - 1; i >= 0; i--) if (!seen[pick[i].id]) { seen[pick[i].id] = 1; fresh.push(pick[i]); }
@@ -876,19 +876,61 @@
      and so do its rows of chips; "top" is for a sheet whose list has just changed (another muscle group in the chooser).
      The page under a sheet is put back where it was if opening or closing the sheet moved it. */
   var sheetAt = null;
+  /* ---- where a sheet stands (25 Dec 2026) ----
+     A sheet is fixed to the bottom of the screen, and the page under it does not move while it is open. Two places need help with that.
+     On an iPhone a page told not to scroll can go on scrolling in a home-screen app, and a fixed element can end up against the
+     top of the page: open, but out of sight for someone further down (his report of 25 Dec, "you need to scroll all the way up to see it").
+     There a sheet opened further down is stood on the page itself, at the part that is on the screen, and the finger is kept
+     from moving the page (the touchmove handler in app-3) in place of overflow: hidden.
+     A frame as tall as its content (the app shown inside a chat or a document) has no screen to fix anything to: there the
+     part of the frame that can be seen is asked for, and the sheet stands at the bottom of that. */
+  var IPHONE = (typeof navigator.standalone === 'boolean' && navigator.maxTouchPoints > 0) || !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')); /* iPhone, iPad */
+  var root = document.documentElement, tapY = null, bandIO = null, bandT = null;
+  function tallFrame() { return window.parent !== window && window.innerHeight > 1.3 * (screen.height || 1e9); }
+  function sheetStyle(o) { ['position', 'top', 'bottom', 'height', 'paddingBottom', 'visibility'].forEach(function (k) { scrim.style[k] = o[k] || ''; }); root.style.setProperty('--sheet-h', o.max || ''); }
+  function standSheet() {
+    if (scrim.hidden) return;
+    if (tallFrame()) {
+      var all = window.innerHeight, put = function (top, h) { clearTimeout(bandT); if (bandIO) { bandIO.disconnect(); bandIO = null; } if (!scrim.hidden) sheetStyle({ paddingBottom: Math.max(0, Math.round(all - top - h)) + 'px', max: Math.round(0.92 * h) + 'px' }); };
+      var byTap = function () { var h = Math.min(screen.height * 0.8, all), at = Math.max(0, Math.min((tapY == null ? 0 : tapY) - h * 0.5, all - h)); put(at, h); };
+      if (!window.IntersectionObserver) { byTap(); return; }
+      if (bandIO) bandIO.disconnect(); else sheetStyle({ visibility: 'hidden' });
+      clearTimeout(bandT); bandT = setTimeout(byTap, 160);
+      bandIO = new IntersectionObserver(function (es) { var r = es[es.length - 1].intersectionRect; if (r.height > 200) put(r.top, r.height); else byTap(); });
+      bandIO.observe(scrim); return;
+    }
+    var y = Math.max(0, Math.min(window.scrollY, root.scrollHeight - window.innerHeight));
+    sheetStyle({}); if (!IPHONE || y < 1) return;
+    var h = scrim.getBoundingClientRect().height || window.innerHeight;
+    sheetStyle({ position: 'absolute', top: Math.round(y) + 'px', bottom: 'auto', height: h + 'px' });
+  }
+  /* the page moved under an open sheet all the same (the keyboard came or went, a page was drawn again): the sheet goes along.
+     Not while a field in it is being typed in: the phone has then moved the page to show the field. */
+  function sheetBusy() { return isTyping() && sheet.contains(document.activeElement); }
+  function sheetFollow() { if (!scrim.hidden && scrim.style.position === 'absolute' && !sheetBusy() && Math.abs(window.scrollY - parseFloat(scrim.style.top)) > 1) standSheet(); }
+  /* the top of a page that has just opened. In a frame as tall as its content the page around it is what scrolls. */
+  function toTop() {
+    window.scrollTo(0, 0); sheetFollow(); if (!tallFrame()) return;
+    try { var m = document.createElement('i'); m.style.cssText = 'display:block;height:1px;margin-bottom:-1px'; document.body.insertBefore(m, document.body.firstChild); m.scrollIntoView({ block: 'nearest' }); m.remove(); } catch (e) {}
+  }
   function sheetTitle() { var h2 = sheet.querySelector('.sheet-head h2'); return h2 ? h2.textContent : null; }
   function openSheet(html, tall, top) {
     var was = !scrim.hidden, t0 = was ? sheetTitle() : null, y = sheet.scrollTop, xs = was ? rowsX(sheet) : null;
     if (!was) sheetAt = { k: pageNow, y: window.scrollY };
     sheet.className = 'sheet' + (tall ? ' tall' : ''); sheet.innerHTML = html; scrim.hidden = false;
+    if (!was) {
+      /* a computer's scroll bar goes while the page is held; its width is kept, so the page does not shift */
+      if (!IPHONE) { var bar = window.innerWidth - root.clientWidth; root.style.overflow = 'hidden'; document.body.style.paddingRight = bar > 0 ? bar + 'px' : ''; }
+      standSheet();
+    }
     var same = t0 != null && t0 === sheetTitle();
     sheet.scrollTop = same && !top ? y : 0; if (same) rowsX(sheet, xs);
     sheet.style.transform = ''; sheet.style.transition = ''; scrim.style.opacity = '';
-    document.documentElement.style.overflow = 'hidden'; observe(); backSync();
+    observe(); backSync();
   }
   function closeSheet() {
     var at = scrim.hidden ? null : sheetAt; sheetAt = null;
-    scrim.hidden = true; sheet.innerHTML = ''; armed = null; picker = null; help = null; prepK = null; document.documentElement.style.overflow = ''; observe();
+    scrim.hidden = true; sheet.innerHTML = ''; armed = null; picker = null; help = null; prepK = null; root.style.overflow = ''; document.body.style.paddingRight = ''; clearTimeout(bandT); if (bandIO) { bandIO.disconnect(); bandIO = null; } sheetStyle({}); observe();
     sheet.style.transform = ''; sheet.style.transition = ''; scrim.style.opacity = '';
     if (at && at.k === pageNow && Math.abs(window.scrollY - at.y) > 1) window.scrollTo(0, at.y);
     backSync();
@@ -930,7 +972,7 @@
     if (tab !== 'log') return;
     if (editor) {
       var ed0 = editor, dirty = edSnap != null && edSnap !== JSON.stringify(editor); editor = null; render(); scrollBack();
-      if (dirty) undoToast('Changes not saved', function () { if (editor) return; editor = ed0; state.ui.tab = 'log'; render(); window.scrollTo(0, 0); });
+      if (dirty) undoToast('Changes not saved', function () { if (editor) return; editor = ed0; state.ui.tab = 'log'; render(); toTop(); });
     }
     else if (wLive() && !state.ui.wmin) backFire('wmin');
     else if (preOn()) backFire('pre-close');
@@ -1152,7 +1194,7 @@
   function go(tab, push) {
     var again = tab === state.ui.tab;
     planEdit = false; planOpen = false; preKey = null; outEdit = false; delMode = null; if (wLive() && tab !== 'log') state.ui.wmin = true; state.ui.tab = tab; saveLocal(); render(); enter();
-    if (again) window.scrollTo(0, 0); else scrollBack();
+    if (again) toTop(); else scrollBack();
     if (push) { try { if (location.hash !== '#' + tab) { backHash = true; backHere = false; location.hash = tab; } } catch (e) { backHash = false; } }
   }
   function fromHash() { backHash = false; var h = (location.hash || '').replace('#', ''); if (h === 'log' || h === 'progress' || h === 'exercises') { if (h !== state.ui.tab) go(h, false); return true; } return false; }

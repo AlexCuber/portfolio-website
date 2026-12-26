@@ -501,9 +501,9 @@ main { flex: 1; padding: 8px 16px 28px; display: flex; flex-direction: column; g
 
 /* sheets */
 .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(6, 10, 20, 0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: flex-end; justify-content: center; }
-.sheet { background: var(--surface); width: 100%; max-width: 640px; max-height: 92%; overflow-y: auto; border-radius: 28px 28px 0 0; padding: 10px 16px calc(24px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; animation: rise 0.26s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.sheet { background: var(--surface); width: 100%; max-width: 640px; max-height: var(--sheet-h, 92%); overflow-y: auto; border-radius: 28px 28px 0 0; padding: 10px 16px calc(24px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; animation: rise 0.26s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .sheet::before { content: ""; width: 40px; height: 5px; border-radius: var(--r-xs); background: var(--line-strong); align-self: center; flex: none; margin-bottom: 2px; }
-.sheet.tall { height: 92%; }
+.sheet.tall { height: var(--sheet-h, 92%); }
 .sheet > * { flex-shrink: 0; }
 @keyframes rise { from { transform: translateY(40px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 .sheet .illo.big { width: min(260px, 72%); margin: 0 auto; }
